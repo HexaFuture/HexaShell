@@ -1,44 +1,44 @@
 # plug_charging_cable_into_phone
 ## Judging
-- Three stages: the left gripper lifts the phone, the right lifts the plug, the plug goes into the
-  phone. With this flow both lifts counted 7/8 (V1-V16, L0, L5, L15); grasps from above on the
-  phone in the holder dropped it or were blocked 4/4 (V1-V16 without notes).
-- The insertion decides the score: in once, after 6 motions (V1); V6, V11, V16, L0, L5 and L15 ran
-  out of steps after 25-33 motions of pushes and re-posing.
+- Three stages: the left gripper lifts the phone, the right lifts the plug, the plug's metal goes
+  into the port in the phone's free end. Both lifts 6/6, in 2/6 (V1, V6, L0, L5 r13; L0, L5 r13b);
+  the other four spent 22-33 motions on pushes, pitch changes and re-posing.
 ## Flow
-1. `robot.measure('phone')` found it in the holder (L0-L15, V1-V16; 8/8): read its centre, size and
-   `grip_yaw` (along its long axis); see in the head picture which way its screen faces.
+1. Before either arm moves, `measure` the plug at its pixel in the head picture (later a raised arm
+   hid it, after the phone lift it returned the phone: probe L0, L5 r13; 3/3). Readings much longer
+   than the plug held the cable, the table or more (probe L0, L5 r13; 17 of 21): try px around it.
 2. Phone: level left hand, `pitch=0`, `yaw=grip_yaw`, rolled to the screen (`roll` -43 to -45);
-   grasp point 2-3 cm in from the near end at the phone's measured centre height; stop about 6 cm
-   short, slide in, close (1.3-1.5 cm, screen and back), lift 14-15 cm (V1-V16, L0, L5, L15; 7/7).
-3. One line to left `pitch=0, yaw=-90, roll=0` (37-60 steps): the screen stands upright and the
-   free end, where the port is, points to the robot's right (V1-V16; 4/4; untested in L).
-4. Plug: it lies on its narrow edge (L0-L15). Right hand pointing down, yaw along its body by the
-   half turn (`grip_yaw` ±180); lower until the grasp point is about 1.2 cm above its top; close
-   (0.6-0.8 cm); lift 15 cm (V1, V6, V16; L5, L10 t15).
-5. Port (untested): zoom the head picture on the phone's free end (to_pixel of its far end); the
-   port is the dark slot in the middle of the end face. to_world on the slot, and on the end face
-   right beside it for its depth: the port P and the face's line.
-6. Right hand to `pitch=90, yaw=90, roll=0` 6-8 cm out from P (V1 t10, V6 t8, V11 t13, V16 t8):
-   the tip points at the end, its flat sides face the screen and the back. In the right wrist
-   picture to_world on the tip: its offset from the grasp point (it keeps it while the pitch stays).
-7. Grasp point = P - that offset, 1-2 cm out from the end face; look with the right wrist: tip and
-   slot on one line, else move by= their difference (to_world on both). Push toward the robot's
-   left with `contact=True`; keep holding; look (V1: in at t14-t17; untested in this form).
+   grasp point 2-3 cm in from the near end at its measured centre height; stop about 6 cm short,
+   slide in, close (1.3-1.4 cm), lift 14-15 cm (V1, V6, L0, L5 r13; probe L0, L5 r13; 23/23).
+3. One line to left `pitch=0, yaw=-90, roll=0`: the free end, with the port, faces the robot's
+   right (V1, V6, L0, L5 r13; probe L0, L5 r13; all).
+4. Port: empty right hand level, `pitch=0, yaw=90, roll=0`, grasp point about 6 cm before the end
+   face at its middle height; `to_world` on every pixel over the face in the right wrist picture:
+   face = the nearest flat points, port = the patch a few mm deeper, longer than wide, P = its
+   middle at the face's depth (two looks within 2 mm: probe L0, L5 r13). Home the right hand.
+   A face whose height changes with its depth: change the left pitch, look again (L5 r13 t13-t24).
+5. Plug: `to_world` on a pixel grid over it in the right wrist picture; the points above the table
+   give its body line, middle and top. Right hand pointing down, yaw along that line toward the
+   tip end, grasp point 4 mm behind the middle, 8 mm above the top; close; `robot.wait(30)` and
+   about 4 s more; lift 15 cm (probe L0 r13: held 5/5 so, 0/2 lifted at once).
+6. Tip: right hand `pitch=90, yaw=90, roll=0`, tip about 3 cm before P; `to_world` on every pixel
+   of the held plug in the right wrist picture; tip = the points nearest the face (probe L0, L5 r13)
+7. by= the side and height of P - tip; measure the tip again; by= to bring it 12 mm before P; one
+   push of about 2 cm toward the robot's left, `contact=True`; keep holding, `robot.wait(40)`
+   (L0 r13 t11-t14; probe L0 r13: in 2/2; without the second tip measure 0/1).
+8. Not in: back to the stand-off, fresh tip, line up, one push (probe L0 r13; 0/1). Pitch changes
+   after a miss never went in and used the motions up (V1, V6 r13; L0, L5 r13b).
+## Verified parameters
+- Port look 6 cm out: 0.76 mm and 0.5 ms per pixel, two looks 14 of 17 within 0.7 mm; from the
+  start pose 1.25 mm per pixel and P up to 3.4 cm off (probe L0, L5 r13).
 ## Common failures and fixes
-- Pushes aimed by the left grasp point's height and depth, not at the seen port, met the end face:
-  none of about 30 went in (V6 t12-t26, V11 t16-t35, V16 t11-t29; L0, L5, L15). `pitch` 45-80 did
-  not help (V6, V11, V16).
-- After a miss: back off 1 cm, look with the right wrist, to_world on the tip and the slot, move by
-  their difference, push again before any re-posing (a miss 0.5 cm high, 0.9 cm lower went in: V1).
-- Crossed plug: the phone lay flat (left `roll=-90`, L0 t8; held across its width from above, L10
-  t12) while the plug's flat sides stood upright (L0 t27, L10 t23; 2/2): out.
-- Wrong end: L5 pushed at the end beside the left hand (t12-t32); use the free end (L0, L5, V1).
-- Re-posing: left `yaw=90` with the phone was NOT reachable (L0 t28-t34, L5 t12, L15 t8); swings
-  of 85-158 steps (L0 t22, L10 t19, t27).
-- A 0.3 cm close on the phone was on an edge and it fell flat (L10 t6).
-- "Dropped" after a 2.7 cm close on the plug, yet it was held and the lift counted (V11 t9-t12);
-  "holding" at 7.6 cm was the fingertips on the table (L0 t11): look.
+- P from the start-pose picture or the head: pushes met the face (V1 t5-t13, V6 t17-t35 r13).
+- The plug's `grip_yaw` was up to 12 degrees off its body line; 12 off, it fell at the lift; grasped
+  1 cm behind its middle it turned or tipped in the hand (probe L0, L5 r13; 1/1, 2/2).
+- Each small by= left the hand about 0.5 mm off while the result said ±0 mm (probe L0, L5 r13):
+  few moves between the last tip measure and the push.
+- On one phone pushes at the seen port stopped 8 mm in or short (probe L5 r13; 2/2); that run went
+  in after left pitch trials, each with a fresh port look (L5 r13 t13-t26).
 ## Final checks
-- Before each push: the plug's flat sides face the screen and the back; in the right wrist picture
-  its tip and the port's slot on one line, within about 2 mm (untested).
+- Before the push: the tip measured after the last side or height move, on P's line (probe L0 r13).
+- After the push: keep holding, `robot.wait(40)`, no pitch change (L0, L5 r13).

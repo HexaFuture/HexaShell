@@ -1,45 +1,45 @@
 # match_and_pick_from_conveyor
 ## Judging
-- In order: a red box held up off the belt; the robot at the nearest shelf, facing it; the box on
-  that shelf's third board from the floor. Take one of the first reds to arrive (L0 t23, L10 t24).
+- A red box from the belt held up; the robot at the shelf nearest where that box lay before the
+  pick; the same box on that shelf's third board from the floor.
 ## Flow
-1. Reply 1 is one cell: t0 = time.time(); b = measure('conveyor belt'): its top (a box's on_z is
-   the belt top too) and far edge (b.center x + its width / 2); find 'box' (head) twice, 2 s apart:
-   the y change gives the boxes' direction. Left hand open, pitch 0, yaw -20, contact=True, grasp
-   point over the far edge, 6.5 cm above the belt top, 6 cm left of the robot's middle: a fence;
-   boxes stop at it and slide back along it (probe L0-L15, boxes riding left; 26/26). The measures
-   before it are untested; boxes riding right: the mirror (untested). It stays until step 6.
-2. Replies show no clock (L0 t5 r3): count time from t0. Pass time with time.sleep in a cell: the
-   belt runs, the robot stays put; wait(n) passes only n/60 s (probe L0-L15; 20/20).
-3. Reply 2 is ONE cell running steps 3-5 as a loop; do not end it to see pictures before the down.
-   First the right hand open, pitch 90, yaw 90, over the belt's middle, 20 cm right of the robot's
-   middle, 20 cm above the belt top, if a dry run allows (probe L5; 2/2). Sleep to t0 + 40 s; every
-   5 s: wait(1); find 'red box' (head, right wrist), 'box' (head); measure each. Red: 10 % or more
-   of robot.image(cam)[mask.pixels] with R > 1.5 G, B > 0.8 G (reds 11-98 %, others 0-9 %); skip a
-   size under 1 cm. Look again 3 s later; one that moved under 3 cm lies still (probe L0-L15).
-4. At once: right hand 9 cm above the point 2 cm under the red's top, pitch 90, yaw 90 (refused
-   beyond about 0.72 m ahead); down there, contact=True; close; lift 8 cm (probe L0-L15; 8/10).
-5. Not "holding" about 6 cm: open, rise 6 cm, loop on; keep the left hand in place (probe L0-L15).
-6. Left hand up 15 cm, home; right hand up to 32 cm above the belt top, then in to 0.45 m ahead,
-   0.22 m right: a carry pose by the body (probe L5-L15; 16/16).
-7. The nearest shelf (untested): drive(forward=-0.30); turn the base by 90 at a time, each time
-   find 'shelf' in the head picture (head yaw up to 44) and measure; the goal is the one nearest
-   where the red was taken. Face it; drive at it in legs of at most 1.5 m, around what is in the
-   way, measuring it after each, until it is straight ahead, its front 0.45-0.55 m from the base.
-8. Count its boards from the floor (look, grid); the third: to_world on its top by the front edge.
-   body(lean=20, height=that top + 0.05), dry_run first; right hand pitch 45, yaw 90 (give both,
-   probe L5) to 10 cm above it outside the front edge, then 20 cm in at 8 cm above; down with
-   contact=True to its top + the red's height - 2 cm; open; back 12 cm, up 6 cm (untested).
+1. Reply 1, one cell: t0 = time.time(); measure('conveyor belt'): top, middle. Left hand open, pitch
+   0, yaw -20, contact=True, 5.5 cm beyond the middle, 6.5 cm above the top, 6 cm left of the
+   robot's middle: a fence (probe L0, L5 r13; 24/24). The spot, where the first box riding left
+   stops: 12 cm back along the hand, 11 cm right of it (12/12). Riding right: mirror (untested).
+2. Reply 2 is ONE loop cell; count time from t0. Right hand open, pitch 90, yaw 90, 12 cm right of
+   the spot, 22 cm above the belt top (dry run). Every 8 s: wait(1); find 'box' in the head and
+   right wrist pictures, measure each mask, keep tops under 12 cm above the belt. Red share of a
+   mask: pixels with R > 1.5 G and B > 0.8 G; a box with 2 % or more in any of its masks over two
+   looks is red (probe L0, L5 r13; 13 reds 2-26 %, 27 others 0 %).
+3. A red within 2.5 cm of the spot, still in two looks: right hand 9 cm above the point 2 cm under
+   its top, same yaw; down, contact=True. Stopped over 2.5 cm high: up 4 cm, find 'box' in the right
+   wrist picture, measure, over the nearest centre, down again (probe L0 r13; 1 of 3). Close; left
+   hand up 12 cm; lift 8 cm (V6 r13; probe L0 r13; reds there held 5 of 7, 6.5-6.9 cm).
+4. Not red, or red elsewhere: flush. Left hand up 12 cm, time.sleep(3), back, contact=True; over 8
+   mm high (a box under it): up 10 cm, 1.5 s, down again (probe L0, L5 r13; 5 of 6). A box lay at
+   the spot 31-83 s later (probe L0, L5 r13; 20/20), after 200 s at times the same one.
+5. Carry: left hand up 15 cm; right hand up to 32 cm above the belt top, in to 0.45 m ahead, 0.22 m
+   right; then left home (probe L0, L5 r13; 8/8; left home first pushed the right hand, 2/3).
+6. drive(forward=-0.30); body(lean=5, height=1.27); head(0, 0); turn 90 three times, each time find
+   'shelf' (head), to_world 3 points along each long, thin mask: a board's front edge. Goal: the
+   shelf nearest where the red was taken; note its boards' heights (probe L0 r13; 5/5).
+7. Turn back the short way. Legs of at most 1.45 m: forward to 0.58 m short of its front, sideways
+   to its middle; after each, accept only a board within 30 cm of the last front minus the leg, else
+   keep that: near the shelf none is seen (probe L0 r13; 2 legs; 5/5 at the shelf).
+8. body(lean=20, height=third board's top + 0.05); right hand pitch 45, yaw 90, 12 cm right of the
+   robot's middle (dry runs): 6 cm outside the front, 12 cm above; 16 (else 12) cm in, 10 cm above;
+   down to 4.5 cm above, contact=True; open; back 12 cm, up 6 cm (probe L0 r13; 2/2).
+## Verified parameters
+- Pointing down, the right hand reached 0.72 m ahead, not 0.75 m (probe L0, L5 r13); opened to 0.75
+  (7.1 cm) instead of fully, it stopped 53-68 mm short (probe L0, L5 r13; 0/4).
 ## Common failures and fixes
-- Late downs: looks, measures and moves in separate replies put the first down 90-233 s in, on a
-  spot seen a reply before: 12/12 stopped 41-108 mm short (L0-L15, V1-V16 r3). Keep to step 3.
-- After a miss, looping on (probe L0-L15; 0/7) and lifting or moving the fence (L0-L15, V1-V16 r3;
-  0/11) lifted no red; tilted hands and yaws other than 90 held 0/16 (L5-L15, V1-V16 r3).
-- find('red box') found nothing with reds there (L0-L15, V1-V16 r3): test 'box' masks as in step
-  3. Pointing at the head picture measured flat tops, the belt, two boxes as one (L5, L15, V11 r3).
-- A red at the fence's near end, beside the left forearm, was taken 4/12 (probe L0 0/5, L15 3/3;
-  L0, V1, V6, V16 r3; 1/4): take it anyway; it was the first still red (probe L0; 7/8).
+- A fence over the belt's far edge was refused, 9-11 cm beyond reach (V1, V6, L0, L5 r13; 6/6).
+- Downs off the spot, at yaw 90 or 180, stopped 35-68 mm short or closed empty (V1, L0, L5 r13;
+  probe L0, L5 r13; 0/29); the left hand slid back dragged a red along (probe L5 r13; 2/2).
+- Reds at the spot read 2-13 % in single masks under the left arm; at 10 % they were passed by (L0
+  t3 r13; probe L0 r13). A box under the fence's fingers rose "holding" but stayed (L0 t36 r13).
+- Head turns, 180-degree turns and 1.4-1.5 m blind legs used up the way to the shelf (V6 r13).
 ## Final checks
-- After the lift: "holding" about 6 cm and the red between the pads in the right wrist picture;
-  0.4-3.7 cm was an edge or the left arm (probe L0, L5; V16 r3). "Dropped" or "closed fully" after
-  the carry came with the box held (probe L5; 2/2): check that picture. After opening: box on board.
+- "holding" 6-7.5 cm, red seen before the take; 5.6 cm after a short down slipped out on the carry;
+  "closed fully" later: place anyway (probe L0 r13).

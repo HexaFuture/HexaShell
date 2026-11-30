@@ -1,43 +1,45 @@
 # take_the_book
 ## Judging
-- In order (the instruction): the named hand tilts a book in the row, then the named hand takes it
-  out: the book held in that hand's own grip, clear of the row. Keep every other book on the board:
-  books fell in 5 of 12 model episodes (V1, V6, V16, L5 r3).
+- In order: the named hand tilts a book in the row, takes it out and holds it in its own grip,
+  clear of the row; the other hand only helps, then lets go. Keep every other book on the board.
 ## Flow
 1. Measure with to_world on head pixels along one row at the spines' mid-height: fronts, tops, the
-   board and its edge (probe L0-L15: within 0.5 cm). Packed spines read as one: aim inside one.
-   The chosen book's thickness: to_world on its spine's two side edges.
-2. Choose a book on the named hand's side within 15 cm of the robot's middle, no taller neighbour
-   toward the middle; of those the shorter (a 23 cm book did not turn, probe L0; 27 cm out: L10 r3).
-3. Named hand 'point', the other 'wrap' at 0, its fist at pitch, yaw, roll 0: swing 30 cm to its
-   side; line to 28 cm in front of the spine, 3 cm to the named side (BLOCKED: go on); down to the
-   board; line in to 15 cm in front of the spine, 3.5 cm under the board's top (probe L0-L15). The
-   fist only supports: it catches the tilted book, the named hand takes it (step 8).
-4. Point, pitch 30, yaw, roll 0: swing 21 cm in front of the spine, 17 cm aside, 7 cm over the top;
-   line 4 cm behind the spine, 4.5 cm over it; contact down to 1.5 cm under it (probe L0-L15).
-5. Tilt: the top's front edge turns about the spine's bottom edge. Contact lines to its path at 20,
-   40 and 55 degrees from upright, 2, 3 and 3 cm under it (probe L0-L15: 31/35).
-6. Keep both hands still 7 s (wait 150, three times): the book comes down onto the fist (probe L5,
-   L15; 5/5; L10 r3).
-7. Release: goto(by=(-0.06, 0, 0.10)) once a dry run says by line (probe L0-L15: 12/13; V1-V16,
-   L0-L15 r3: 10/11); never by swing near the book: it threw it off (V1 r3). Measure the lying
-   book's front end in its own plane and its thickness there (probe L0-L15).
-8. Take it out with the named hand (untested): 'pinch' set clear of the book, its opening the
-   book's thickness + 2 cm (the card's gaps); 8 cm over the book's front end, 4 cm in from it,
-   pads closing across its thickness; down to it, contact=True; close: "holding". Lift 6 cm
-   straight up, then 10 cm toward the robot, past the board's edge; the fist 6 cm down and aside.
-9. Hands still 3 s; the book stays in the pinch, clear of the board: done. Slipped back onto the
-   fist or the board: open, rise 8 cm, step 8 once more, 2 cm further in (untested).
+   board and its edge (probe L0-L15). Packed spines read as one: split them where the tops step;
+   the splits varied run to run (probe L0, L5 r13; nothing left to choose: L0 r13, 2/26).
+2. Choose a book on the named hand's side within 13 cm of the robot's middle, no taller neighbour
+   toward the middle; of those the spine standing furthest forward, then the shorter (probe L5
+   r13: it lay 1-11 cm further out, 6/6; a 23 cm book did not turn: probe L0).
+3. Named hand 'point', the other 'wrap' at 0. First the named hand, pitch 30, yaw, roll 0: swing
+   to 21 cm in front of the spine, 17 cm aside, 7 cm over the top (probe L0, L5 r13: 19/19; after
+   the fist, it stopped 34 cm short where the fist had crossed: probe L5 r13, 2/2).
+4. The fist, pitch, yaw, roll 0: swing to 27 cm in front of the spines, 10 cm over the board, 20 cm
+   from the middle on its side; line to 3 cm on the book's named side (stops short: go on); down to
+   the board; line in to 15 cm before the spine, 3.5 cm under the board (probe L0, L5 r13: 23/23).
+5. Point: line to 4.4 cm behind the spine, 4.5 cm over it; contact down to 1.5 cm under its top.
+   Tilt: contact lines to the top edge's path about the spine's bottom edge at 20, 40 and 55
+   degrees from upright, 2, 3 and 3 cm under it (probe L0-L15: 31/35; probe L0, L5 r13: 19/22).
+6. At once release: goto(by=(-0.06, 0, 0.10)), then 12 cm to its own side, by lines (probe L0, L5
+   r13: 18/21). From the head measure the lying book: front end, top, faces at three points.
+7. Up 8 cm by line, then hand(arm, 'flat', fingers={'thumb': [91.3, 26.5, -18.8, 9.6]}, the other
+   four 0) (probe L0, L5 r13: 3/3; done 8 cm lower it threw the book off once: L5 r13).
+8. Palm middle (the flat grasp point), pitch 60, yaw, roll 0 (90 never reached, 75 once: probe L0,
+   L5 r13): on the faces' middle line at the palm's x, 0.6 cm to the thumb's side; at most 7 cm in
+   from the front end, the index tip (11 cm ahead) 0.8 cm short of the row front.
+9. One line to 11 cm over the top (if it ends short, the same line again), then contact down to
+   2.5 cm over it (probe L0 r13: 1/1 held). The straight fingers hang 9 cm under the palm.
+10. Close: fingers={'thumb': [91.3, 45.3, -11.7, 9.6]}, then each finger [20, 0, 0, 0]: all five
+   touching (probe L0 r13: 3/3). Lift 3 cm by line; the fist 8 cm down, then 8 cm back and aside.
+11. Pull 10 cm toward the robot and 3 cm up by line: the book came along 9.6 and 9.8 cm (probe L0
+   r13: 2/3; once the line did not run). Dry run first; if it fails, legs of 5 or 3 cm (untested).
 ## Verified parameters
 - A pressing fist stopped with its grasp point 3.3-3.6 cm over what it pressed (probe L0-L15).
-  Point to wrap moves the grasp point 14-16 cm toward the robot, 7 cm sideways: read the pose.
 ## Common failures and fixes
-- Later motion of the fist with the book on it lost the book (L10 r3; 3/3): take it with the
-  named hand first, then move the fist.
-- Presses and drags on the lying book laid it flat, moved it 3-5 cm out, back or aside or
-  dropped it (V6, V11, V16, L5 r3; probe L0, L10, L15): grip it, do not push it.
-- A standing book the tilt pulled out of the row stops a fist at its top, above a lying book's
-  depth; pressed, dragged or tilted, it fell (V6 r3): leave it (untested).
+- A pinch pointing down at the lying book closed empty (V6 t13, t21-t22, t36-t39 r13); presses and
+  drags after it moved the book back into the row, then off the board (V6 t13-t44 r13; V11, V16,
+  L5 r3): the first grasp decides; use steps 7-10 once, carefully.
+- With the palm 8 cm over the lying book the fingers struck it: stopped 2-16 cm short, pushed it
+  3-8 cm (probe L0, L5 r13: 4/6); a swing there threw it off (probe L5 r13): step 9.
+- The aside line of step 6 stopped 3-5 cm short and a book fell, each time (probe L0, L5 r13:
+  3/21): first rise to 8 cm over the tallest top of step 1 (untested).
 ## Final checks
-- The book in the named hand's pinch ("holding"), clear of the board and the row; the other hand
-  off it; no other book fallen (untested).
+- The head picture shows the book above the board in the named hand; the fist away (untested).

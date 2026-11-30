@@ -34,6 +34,8 @@
 - Insertions need millimetres: measure the held part's tip and the hole in the same picture, from
   close by, in the pose you will push from, and correct before the push (straw L0, building
   block L15, pen cap L15; pen cap V11, V16 went on at once, the unmeasured pushes 0/3 V1-V11).
+  A port no picture shows with the tip (a phone's end): the port from the empty hand facing it
+  about 6 cm out, the tip again after the last side or height move (charging probe L0 r13; 2/2).
   The same aim still left a cap short 3 of 5 times (pen cap L0, L10), and a reading within 1 mm
   still met the lid 5 times (straw L15): after a miss, look at the opening beside the tip in a
   zoomed picture and move toward its uncovered part (untested).
