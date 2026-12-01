@@ -1,5 +1,5 @@
 # rubik_cube_solve
-## Judging
+## Task
 - In order: lift the cube off the table held between both hands, never on one fingertip (L0 r2
   t15-t19); turn one outer layer a quarter turn so it sits square again; solve the cube. Set the
   cube down again before turning a layer (Flow 5-6).
@@ -22,7 +22,7 @@
    then yaw -30, -15, 0, 15, 30, 45 there, each contact=True, path='line': the top layer went
    round and settled a quarter turn on (probe L0; 1/1 from the start; L1 0/5; after a lift 0/4).
 ## Verified parameters
-- A scrambled cube about 6 cm on a side, alone on a plain table left of the robot's middle (L0-V3).
+- A scrambled cube alone on a plain table: measure its place and top in the episode (L0-V3).
 - A palm pressed on the top took the top layer 29-46 degrees round for a 75-135 degree turn (probe
   L0, L1; 8 runs); once it went on to a quarter turn and settled, else it went back or stuck.
 ## Common failures and fixes

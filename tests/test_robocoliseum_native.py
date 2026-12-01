@@ -532,6 +532,21 @@ def test_the_isaac_prompts_read_no_native_part():
         assert isaac != native
 
 
+def test_no_prompt_says_when_or_how_often_the_benchmark_looks():
+    # the prompts give the instruction's words and the public stage budget, not the checkers' cadence, a lift
+    # measured from a stage's first look, or holds timed to the looks
+    from hexashell.runtime import card
+
+    import re
+
+    for variant in (None, "hands", "hands_native"):
+        low = " ".join(card.system_prompt("robocoliseum", variant=variant).split()).lower()
+        for gone in ("every 30 steps", "the scene once", "a look", "the looks", "one more look", "stage began",
+                     "stays done", "same looks", "part of the way", "point between the fingers close to it",
+                     "judged at all", "not the stages", "not how it is judged"):
+            assert not re.search(rf"\b{re.escape(gone)}\b", low), (variant, gone)
+
+
 @pytest.mark.parametrize("runtime", ["isaac", *L.NATIVE])
 def test_the_native_runtimes_read_the_hands_native_parts(runtime):
     from hexashell.benches.robocoliseum import session
@@ -619,12 +634,14 @@ def test_the_card_lists_the_benchmark_s_steps_as_a_description(runtime):
     task = repr(host.dispatch("task", (), {}))
     assert "1. Grasp the pan handle" in text and "2. Toss the pan forward" in task and used["stages"] == 2
     if runtime == "isaac":
-        assert ("step by step, in order (a description, not the stages it judges: several steps can make one stage"
-                in text) and "(a description, not the stages it judges" in task
+        assert ("step by step, in order (where the steps and the instruction differ, the instruction says what the "
+                "task is):" in text) and "(where the steps and the instruction differ" in task
     else:
         for words in (text, task):
             assert "stage" not in words and "in order" not in words
-            assert "they describe the task, not how it is judged: several steps can make one part" in words
+            assert "(they describe the task; where the steps and the instruction differ" in words
+    for words in (text, task):
+        assert "judged" not in words and "not the stages" not in words
 
 
 @pytest.mark.parametrize("runtime", ["isaac", *L.NATIVE])

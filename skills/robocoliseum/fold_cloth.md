@@ -1,9 +1,9 @@
 # fold_cloth
-## Judging
-- Card: both hands fold the near side (its hem corner and sleeve) away from the robot, then the
-  far side toward it; then the left hand lays the hem end onto the collar end.
-- Start (L0, L5, V1, V6): the shirt flat, collar to the right, hem to the left, one sleeve toward
-  the robot and one away; the far edge lies at the arms' reach. The end message counts three parts.
+## Task
+- Card: both hands take a hem corner and the sleeve of the near side and fold it upward (away from
+  the robot), then those of the far side and fold them downward; then the left hand takes the hem
+  and folds the shirt in half to the right. Measure where the shirt's parts lie in the episode.
+- The end message counts three parts.
 - The near side counted in L0, L5 r2 and V6, not in V1; no other part counted in any unit.
 ## Flow
 1. Table top: a pinch pointing down, sent down with contact=True, stops on it (L0 t12, L5 t8
@@ -15,16 +15,16 @@
 3. Then the left wrist picture. Where the near side counted, that press folded the corner: a
    crease ran from the fist into the shirt (V6 t3). In V1 the corner lay flat under the fist
    and came back out in the slide (V1 t3-t4). If flat: lift 3 cm, press 2 cm farther in (untested).
-4. Slide the left 14-18 cm straight away from the robot with contact=True, then the right about
-   10 cm: the near side counted as the right moved (L0 t17, L5 t14 r2, V6 t4; 3/3 with the
-   corner folded). Stop there and look.
+4. Slide the left straight away from the robot with contact=True, toward the shirt's measured
+   middle, then the right a shorter way: the near side counted as the right moved (L0 t17, L5
+   t14 r2, V6 t4; 3/3 with the corner folded). Stop there and look.
 5. Far side: both fists tilted 25-35, pressed on the far edge with contact=True, dragged 11-14
    cm toward the robot, then 8-9 cm more: the middle heaped, nothing counted after (V1 t9-t10,
    V6 t8-t10; 0/2). Untried: one leg, the other hand pressing the middle flat (untested).
 6. Hem onto collar, after both sides: a closed wrap pressed on the hem end and slid along the
    shirt toward the collar end in short legs, looking after each (untested).
 ## Verified parameters
-- Table top (example): 0.718-0.722 from pinch stops (L0, L5 r2); 0.715-0.721 by pairs (L0 r1).
+- Table top: pinch stops and pairs agreed within 5 mm (L0, L5 r1-r2); measure it in the episode.
 - A closed wrap pointing down stopped on the cloth 3.5-5 cm above the table top and carried
   the cloth when slid (L0 t15-t17, L5 t11-t14 r2, V1 t3-t4, V6 t3-t4; 6/6).
 - Pointing down at yaw 0 was refused over the shirt; the yaw the refusal offered ran (L0, L5
@@ -42,4 +42,4 @@
 ## Final checks
 - After the press, a crease from the left fist into the shirt (V6 t3); after the near side, the
   middle as wide as at the start, in the head picture (L0, L5 r2, V6 t4).
-- At the end: the hem end on the collar end, both hands off the shirt (untested).
+- At the end: the shirt folded in half to the right, both hands off it (untested).

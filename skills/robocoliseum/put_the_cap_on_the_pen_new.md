@@ -1,5 +1,5 @@
 # put_the_cap_on_the_pen_new
-## Judging
+## Task
 - Four stages in order: the arm the card names picks up the pen, the other arm the cap, the cap
   goes onto the pen, the pen ends lying on the table (L0-L15, V1-V16).
 - Each pick counted at the first look after a 14 cm lift (32/32). The cap stage passed during one
@@ -18,9 +18,9 @@
 4. `to_world` on the nib tip and the back end in the pen hand's wrist picture, and on the cap's
    open and closed ends in the cap hand's: the two axes (L0-L15, V1-V16).
 5. Cap hand on the pen's axis at the pen hand's height, the opening 2.5-3 cm beyond the nib; yaw
-   180 degrees from the pen hand's when the left holds the pen (L5, L15, V1-V16: -72 and 108,
-   -111 and 69), equal to it when the right does (L0, L10); if refused, `path='swing'` (L0,
-   L10). Measure nib and opening again in the cap hand's picture; re-centre (L15 t11, V16 sk t13).
+   180 degrees from the pen hand's when the left holds the pen (L5, L15, V1-V16), equal to it when
+   the right does (L0, L10); if refused, `path='swing'` (L0, L10). Measure nib and opening again
+   in the cap hand's picture; re-centre (L15 t11, V16 sk t13).
 6. One `contact=True` move of 4.5-6.5 cm along the axis toward the pen's back end (L5, L15, V1 sk,
    V11 sk, V16: on at the first push).
 7. Look at the pen in its hand's wrist picture: still level (untested)? Open the cap hand; lift it

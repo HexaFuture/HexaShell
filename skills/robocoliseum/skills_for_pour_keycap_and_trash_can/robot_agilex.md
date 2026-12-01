@@ -1,7 +1,7 @@
 - Pitch 90 went with the grasp point below the shoulders' height (the card gives it): there, on the
   hand's own side and within 40 cm in front of the shoulders, 630 of 674 such poses went; 3 cm or
-  more above that height 0 of 109 (lifts of 11-19 cm, hovers 10 cm over a low handle, the tree,
-  the paper in write), 8 cm or more across the middle 32 of 107 (all six tasks, L0-L15, V1-V16).
+  more above that height 0 of 109 (lifts of 11-19 cm, hovers 10 cm over a low handle, high
+  targets), 8 cm or more across the middle 32 of 107 (all six tasks, L0-L15, V1-V16).
 - So over a low part stop 5.5-9 cm above it, then go straight down: picks held 6/6 (keycap V1-V16
   t3-t4; pour V1 t4-t5, V16 t3-t5). One move from afar to the grasp pose knocked a handle over or
   stopped 1.2 cm high on the bar and closed wide (keycap L10 t3, L15 t4; pour V6 t4). Lift 7-10
@@ -13,7 +13,7 @@
   by line in 17 (hang V16 t10-t11). Line moves that turned the wrist far took 90-111 steps (keycap
   L5 t8, L10 t25, t33, t35), held-tool yaw turns of 90-145 degrees 106-176 and held 4/4 (scrape
   V11, V16, V6 and V16 without notes). Ask roll=0 first and read each dry run's steps.
-- Holds read 1.2-3.2 cm on handles and bars 1-2 cm thick (keycap V1-V16, handle 2.1-3.2 in L0, V1,
+- Holds read 1.2-3.2 cm on thin handles and bars (keycap V1-V16, handle 2.1-3.2 in L0, V1,
   L5, V6 r5; hang L0-L15, V16, pour V1, V16, scrape V11, V16), keycaps 1.3-2.3 (keycap probe L0, L5
   r5; at 1.2 a cap turned about 100 degrees, at 2.4 and wider it slipped). Closes of 2.6-5.8 cm
   had the part crooked, on one finger or by its edge,
@@ -23,11 +23,11 @@
   L5 t3, V6 t3 r5; pour probe L0 r5; 3/3); 0.7-2 cm further out they read 1.7-1.9 and held.
 - "Dropped" after a handle lift with the reading still 0.22-0.23 was wrong 7/7; slips that were
   real read 0.0 (keycap probe L0, L5 r5).
-- The head picture's lowest row meets the table about 18 cm in front of the shoulders (scrape L15
-  t6, V16 t1; hang L0 t6): a bone 5-9 cm from the table's near edge was in no head picture (scrape
-  V6, V16), and the floor in front of the table showed only to a wrist pointing down 15-20 cm
-  above the table's near part (scrape L5 t9-t12, L10 t13-t14, V16 t9).
-- Top-down grasps along a part's own heading (103 or -77 in pour probe L0 r5) left every lift of
+- The head picture's lowest row meets the table some way in front of the shoulders (scrape L15
+  t6, V16 t1; hang L0 t6); a part nearer than that was in no head picture (scrape V6, V16), and
+  the floor in front of the table showed only to a wrist pointing down 15-20 cm above the table's
+  near part (scrape L5 t9-t12, L10 t13-t14, V16 t9).
+- Top-down grasps at yaw 103 or -77 (pour probe L0 r5) left every lift of
   7-20 cm refused, "a joint would have to turn over" (3/3), while one line from the grasp to a
   tilted pose 31 cm away went (pour probe L0 r5); at yaw 90 or -90 lifts of 8 cm went (pour V1 t3,
   L5 t8, V6 t10 r5; probe L0, L5 r6, 7/7).

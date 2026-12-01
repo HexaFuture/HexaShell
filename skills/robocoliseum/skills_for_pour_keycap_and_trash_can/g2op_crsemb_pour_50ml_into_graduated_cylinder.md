@@ -6,9 +6,9 @@
   L5 r6; 8/8; L0, V1, L5, V6 r6). Lift 24 cm straight up (81-89 steps).
 - Side view: the other wrist about 18-19 cm from the tube, level with its mouth or up to 2 cm
   below, pitch 25, yaw -90 (left wrist) or 90 (right), 131-151 steps by a swing (probe L0, L5 r6).
-- Carry upright in one line over the mouth, turning the yaw 45 degrees toward straight ahead (92
-  to 45 in probe L0, -88 to -46 in L5 r6; about 100 steps). The pouring rim is a quarter turn
-  from the handle, on the right (right arm) or left (left arm) seen from the handle.
+- Carry upright in one line over the mouth, turning the yaw 45 degrees toward straight ahead
+  (probe L0, L5 r6; about 100 steps). The pouring rim is a quarter turn from the handle, on the
+  right (right arm) or left (left arm) seen from the handle.
 - Tilt t, Y = that upright yaw: right arm pitch 90-t, yaw Y+90, roll 90; left arm pitch 90-t,
   yaw Y-90, roll -90. One line to 30 (32-33 steps), 60 (33-34), the tip (12-30) (probe L0, L5
   r6; 8/8).

@@ -1,5 +1,5 @@
 # install_bearing_shaft_seat5mm
-## Judging
+## Task
 - Three stages: the hand the card names lifts the gear (counted after 15-17 cm lifts, 16/16); the
   gear goes a few cm down the central shaft; it sits fully down on the disc.
 - The seat counts only after the gear has lain fully down, untouched, for a long while: it counted

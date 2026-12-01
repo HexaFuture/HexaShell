@@ -29,8 +29,7 @@ scenes are the setups that scored instances 1, 3, 5, 6 and 8 were made from).  1
 Scoring (the benchmark's): each instance's ``problems.json`` splits the task into stages, each with points and
 a step limit (StepOut); one action row the simulator plays is one step.  The official result turns the stage
 points into a 100-point score and scales each stage by the dispatch budget (our replies with actions) and a
-completion bonus (see :mod:`.budget`).  The checkers look at the scene every 30 steps (the cloth tasks' at the
-first physical frame, every tenth and the last).
+completion bonus (see :mod:`.budget`).
 
 Pure Python.
 """

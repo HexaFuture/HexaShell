@@ -1,5 +1,5 @@
 # plug_charging_cable_into_phone
-## Judging
+## Task
 - Three stages: the left gripper lifts the phone, the right lifts the plug, the plug's metal goes
   into the port in the phone's free end. Both lifts 6/6, in 2/6 (V1, V6, L0, L5 r13; L0, L5 r13b);
   the other four spent 22-33 motions on pushes, pitch changes and re-posing.
@@ -10,8 +10,8 @@
 2. Phone: level left hand, `pitch=0`, `yaw=grip_yaw`, rolled to the screen (`roll` -43 to -45);
    grasp point 2-3 cm in from the near end at its measured centre height; stop about 6 cm short,
    slide in, close (1.3-1.4 cm), lift 14-15 cm (V1, V6, L0, L5 r13; probe L0, L5 r13; 23/23).
-3. One line to left `pitch=0, yaw=-90, roll=0`: the free end, with the port, faces the robot's
-   right (V1, V6, L0, L5 r13; probe L0, L5 r13; all).
+3. One line to left `pitch=0, yaw=-90, roll=0`: the free end faces the robot's right; step 4 finds
+   the port in it (V1, V6, L0, L5 r13; probe L0, L5 r13; all).
 4. Port: empty right hand level, `pitch=0, yaw=90, roll=0`, grasp point about 6 cm before the end
    face at its middle height; `to_world` on every pixel over the face in the right wrist picture:
    face = the nearest flat points, port = the patch a few mm deeper, longer than wide, P = its

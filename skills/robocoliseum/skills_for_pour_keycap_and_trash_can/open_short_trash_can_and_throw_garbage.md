@@ -1,6 +1,6 @@
 # open_short_trash_can_and_throw_garbage
 
-## Judging
+## Task
 - Three judged stages (the episode end says "N of 3 stages"): the left gripper presses the
   pedal and keeps it down; the right gripper lifts the ball; the ball ends inside the can.
 - The lid must stay up until the ball is in: a lid that shut after a later motion cost the
@@ -9,7 +9,7 @@
 
 ## Flow
 1. Measure by pointing at pixels (words found the ball 2 of 32 times; L0-L15, V1-V16): can =
-   red cylinder; pedal = the dark plate at its foot on your side; ball = white lump.
+   red cylinder; pedal = the dark plate at its foot (find its side); ball = white lump.
 2. Left hand closed: first over the plate higher than the can's top, then straight down to 4-6
    cm above it (g1 L5, L10, V1-V16). Low lines and swings from the start pose hit the can and
    pushed it 3-24 cm (g2op L0, L10, L15, arx L0; g1 V1, V6, V11 without notes).

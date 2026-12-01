@@ -32,8 +32,8 @@ from . import dexterous as D
 from . import link as L
 from . import obs as O
 from . import protocol as P
-from .host import (EARLY_END_WORDS, NATIVE_STEPS_WORDS, SPAN_WORDS, STEP_WORDS, ColiseumHost, check_cam, describe_native_end,
-                   describe_verdict, stage_texts)
+from .host import (EARLY_END_WORDS, NATIVE_STEPS_WORDS, SPAN_WORDS, STEP_WORDS, STEPS_WORDS, ColiseumHost, check_cam,
+                   describe_native_end, describe_verdict, stage_texts)
 from .link import NATIVE
 from .motion import BODY_LEAN_DEG, BODY_ROBOTS, HEAD_PITCH_DEG, HEAD_YAW_DEG
 
@@ -413,15 +413,12 @@ class ColiseumSession(Session):
         lines += robot_lines(first, driver)
         stages = stage_texts(first.segments)
         if stages and stages != [str(self.instruction).strip()]:
-            # e.g. plug_charging_cable_into_phone lists six steps and judges three stages; cover_cup_lid's step 1
-            # is judged by no stage
-            if self.host.native:  # the native prompts: a task judged in parts, in no order
-                lines.append(f"The benchmark's own description of the task, step by step ({NATIVE_STEPS_WORDS}; "
-                             "the instruction says what the task is):")
+            # e.g. plug_charging_cable_into_phone lists six steps; cover_cup_lid's step 1 lifts the cup, which its
+            # instruction does not ask for
+            if self.host.native:  # the native prompts: a task in parts, in no order
+                lines.append(f"The benchmark's own description of the task, step by step ({NATIVE_STEPS_WORDS}):")
             else:
-                lines.append("The benchmark's own description of the task, step by step, in order (a description, "
-                             "not the stages it judges: several steps can make one stage, and a step may not be "
-                             "judged at all; the instruction says what the task is):")
+                lines.append(f"The benchmark's own description of the task, step by step, in order ({STEPS_WORDS}):")
             lines += [f"{i}. {s}" for i, s in enumerate(stages, 1)]
         lines.append("Start pose of each hand (robot.home() returns to it):")
         for arm, (xyz, angles) in driver.start_info().items():

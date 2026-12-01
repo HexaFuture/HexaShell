@@ -1,5 +1,5 @@
 # match_and_pick_from_conveyor
-## Judging
+## Task
 - A red box from the belt held up; the robot at the shelf nearest where that box lay before the
   pick; the same box on that shelf's third board from the floor.
 ## Flow

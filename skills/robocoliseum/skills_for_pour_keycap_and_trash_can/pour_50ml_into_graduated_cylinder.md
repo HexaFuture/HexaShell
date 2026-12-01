@@ -1,5 +1,5 @@
 # pour_50ml_into_graduated_cylinder
-## Judging
+## Task
 - Card: the named arm grasps the jug by its handle (passed 32/32 r6), then pours until the
   graduated cylinder holds 50 ml (passed 3/32 r6: g1 L0, g1 L5, g2op L0; probes 4/38). Fails r6:
   liquid outside 21, a second pour or regrasp not finished 6, the jug dropped 1, unclear 1.

@@ -1,12 +1,12 @@
 # write_uppercase_letter_with_pen
-## Judging
+## Task
 - Two stages: lift the pen out of its holder with the right hand, then write the gray letter
   along the middle of its band, end to end on every stroke; no dots, drags or lines beside it.
 ## Flow
 1. Park the camera hand (this robot's note) and leave it there; pick and lift the pen (this
    robot's note) (L0, V1, L5, V6 r8; probe L0, V1, L5 r9).
-2. Measure the pen: 1.3-2.1 cm across with its top within 1-2 mm is the pen alone (agilex V1,
-   V6, g1 r8); 9-13 x 3 x 15 cm, top 2-5 mm low, is the pen with its holder: on g1 measure again
+2. Measure the pen: pen-thin, its top within 1-2 mm, is the pen alone (agilex V1, V6, g1 r8); a
+   block several times wider, top 2-5 mm low, is the pen with its holder: on g1 measure again
    by words or the Thing itself, on g2op pick anyway (g1, g2op L0, V1, L5, V6 r8 8/8 each).
 3. Measure the paper: its centre height is the surface (probe L0, V1, L5 r9; 0.2-1.1 mm above it).
 4. Letter from the parked wrist view: click each stroke's ends, follow the middle of the gray

@@ -127,10 +127,10 @@ def describe_verdict(verdict: dict | None) -> str:
 STEP_WORDS = {"libuipc": "1/30 s (33 ms)", "newton": "1/60 s (17 ms)", "mujoco": "1/15 s (67 ms)"}
 SPAN_WORDS = {"libuipc": "2400 steps (80 s)", "newton": "600 steps (10 s)",
               "mujoco": "60 s of simulated time (900 steps of 1/15 s)"}
-#: what the benchmark's steps are, in the native runtimes' words (their prompts speak of a task judged in parts, in
-#: no order: the steps describe the task)
-NATIVE_STEPS_WORDS = ("they describe the task, not how it is judged: several steps can make one part, and a step may "
-                      "not be judged at all")
+#: what the task card says of the benchmark's steps: the instruction decides where the two differ; on the native
+#: runtimes (a task in parts, in no order) the steps describe the task
+STEPS_WORDS = "where the steps and the instruction differ, the instruction says what the task is"
+NATIVE_STEPS_WORDS = "they describe the task; " + STEPS_WORDS
 
 
 #: the native runtimes' ends for what happened in the task (link.TASK_ENDS), in the model's words
@@ -179,8 +179,8 @@ def describe_native_end(verdict: dict | None, runtime: str, span: tuple[int, int
 
 
 class TaskStages(R.TaskInfo):
-    """TaskInfo with the benchmark's stage texts (the requests' ``segments``); ``native``: in a native runtime's
-    words (:data:`NATIVE_STEPS_WORDS`)."""
+    """TaskInfo with the benchmark's step texts (the requests' ``segments``), introduced in :data:`STEPS_WORDS`;
+    ``native``: in a native runtime's words (:data:`NATIVE_STEPS_WORDS`)."""
 
     def __init__(self, *args, stages=(), native=False, **kwargs):
         super().__init__(*args, **kwargs)
@@ -190,11 +190,9 @@ class TaskStages(R.TaskInfo):
     def __repr__(self) -> str:
         text = super().__repr__()
         if self.stages:
-            # the steps of the benchmark's description, not its stages (cover_cup_lid's step 1 is judged by no
-            # stage)
-            what = (NATIVE_STEPS_WORDS if self.native else
-                    "a description, not the stages it judges: several steps can make one stage, and a step may not "
-                    "be judged at all")
+            # the steps of the benchmark's description (cover_cup_lid's step 1 lifts the cup, which its instruction
+            # does not ask for)
+            what = NATIVE_STEPS_WORDS if self.native else STEPS_WORDS
             text += (f"\nThe benchmark's own description of the task, step by step ({what}):\n"
                      + "\n".join(f"  {k}. {s}" for k, s in enumerate(self.stages, 1)))
         return text

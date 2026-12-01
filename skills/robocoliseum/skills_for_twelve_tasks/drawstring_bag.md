@@ -1,9 +1,9 @@
 # drawstring_bag
-## Judging
+## Task
 - Card: the right hand puts the bag into the bin by its opening; the left puts each can into
   the bag; both hook the cords and tighten the mouth.
-- The cans go into the bag, not loose into the empty bin: earlier runs dropped them into the
-  bin and never got the bag up (L0, L5, V1, V6). That does not do the task.
+- In the card's order: the bag into the bin first, then each can into the bag in the bin; never
+  drop a can loose into the bin.
 ## Flow
 1. The start picture shows the bag puffed up; after the first motion it lies flat (L0, L5 r1,
    r2). Aim from a picture taken after a motion.
@@ -26,8 +26,8 @@
 - The bin's rim and the cans: measure them in the episode (L0, L5 r1-r2).
 - Table top: a pinch pointing down stops on it; the point shape's stop read 3-10 cm below it
   or was pushed aside (L0 t3-t4, t8-t9, L5 t2-t7 r2): do not use it.
-- The bag lies flat beside the bin, its mouth a slit across its near third, a white cord
-  loop at the mouth's far end (L0 r1).
+- Lying flat, the bag showed its mouth as a slit, a white cord loop at one end of it (L0 r1):
+  find both in the picture.
 - Lifts keeping a tilted or level grasp at the bag were refused past 11-23 cm above the table;
   pointing down the hand went to 40 cm (L0 a2, a3 r1).
 ## Common failures and fixes

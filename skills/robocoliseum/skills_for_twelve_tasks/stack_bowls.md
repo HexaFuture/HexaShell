@@ -1,10 +1,9 @@
 # stack_bowls
-## Judging
-- Two stages: a bowl lifted near a hand, then all three nested in one stack ("1 of 2 stages", L0
-  r1, L5 r2). No close ever held a bowl (0/29, both rounds); the first stage passed only when a
-  descending hand knocked a bowl up (L0, L5, L10 r1; L5, L10, L15 r2).
-- A bowl reached the floor in seven of eight episodes. The one bowl really lifted was squeezed
-  between two level flat palms (L5 t31 r2): use that.
+## Task
+- Card: stack the three bowls on the table together.
+- No close ever held a bowl (0/29, both rounds), and a bowl reached the floor in seven of eight
+  episodes. The one bowl lifted and held was squeezed between two level flat palms (L5 t31 r2):
+  use that.
 ## Flow
 1. Measure each bowl by colour or a head pixel; use a centre seen by two or three cameras
    (L0-L15, both rounds); one-view measures read 5-11 cm in some size (L5 t1, t13, L15 t6 r2).

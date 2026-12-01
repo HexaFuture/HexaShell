@@ -1,5 +1,5 @@
 # open_the_roller_shutter
-## Judging
+## Task
 - Stages: base near and facing the shutter; key off the floor; key turned; shutter up; base inside.
 ## Flow
 1. At once, before anything else: measure(('head', (x, y))) on the key's black bow in the head
@@ -8,7 +8,7 @@
 2. Then, also when the key looks right and before any other motion, square up: point at two
    spots far apart on the shutter's foot, turn by their line's angle, measure, drive sideways
    till the key is about 0.8 m ahead, 0.16-0.2 m left (L0-V6 r5-r8; 16/16, else 0/4).
-3. body(lean=45, height=0.80) with the lock about 1.0 m ahead: floor near -0.04 (probe L0-L15;
+3. body(lean=45, height=0.80), the lock ahead (measure it): floor near -0.04 (probe L0-L15;
    17/18). Read low, measure again rather than back off: from 1.11 m pushes stopped (V11 r3).
 4. Key at most about 0.84 m ahead (probe L15). Left hand on the black bow, not the measured middle
    (the blade; probe L5), pitch 90, yaw along the blade, contact=True to the floor, close: about

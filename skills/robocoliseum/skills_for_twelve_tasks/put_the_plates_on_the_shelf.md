@@ -1,13 +1,13 @@
 # put_the_plates_on_the_shelf
 
-## Judging
+## Task
 - In order: a plate lifted by the left hand; the other by the right; the robot at the dish rack;
   each plate in the rack, counted on its own (L0, L15).
 - No message says when a stage passes (L0, L15): each plate is to end standing in the rack.
 
 ## Flow
-1. measure('plate'): two plates on the island ahead, one flat, one deeper; read each one's centre,
-   width and top (L0-L15; 4/4).
+1. measure('plate'): find both plates, one flat, one deeper; read each one's centre, width, top
+   and depth (L0-L15; 4/4).
 2. Left hand, deeper plate: pitch 30, yaw 0, roll 90, grip 0.65, grasp point ~1.5 cm outside its
    near rim, 2.5 cm above its top; close; lift 12 cm moving 4 cm back (L0-L15; 4/4 first try).
 3. Right hand, flat plate: drive sideways till it lies ahead. pitch 45-60, grasp point ~2.5 cm past
@@ -19,7 +19,7 @@
 5. Grasp points ~1.3 m up, then body(lean=5, height=1.30) (L0 t37, L15 t37; 2/2). The rack: a
    small dark wire dish rack; find it (head yaw up to 44, else turn by 90 and look), measure it.
 6. Drive to it in legs of at most 1.5 m, around what is in the way, measuring it after each (L0
-   t39-t42, L15 t37-t46: round the island's end). Stop with the rack's middle 0.8-0.9 m straight
+   t39-t42, L15 t37-t46). Stop with the rack's middle 0.8-0.9 m straight
    ahead (L0 t43, L15 t46; 2/2). Finding it and the legs: untested in this form.
 7. Right plate over the rack's middle, lowered till it stops in a slot (L0 t48, L15 t51; 2/2);
    open, raise the hand; check that the plate stands in the rack (untested).

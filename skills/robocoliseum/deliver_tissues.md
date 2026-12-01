@@ -1,6 +1,6 @@
 # deliver_tissues
 
-## Judging
+## Task
 - Face the tray (the 'plate', two tissue boxes in it), approach, grip it with both arms, lift it a
   little, turn right, line up with the aisle exit, raise the waist and pass through the aisle.
 
@@ -18,8 +18,8 @@
 5. goto('both', by=(0, 0, 0.11)), measure: 11 cm up, as thin as before (level); drive(forward=-0.3);
    body(lean=0, height=1.30); turn right a quarter turn; head(pitch=25) (probe L0, L5 r13; 4/4).
 6. The aisle: look; to_world down picture columns every 16 px: floor = points within 12 cm of it,
-   furniture = higher, the held tray left out. Free columns nearest straight ahead (nothing within
-   2.6 m) lie between the aisle's sides: slide to the middle of their inner edges, drive legs of at
+   furniture = higher, the held tray left out. Free columns nearest straight ahead (free far ahead)
+   lie between the aisle's sides: slide to the middle of their inner edges, drive legs of at
    most 1 m to 0.3 m past the sides' far ends from this first scan (probe L0, L5 r13; out 10/10).
 7. Stop there, keep holding, look once and wait: driving on, the tray hit things and fell (V1 t15,
    V6 t14, L0 r13 run 1 t29; probe L5 r13: later scans saw new furniture, drove into a table).

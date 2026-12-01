@@ -13,7 +13,7 @@
   with the wide handle: 2.1-2.2 held the lift (V1, V11 r4; 2/2); 1.5-1.6 dropped it on the lift
   or in the wait at the tree (V1, V11 r4; 3/3), as did 3.0-3.3 (V1, V11 notes v3); untested on L.
 - Turn in place at the lift point kept the mug 9/9; the line after it to above the approach point
-  kept it 7/9 (probe L0-L15). The L5 mug fell from such a line, 16-17 cm up and 13 cm across, 2/2
+  kept it 7/9 (probe L0-L15). The L5 mug fell from such a line, rising and crossing at once, 2/2
   (L5 r4 t6; probe L5): rise first in a move of its own, then go across (untested).
 - The head read branch-end tops 4-5 mm low on 4 of 6 ends (probe L0, L10).
 - At the approach point measure 'mug handle' from the holding wrist (by pixel if words fail) and

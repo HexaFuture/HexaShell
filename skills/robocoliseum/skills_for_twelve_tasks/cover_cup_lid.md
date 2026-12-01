@@ -1,7 +1,7 @@
 # cover_cup_lid
-## Judging
+## Task
 - Set the lid centred and level on the cup. The cup tips over at a touch: touch only the lid.
-- The task's steps name an arm picking up the cup: leave the cup standing, never grasp or lift it.
+- The instruction asks only for the lid on the cup: leave the cup standing, never grasp or lift it.
 - The lid: a flat, very light disc. measure gave its centre; its width read short (probe L0-L15).
 ## Flow
 1. measure('cup lid', cams=['head']) and measure('cup', cams=['head']) (probe L0-L15; 37/37).

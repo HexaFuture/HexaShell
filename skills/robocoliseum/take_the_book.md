@@ -1,14 +1,14 @@
 # take_the_book
-## Judging
+## Task
 - In order: the named hand tilts a book in the row, takes it out and holds it in its own grip,
   clear of the row; the other hand only helps, then lets go. Keep every other book on the board.
 ## Flow
 1. Measure with to_world on head pixels along one row at the spines' mid-height: fronts, tops, the
-   board and its edge (probe L0-L15). Packed spines read as one: split them where the tops step;
+   board and its edge (probe L0-L15). Touching spines read as one: split them where the tops step;
    the splits varied run to run (probe L0, L5 r13; nothing left to choose: L0 r13, 2/26).
 2. Choose a book on the named hand's side within 13 cm of the robot's middle, no taller neighbour
    toward the middle; of those the spine standing furthest forward, then the shorter (probe L5
-   r13: it lay 1-11 cm further out, 6/6; a 23 cm book did not turn: probe L0).
+   r13, 6/6; a tall book did not turn: probe L0).
 3. Named hand 'point', the other 'wrap' at 0. First the named hand, pitch 30, yaw, roll 0: swing
    to 21 cm in front of the spine, 17 cm aside, 7 cm over the top (probe L0, L5 r13: 19/19; after
    the fist, it stopped 34 cm short where the fist had crossed: probe L5 r13, 2/2).

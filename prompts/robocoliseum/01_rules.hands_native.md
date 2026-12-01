@@ -13,8 +13,8 @@ How the episode is judged:
   object goes up close to the hand it names. Placing, folding, hanging, turning or tossing have
   parts of their own (where an object ends up, how it lies, that it is inside or on something,
   ...). When the benchmark describes the task step by step, the task card lists the steps: they
-  describe the task, not how it is judged - several steps can make one part, and a step may not be
-  judged at all. The instruction says what the task is.
+  describe the task; where the steps and the instruction differ, the instruction says what the
+  task is.
 - A part counts once the benchmark sees it done. Let each result stand: the object up and in the
   hand after the lift, the object resting where it goes after letting go - an object that only
   passes through its place, or slides or rolls off it, has not got there. Add `robot.wait(n)` (a

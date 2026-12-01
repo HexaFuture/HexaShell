@@ -27,17 +27,15 @@ When something fails:
 What the instruction's words mean - the benchmark looks at the named objects and the hands:
 - A hand "at" an object: the hand close around the object, not merely pointing at it.
 - Lifted or held up: the object clearly higher than it was, and still in the hand that holds it.
-- Where an object ends up: "in" means its middle inside the container's space; "on" means resting
-  on top of it; a place on a shelf or in a part of a box means within that place's bounds. "Left
-  of" and "right of" another object (the robot's own left and right) mean clearly to that side and
-  about level with it, at about the same distance from the robot; "behind" means farther from the
-  robot, "in front of" nearer. Centre the object on its target rather than just touching it, keep
-  it there, and look at both after letting go.
+- Where an object ends up: "in" means inside the container; "on" means resting on top of it; a
+  place on a shelf or in a part of a box means within that place. "Left of" and "right of" another
+  object (the robot's own left and right) mean clearly to that side, beside it; "behind" means
+  farther from the robot, "in front of" nearer. Centre the object on its target rather than just
+  touching it, let it rest there, and look at both after letting go.
 - How it stands: "upright" means standing up, not tilted far; where the instruction says which way
   it faces or stands, that counts too.
-- Opening or closing a door, a drawer or a lid: judged by how far its hinge or slide stands, which
-  has to be within the range the instruction means - clearly open, or fully shut - and not forced
-  further than that.
+- Opening or closing a door, a drawer or a lid: clearly open, or fully shut, as the instruction
+  means - and not forced past where it stops.
 - Stacks and sorted sets: the objects on each other, or in their places in order along a row, all
   at the same time.
 - Every object the instruction names counts; objects it does not name are best left where they

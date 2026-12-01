@@ -51,10 +51,9 @@ Picking something up from above:
    about half its height for a taller one, but with the fingertips clear of the surface it stands
    on (the task card says how far they reach past the grasp point, open and closed, and where
    grippers that swing forward close on a low object).
-3. Close the gripper there and check the Grip line. No wait is needed before lifting: the lift is
-   measured from where the object was when its stage began (section 1).
+3. Close the gripper there and check the Grip line; no wait is needed before lifting.
 4. Lift straight up 8-10 cm and confirm with a picture (or `robot.state()`: holding) that the object
-   came up. Carrying it on at that height keeps it up for the looks that follow.
+   came up. Carry it on at that height.
 
 Other grasps:
 - Tall or thin things standing up (bottles, cans, tools): from the side, the hand level or
@@ -80,7 +79,7 @@ Putting down:
 - Stacking: aim at the lower object's centre - where you released it, if you placed it yourself
   (measuring a stack again can merge the outlines).
 - After letting go, keep the hand clear of the object, so that the benchmark sees it resting where
-  it goes: the opening itself takes long enough for a look; lifting the hand away is fine.
+  it goes; lifting the hand away is fine.
 
 Pushing, pulling, pressing, turning:
 - Push with the gripper closed, its lowest point 1-2 cm above the surface, in a straight line,

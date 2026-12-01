@@ -1,15 +1,14 @@
 # insert_straw_into_milk_tea_cup
-## Judging
+## Task
 - Two stages: the named hand lifts the straw (counted at the first look after the lift, 16/16);
   the straw goes through the lid's hole into the cup (counted during the press or the wait after).
 - A press beside the hole meets the lid, stops 1-5 cm short and can push the cup (12 cm over five
   presses in L5). In at the first press 2/12 (L0, V6); each miss cost about 3 motions.
 ## Flow
 1. Point at the straw and the cup in the head picture (words find neither). Measure the lid at a
-   lid pixel. The hole is the black dot 1-1.4 cm to the robot's right of the lid's measured centre
-   and 0.3-0.8 cm farther out (L0-L15, V1-V16; 8/8). Zoom the head picture on the lid, take the
-   dot with `to_world('head', px, z=<lid top>)` and check it against that offset (V11 took a
-   point 1.4 cm off it and met the lid five times: t7-t21).
+   lid pixel. The hole is a black dot near the lid's centre (L0-L15, V1-V16; 8/8): zoom the head
+   picture on the lid, take the dot with `to_world('head', px, z=<lid top>)`. A point 1.4 cm off
+   the dot met the lid five times (V11 t7-t21).
 2. Hand pointing down, open, about 10 cm above the straw's middle, fingers across it; asked for yaw
    0 it may arrive at 180: keep it. Lower until the grasp point is 2.5-2.7 cm above the straw's
    top; close (1.2-1.4 cm); lift straight up 22-24 cm (L0-L15, V1-V16; 16/16).
@@ -29,7 +28,7 @@
 - Presses that went in reached their target or stopped 1 cm short (L0, V1 t23, V6 t11, V6 ns t17);
   every press that stopped 2 cm or more short was on the lid (V1-V16, L5-L15).
 ## Common failures and fixes
-- Holding the straw level at the pick yaw (38°) or at -45 to -60 instead of ∓90: the hand hid the
+- Holding the straw level at the pick yaw or at -45 to -60 instead of ∓90: the hand hid the
   lid and the straw hung off vertical; 2 of 5 went in, after 3-4 presses (V6 ns, V16 ns; V1 ns 0/7,
   L5, L10).
 - `yaw=-90` had no straight line from the lift pose (L5, L10); L15 went by `roll=180`, then

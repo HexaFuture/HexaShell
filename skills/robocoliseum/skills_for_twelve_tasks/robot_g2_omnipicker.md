@@ -3,7 +3,7 @@
   cm across the middle 58 of 91 (all tasks but write, L0-L15, V1-V16). Far out near the middle
   take pitch 75, then 60 (hang L10 t7-t8, L15 t9-t10, V6 t4, V11 t13-t16).
 - A waist turn that brought the working arm's shoulder toward the target made far pitch-90 poses
-  reachable: yaw +20 for the right arm over the paper near the middle (write L0-L15, V1-V16: 527
+  reachable: yaw +20 for the right arm over a target near the middle (write L0-L15, V1-V16: 527
   of 554 such poses went) and far out in front (hang V11 t38). Turned the other way, -25, the same
   target lay 1 cm beyond reach (hang V11 t37); for the left arm reaching across the middle -25
   brought pitch 105 from 123 to 41 mm off, still refused (hang V6 t11-t12).

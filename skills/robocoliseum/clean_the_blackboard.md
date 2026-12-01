@@ -1,6 +1,6 @@
 # clean_the_blackboard
 
-## Judging
+## Task
 - Stages: eraser held in the right hand; robot in front of the whiteboard; all writing wiped off.
 - Credit grows with the share wiped, but the last stage needs every mark gone (L0: one speck left,
   0.80). Extra motions cost credit: L5, L15 wiped 77%, 87% in ~160 motions and scored 0.44, 0.40.

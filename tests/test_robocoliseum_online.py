@@ -290,6 +290,19 @@ def test_the_subfolders_name_known_tasks_and_hold_their_notes():
     assert len(claimed) == len(set(claimed))  # a task in two folders would read the first only
 
 
+def test_no_note_records_how_the_benchmark_judges():
+    # these notes give the instruction's words and what the motions did, not stage counts, when or how a stage
+    # is judged, credit, or a stage passed without the task being done
+    import re
+
+    named = {"pick_up_a_package.md", "stack_bowls.md", "drawstring_bag.md", "board_wbc.md", "cloth_hanger.md"}
+    words = re.compile(r"\b(stages?|counted|credit|checkers?|end message)\b", re.I)
+    notes = [p for p in sorted(S.SKILLS.rglob("*.md")) if p.name in named]
+    assert len(notes) >= len(named)
+    hits = [f"{p.relative_to(S.SKILLS)}: {m.group(0)}" for p in notes for m in [words.search(p.read_text())] if m]
+    assert not hits
+
+
 def test_online_session_depth_modes_and_native_runtimes():
     sess, link = _session("g2_omnipicker", "hang_cups_on_cup_tree_g2_omnipicker", "isaac", depth_mode="every_motion")
     sess.open(SETTINGS, _Rec(), lambda *a: None)

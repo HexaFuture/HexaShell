@@ -23,27 +23,23 @@ When something fails:
   (one lying on its side or out of its support often needs another grasp than before). An object
   that falls to the floor or off the work area ends the episode, whichever object it is.
 
-How the benchmark judges a stage - it looks at the named objects and the hands:
+What the instruction's words mean - the benchmark looks at the named objects and the hands:
 - A hand "at" an object: the hand close around the object, not merely pointing at it.
-- Lifted or held up: the object higher than it was at the look where the stage began, and still
-  near the hand that holds it.
-- Where an object ends up: "in" means its middle inside the container's space; "on" means resting
-  on top of it; a place on a shelf or in a part of a box means within that place's bounds. "Left
-  of" and "right of" another object (the robot's own left and right) mean clearly to that side and
-  about level with it, at about the same distance from the robot; "behind" means farther from the
-  robot, "in front of" nearer. Centre the object on its target rather than just touching it, keep
-  it there over more than one look, and look at both after letting go.
+- Lifted or held up: the object clearly higher than it was, and still in the hand that holds it.
+- Where an object ends up: "in" means inside the container; "on" means resting on top of it; a
+  place on a shelf or in a part of a box means within that place. "Left of" and "right of" another
+  object (the robot's own left and right) mean clearly to that side, beside it; "behind" means
+  farther from the robot, "in front of" nearer. Centre the object on its target rather than just
+  touching it, let it rest there, and look at both after letting go.
 - How it stands: "upright" means standing up, not tilted far; where the instruction says which way
   it faces or stands, that counts too.
-- Opening or closing a door, a drawer or a lid: judged by how far its hinge or slide stands, which
-  has to be within the range the instruction means - clearly open, or fully shut - and not forced
-  further than that.
+- Opening or closing a door, a drawer or a lid: clearly open, or fully shut, as the instruction
+  means - and not forced past where it stops.
 - Stacks and sorted sets: the objects on each other, or in their places in order along a row, all
-  at the same looks.
+  at the same time.
 - Every object the instruction names counts; objects it does not name are best left where they
   are. Containers, stands and stacks must stay upright and in place.
-- A stage once seen done stays done; the next one begins at that same look, and the stages are
-  judged in order.
+- The stages are judged in order (section 1): do the task in the instruction's order.
 
 Budget:
 - Replies are the scarcer resource (the task says how many there are). A pick and place with
@@ -51,8 +47,7 @@ Budget:
   between the motions.
 - Steps and motions count per stage (section 1). Thinking, looking and measuring cost neither; each
   motion is one of the stage's motions and uses its steps; waits cost a motion and the steps you
-  ask. The benchmark looks every 30 steps: hold a result about that long when
-  nothing else holds it, not much longer.
+  ask. Hold a result still only where nothing else holds it, and not long.
 - When replies are nearly gone, finish what is closest to done rather than starting something new.
 
 Pictures:

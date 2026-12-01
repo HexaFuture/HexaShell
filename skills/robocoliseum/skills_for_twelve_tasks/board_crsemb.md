@@ -55,5 +55,5 @@
   t16, g2op V1 t14, agilex V1 t13): keep commanding the form you used.
 - Free-arm looks ended many runs short of steps (scrape agilex V1: 582 steps of looks, arx V11:
   220; keycap L0-L15: 9 failed lifts after 22-39 motions; hang agilex L10): measure from the
-  start pictures, and move the free arm only where no camera shows what you need, as for a bone
-  near the table's near edge (scrape agilex V6, V16).
+  start pictures, and move the free arm only where no camera shows what you need, as for an item
+  too near the robot for the head picture (scrape agilex V6, V16).

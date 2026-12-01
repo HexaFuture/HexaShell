@@ -6,9 +6,9 @@
   1-4 cm; straw, bearing L0-L15): take a hole or a rim with `to_world(cam, px, z=...)`, the
   height measured on the surface beside it. Pick the hole itself in a zoomed head picture: from
   a wrist camera looking along the lid from afar a hole came out 1.9 cm off (straw V11 t15).
-- `measure` at a pixel on a thin part can return the table (about 0.9 x 0.55 m) or the tray it
+- `measure` at a pixel on a thin part can return the table or the tray it
   stands in (coin L15 t24, t30; building block V1, V6, V11, V16): check the size. On a large flat
-  part from straight above it can latch onto a small mark on it (the lid's 3 cm logo: phone L0
+  part from straight above it can latch onto a small mark on it (a logo on the lid: phone L0
   t10, V1) or call it "flat or see-through" (phone L10 t16, L15 t8, V6, V16): box the whole
   part, or `to_world` its corners.
 - Measure a part before an arm covers it: a head pixel under the robot's raised arm returns the
@@ -70,7 +70,7 @@
   cap, 4 times) or turned them in the pinch (straw 2/2); a level turn after a grasp from above
   tilted the star about 40 degrees (building block L0 t21); pushes at pitch 35-63 after a miss
   never put the cap on (pen cap V6, V11; 0/3). Tilted releases never went in (4/4).
-- "holding" at a width far above the part's size was no hold: 7.6 cm on a 3 cm plug was the
+- "holding" at a width far above the part's size was no hold: 7.6 cm on a far narrower plug was the
   fingertips on the table (charging L0 t11); 5.3-7.0 cm on the network plug and 5.5 cm on the
   phone were lost at the lift (ethernet L5 t10, V6, V16; charging L10 t10). A close clearly wider
   than earlier grasps of the same part was a crooked grasp (building block L10 t15): open and

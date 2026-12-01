@@ -1,23 +1,23 @@
 # keyboard_keycap_swap
-## Judging
+## Task
 - Stages in order: puller up in a gripper; One cap lifted off its post; green cap on the empty
   post. No message says a stage is done. Raising the One cap 3-12 cm worked in 13 of 16 runs,
   from the post or the table, in a gripper or with the puller; setting it down kept it.
 - Green cap: upright on the empty post, turned like its neighbours, the hand off it (Final checks).
 ## Flow
-1. Measure at head pixels (words found no puller): the puller stands in a grey-blue holder; the
+1. Measure at head pixels (words found no puller): the puller and the side its holder is on; the
    One key is the one above the numpad's 0; find the green cap in the head picture (L0-L15, V1-V16).
 2. Keyboard turn: from the One key's centre to the Three key's (two keys right), and to the
    Seven key's (two up) less 90, averaged: within 0.4 degrees (probe L0, L5 r5; 8/8). A key
    blob's grip_yaw was 0.1-2.8 degrees off in 11 of 13, 6 and 14 in two (probe L0, L5 r5).
-3. Puller (angles and depth: config note): left hand, gripper 0.4, stop 5-6 cm above the handle
+3. Puller (angles and depth: config note): holder-side hand, gripper 0.4, 5-6 cm above the handle
    top, straight down to 1.2-2.2 cm below it, close, lift 7-10 cm: up 16/16 (L0, V1, L5, V6 r5).
-4. One cap (agilex, arx; g1 and g2op push it with the puller first; both caps: their notes): right
+4. One cap (agilex, arx; g1 and g2op push it with the puller first; both caps: their notes): other
    hand, pitch 90 at the keyboard turn, gripper 0.3, contact descent aimed 1.5 cm below the cap top
    (it stops 3 mm above to 5 mm below the top), close, lift 10 cm straight, wait 30; still on its
    post: open and pinch again. With no push it came up within two closes 13/13 (probe L0, L5 r5).
 5. Set the old cap down on the table off the keyboard and open (probe L0, L5 r5; 12/12).
-6. Green cap: right hand, pitch 90 at the same turn, grasp point at the config note's height from
+6. Green cap: other hand, pitch 90 at the same turn, grasp point at the config note's height from
    its head-measured top, close (2.4 cm or wider was crooked: open and grasp again), lift 6 cm,
    carry over the post at that yaw, lower until it rests (probe L0, L5 r5).
 7. Let go in steps: gripper to its reading plus 0.02, wait 20, raise 1 cm, then 1 cm more, open

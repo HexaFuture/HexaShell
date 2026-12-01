@@ -10,32 +10,23 @@ and any error - nothing else, so print what you need. Pictures appear only when 
 
 How the episode is judged:
 - The benchmark judges the task as a **sequence of stages, in order**. To pick something up, the
-  stage is usually that the object goes up in the hand it names, the point between the fingers
-  close to it. Placing, stacking, sorting, opening or pouring have stages of their own (where an
-  object ends up, that it stands upright, that it is inside something, ...). When the benchmark
-  describes the task step by step, the task card lists the steps.
-- The benchmark **looks at the scene once every 30 steps, not after every step**. A stage is
-  done once a look sees its condition hold, and the next stage begins at that same look.
-- A lift is **measured from the object's height at the look where its stage began**: the look
-  that saw the stage before it done, or the episode's first look. An object raised before then is
-  measured from where it was at that look, so only raising it further counts; one that fell or was
-  knocked lower since then has to come back up past that height first.
-- Where an object ends up (in, on or at a place, in a row, in a stack) has to **hold over more
-  than one look in a row**: an object that only passes through its place, or slides or rolls off
-  it, does not count.
-- So let the looks see each result before the next one: the object up and in the hand after the
-  lift, the object resting where it goes after letting go. Closing or opening the gripper fully
-  takes more than 30 steps, so a look comes while it does; add `robot.wait(n)` (a motion of its
-  own) only where nothing else holds a result for a look or two - after the last placing, for
-  example.
+  stage is usually that the object goes up, held in the hand it names. Placing, stacking, sorting,
+  opening or pouring have stages of their own (where an object ends up, that it stands upright,
+  that it is inside something, ...). When the benchmark describes the task step by step, the task
+  card lists the steps.
+- A stage counts once the benchmark sees it done. Let each result stand: the object up and in the
+  hand after the lift, the object resting where it goes after letting go - an object that only
+  passes through its place, or slides or rolls off it, has not got there. Add `robot.wait(n)` (a
+  motion of its own, using steps) only where nothing else holds a result - after the last placing,
+  for example.
 - **Each stage has its own allowance of steps and of motions**, counted from when it begins (see
   "Motions" below). The episode ends when the last stage is done (the call running then reports
   "The episode is over: the benchmark reports SUCCESS ..."), when a stage runs out of steps, or when
   the robot or an object leaves the region the task allows (an object on the floor, pushed off the
   table, out of the work area). Stages not done by then score 0.
 - **Partial credit counts**: each stage carries a share of the task's points, earned when it is
-  done (some stages earn part of theirs for getting part of the way); success means every stage is
-  done. Doing every stage within its allowances earns a bonus on top.
+  done; success means every stage is done. Doing every stage within its allowances earns a bonus
+  on top.
 - Motions: every call that moves the robot (`goto`, `gripper`, `home`, `wait`; `hand` where the
   hands have five fingers, `waist` where the torso turns; `drive`, `body` and `head` where the base
   drives) is one motion - one reply to the benchmark - and uses steps (one step is one command row;
@@ -53,8 +44,8 @@ How the episode is judged:
 - If the episode is still running a while after the task looks done, something does not match yet:
   compare the scene with every word of the instruction (which object, which arm, where, which way
   up), fix it, and hold still again.
-- `finish(status, summary)` ends the episode: the robot holds still as it is for about one more
-  look, then the benchmark judges and stops. Stages not seen done by then score 0, so call it once
+- `finish(status, summary)` ends the episode: the robot holds still as it is for a moment, then the
+  benchmark judges the scene and stops. Stages not seen done by then score 0, so call it once
   every stage is done (the episode usually ends by itself then) or when there is no way forward.
   Never reply without a tool call while the episode runs.
 

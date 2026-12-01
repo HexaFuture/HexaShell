@@ -14,11 +14,11 @@
   opening (coin 3/3); at `grip=0.2`-`0.25` they went in (coin V16; 2/2).
 - `pitch=90` (pointing straight down) reaches less far from the body than a tilted hand: over
   farther objects it was NOT reachable (a far gear 4/4, near ones reached: bearing V1, V11; the
-  phone in its holder 4/4; a box lid 2/4; an eraser on a desk 0.72 m ahead, blackboard L0-L15; a
-  bin's middle, trash L5-L15; a table top 1.23 m up, cartons r1 L15), nor 0.72 m or more ahead over
+  phone in its holder 4/4; a box lid 2/4; an eraser far out on a desk, blackboard L0-L15; a
+  bin's middle, trash L5-L15; a high table top, cartons r1 L15), nor 0.72 m or more ahead over
   the conveyor (conveyor L0-L15), and over a far box it got only about 9 cm above its top (coin L0
-  t8-t9). A tilted hand, pitch 45-75, reached those (blackboard, trash, cartons; a red 0.77 m ahead,
-  conveyor L0). Where pitch 90 reached, keep it: over a row of boxes tilted hands stopped short or
+  t8-t9). A tilted hand, pitch 45-75, reached those (blackboard, trash, cartons; a far red box,
+  conveyor L0). Where pitch 90 reached, keep it: over boxes tilted hands stopped short or
   held nothing (conveyor L5-L15, V1-V16 r3; 0/9).
 - A waist turn of about 20 degrees toward the object made pitch 90 reachable (phone L0, L10, V1-V16;
   7/7). A turn of -15 did not help the left hand over a box beyond the body's middle; a point 10 cm

@@ -1,9 +1,9 @@
 # transport_cartons_to_table
-## Judging
+## Task
 - Stages in order: two parcels lying on the cart's deck, then all four; the cart before the
   sorting tables; white parcels on the right tables, yellow on the left.
 ## Flow
-1. Parcels stand on a shelf ahead: measure each at a head pixel. Raise both hands: pitch 45,
+1. Find the parcels in the head picture; measure each at a head pixel. Raise both hands: pitch 45,
    0.65 m ahead, 0.2 m out, 15 cm above the parcels' tops, path='swing' (V1-V16 sk; probe L0-L15).
 2. Per pick drive so the parcel is 0.76 m ahead, 0.17 m to that hand's side. Of grip_yaw and
    grip_yaw +-90 the left hand takes the one in -90..0, the right the one in 0..90. Dry-run the
@@ -25,8 +25,8 @@
    0.15 m each side of its middle at pitch 90, yaw -90 left, 90 right, from 10 cm above straight
    down to 2.5 cm below its seen top (probe L0-L15; 10/12 held). Find 'table' (head yaw up to 44):
    the sorting tables. Turn the cart toward them about its fixed wheels (far end) by drives of
-   forward 0.05, left -0.37, turn 15 (six: 90; probe L0-L15; 4/4); push by drives of at most 1.46 m,
-   measuring the tables after each, to 0.3-0.5 m from them; whites right, yellows left (untested).
+   forward 0.05, left -0.37, turn 15 until they lie ahead (probe L0-L15; 4/4); push in legs of at
+   most 1.5 m, measuring them each time, to 0.3-0.5 m away; whites right, yellows left (untested).
 ## Verified parameters
 - Lean 65: the head sees 0.63-1.45 m ahead; places 0.86-1.04 m ahead went, 0.76 not (probe L0-L15).
 - Costs in steps: hands up 179, a pick 107-238, carry and step 4 643-792, lean and two places

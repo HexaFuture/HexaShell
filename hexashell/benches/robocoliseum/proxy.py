@@ -158,7 +158,7 @@ class Robot(_dojo.Robot):
     @property
     def task(self):
         """The task: the instruction, the start pose of each hand and the benchmark's own description of the task,
-        step by step (a description, not the stages it judges)."""
+        step by step (the instruction says what the task is)."""
         return self._call("task", (), {})
 
     def state(self):

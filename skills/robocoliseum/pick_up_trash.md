@@ -1,14 +1,14 @@
 # pick_up_trash
 
-## Judging
+## Task
 - In order: near a piece; it lifted; near both; the other lifted; near the red bin; the bin
   opened (by its foot pedal; not in the task text); both pieces inside (L0-L15).
 - No message says when a stage passes: a lift replied "Dropped" counted (L0 t6); "near both"
   passed at the second lift (L5, L10, L15).
-
 ## Flow
-1. head(pitch=0); a wall ahead: turn 180, head yaw ±44 (L0-L15; 4/4). Trash: a crushed red drink
-   can and a white paper ball on the floor; the bin: red. Measure each in the episode.
+1. head(pitch=0), head yaw ±44 for the sides; none of the trash seen: turn 90 degrees and look
+   again (turning found it, L0-L15; 4/4). The trash was a crushed red drink can and a white paper
+   ball on the floor, the bin red (L0-L15): find each by sight, measure it in the episode.
 2. Drive so the piece is 0.94-0.99 m ahead of the base's centre, 0.20-0.24 m to the side of the
    hand that takes it; body(lean=70, height=0.58) (L0-L15; 7/7). Nearer ones: back up (L5 t37).
 3. pitch 90, grip 1, grasp point ~12 cm above the piece; measure again; down to 0.2-0.9 cm under
@@ -17,8 +17,8 @@
    piece, drive or turn so it lies alike for the right hand, take it (L5, L10, L15 t6-t10; 3/3).
 5. Stand to lean 20, find the red bin, drive till its lid's middle is 0.90-0.95 m straight ahead,
    crouch, measure the lid, drive the rest. At 1.05 m 'near' never counted (L5, L10; L15 t14).
-6. The pedal faced the robot, low and nearer than the lid: measure it from a wrist picture (L5
-   t16, L10 t18, L15 t15; 3/3).
+6. Find the pedal at the bin's foot, below the lid's edge, and measure it from a wrist picture
+   (L5 t16, L10 t18, L15 t15; 3/3); on the bin's far side, drive round to it (untested).
 7. Press at once: closed right hand, piece in it, pitch 90, at the pedal's middle, 0-2 cm under
    its top, contact=True; it stops on the pedal, the lid stands up; stay (L5, L10, L15; 3/3).
 8. Left piece: raise it, then pitch 45-60, yaw -60 to -90, grasp point over the lid's middle,

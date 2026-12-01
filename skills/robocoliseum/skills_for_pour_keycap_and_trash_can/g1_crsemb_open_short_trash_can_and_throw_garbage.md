@@ -7,7 +7,7 @@
   under the plate's top, the hand stopping about 2 cm above that (L5 t17, L10 t14, V1 t20, V6
   t8, V11 t8, V16 t8; 6/6). Pitch 90 yaw -90 raised it partly; it shut later (L0 t18-t31).
 - Moves down that stopped 7 cm short, at the can's top height, were on the can (L0 t5, t8, V1
-  t14, t17). With the can 11-14 cm nearer than in V6-V16 the press took 7 motions (V1 t8-t20).
+  t14, t17). With the can close to the robot the press took 7 motions (V1 t8-t20).
 - The pressing hand sank 2.6 cm and slid off the plate while the right arm worked, and the lid
   shut (V1 t20-t30); after a re-press it was shutting again one motion later (t34-t36).
   Look at the lid after every right-arm motion and drop right after a re-press (untested).

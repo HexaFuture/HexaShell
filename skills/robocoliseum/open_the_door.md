@@ -1,5 +1,5 @@
 # open_the_door
-## Judging
+## Task
 - Stages in order: base in front of the door's middle, facing it; door swung open (turning the
   lever alone does not count); base inside the room, turned round; door shut from inside.
 - All eight learning runs passed three stages; no close got below 57 degrees (28 once). Passed
@@ -15,8 +15,9 @@
 4. Hands tucked 0.35-0.5 m ahead, 0.2-0.27 m out, about 1 m up, pitch -15 to -30; drive straight
    in till the base is about 0.5 m past where the shut door stood (step 1's lever distance, less
    the drives since; this form untested); turn 180 (L0-L15; 8/8). The door is then wide open.
-5. The open leaf lies along the wall by the hinge, lever face toward you; pushes there open it.
-   The lever goes straight off the wall, then curves to the doorway; left alone it stays (L0-L15).
+5. Inside, find the open leaf and its lever in the head picture and measure them before reaching;
+   a leaf left alone stayed where it was (L0-L15). Pulled, the lever moves on a circle about the
+   hinge: first straight off the leaf's side, then toward the doorway (L0-L15).
 6. Point at the lever in the head picture and measure it; level grip at its measured height,
    pitch 0, roll 90 (held 14 times; L0-L15).
 7. Arm pull about 0.2 m back and 0.05-0.1 m left, yaw 15-20, contact=True: 90 to 70 (L10 t32),

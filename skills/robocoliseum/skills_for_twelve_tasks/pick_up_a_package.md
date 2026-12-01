@@ -1,10 +1,7 @@
 # pick_up_a_package
-## Judging
-- Stage 1 passed in all eight episodes once the palms raised the box, even tipped (L0, L10).
-- Stage 2 is judged when the box first touches the table again, and the episode ends there (the
-  message does not say so). Credit grew with the sideways distance from where it was lifted:
-  25 cm (L5 r1), 31 cm (L15), 33 cm (L5 r2: just short of full), 49 cm (L10 r2: full, success).
-- A box left tilted on an edge after the lift counts as set down: no carry (L0 both rounds, L10 r1).
+## Task
+- Card: pick up the package box with both hands and move it from one side of the table to the
+  other, the sides as the instruction names them: lift it, carry it, lower it there.
 ## Flow
 1. measure the box before touching it: centre, size, grip_yaw. (L0-L15 r2; 4/4)
 2. Dry-run both flat hands at yaw = grip_yaw, pitch 0, roll 0, each 2-3 cm outside its side face,
@@ -18,7 +15,7 @@
    box rose: look at the head picture, box level and clear. (L0, L5 r2)
 5. Carry by turning the waist 40 degrees toward the named side: waist(by=40) for left,
    waist(by=-40) for right. The hands keep their grip and the box swings with them; the crossing
-   hand's reach no longer limits the carry. (L10 r2: 39 degrees, -19 to +19, moved it 49 cm; 1/1)
+   hand's reach no longer limits the carry. (L10 r2: 39 degrees, -19 to +19; 1/1)
 6. Dry-run, then lower both straight down by the lift height: goto('both', by=(0, 0, -0.12)).
    (L10 r2, after pulling both 5 cm toward the robot; 1/1)
 ## Verified parameters
@@ -26,11 +23,12 @@
   (L5, L15 r2 at pitch 0; L10 r2 at pitch 25, 2.5 cm above its measured centre).
 - Contact targets 1-2 cm inside the faces: the repeated presses stopped 14-46 mm short and held
   the box through lift and carry (L0-L15 r2).
-- Lift 12-13 cm: stage 1 passed every time (L0-L15, both rounds; 8/8).
+- Lift 12-13 cm: the palms raised the box in all eight episodes (L0-L15, both rounds); it tipped
+  onto an edge in three (L0 both rounds, L10 r1; below).
 - Arm-only carries: the crossing hand was refused low poses farther than 28-30 cm to the side,
-  so the box went 25-33 cm (L5, L15 both rounds; 4/4).
+  which cut each carry short (L5, L15 both rounds; 4/4).
 ## Common failures and fixes
-- The large carton (L0, measured 33 x 20 x 21 cm) tipped forward on the lift in both rounds,
+- The largest box (L0) tipped forward on the lift in both rounds,
   palms 3 cm nearer than its middle (r1) or at its measured middle and centre (r2). Fix: grasp
   4-5 cm above its measured centre, at its middle, each hand pressing 2-3 cm in (untested).
 - Hands pitched 10 and 15, 5 cm nearer than the middle: the box stood on an edge (L10 r1).
@@ -40,5 +38,6 @@
   out after the carry (L15 r1). Fix: Flow 3.
 ## Final checks
 - Before lifting: the last contact move of each hand said "short of target" (L0-L15 r2).
-- Before lowering: head picture shows the whole box level, over the table on the named side,
-  about 40 cm or more from where it was lifted (L10 r2).
+- Before lowering: head picture shows the whole box level, over the table on the named side
+  (L10 r2).
+- After lowering: the box resting flat on the named side (untested).

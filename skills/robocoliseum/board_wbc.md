@@ -32,7 +32,7 @@
 - Readings move with the posture: at lean 65-70 the floor read -0.01 to -0.03 in the open (trash
   L0-L15), 0.17-0.62 m low near the shutter, a chair or an island (shutter L0-L15; trash L0 t10;
   plates L10 t42-t45), about -0.04 at lean 45 (shutter L0, L5, L15). A lock read 0.15-0.24 m lower
-  at lean 70 than at 45 yet 0.12-0.15 m above the floor read with it, and closes placed from
+  at lean 70 than at 45 yet the same height over the floor read with it, and closes placed from
   same-posture readings held (shutter L5-L15; 3/3). Measure floor and target in the posture you act
   in, again after a BLOCKED move (shutter L5 t5-t6: a key moved 22 cm). Standing, backing 0.2-0.5 m
   and crouching again cured a far-low floor (trash L0 t10-t12, plates L10 t46; 2/2); in front of a
@@ -46,9 +46,9 @@
   (shutter L5 t13, L10 t7, L15 t6; 3/3). Wrist pixels right beside the open fingertips read the key
   8 cm high and 8 cm near and the close took nothing (shutter L0 t8-t9); one under the hand read a
   parcel's top 2 cm low (cartons L15 t13).
-- Re-measuring a Thing after motions often returned something large: the table top with the hand
-  over the parcel, 0.85 x 0.53 m "moved 22 cm" (cartons L15 t11-t12), things of 0.57-2.2 m (shutter
-  L0 t7, L15 t2, t4); a pixel at a big object's foot measured it, 3.8 m (shutter r1 L15 t39), 'door
+- Re-measuring a Thing after motions often returned something far larger: the table top with the
+  hand over the parcel, "moved 22 cm" (cartons L15 t11-t12), things of a metre or more (shutter
+  L0 t7, L15 t2, t4); a pixel at a big object's foot measured all of it (shutter r1 L15 t39), 'door
   handle' gave the door's middle (door r1 L5 t2). Check each size; move the hand aside, point again.
 - Before driving up to a table raise the hands, or the torso, above its top: at home they hit its
   edge (tissues r1 L5 t2; raised first tissues L0-L15, cartons L0, L10, L15). Drive with the hands
@@ -71,25 +71,26 @@
   2 cm more press then held them (probe L0, L5 r9; 9/9). A torso raise to 1.13-1.20 at the top
   drew them 2.4-4.7 cm back: the shutter fell (2/2).
 - Firm closes held through drives, turns and leans: 6-8 cm trash from lean 70 to 0 (trash L5, L10,
-  L15), two plates through 4.6 m (plates L0 t39-t42). Held things fell out on a drive that touched a
-  cabinet, a lean onto the counter, a crouched drive (plates L15 t39-t40, L0 t54, L10 t47) and,
-  wedged at the fingertips, in a stand-up and crouch (trash L0 t11-t12). Carry high and clear.
+  L15), two plates on a long drive (plates L0 t39-t42). Held things fell out on a drive that
+  touched a cabinet, a lean onto the counter, a crouched drive (plates L15 t39-t40, L0 t54, L10
+  t47) and, wedged at the fingertips, in a stand-up and crouch (trash L0 t11-t12). Carry high and
+  clear.
 - Floor crouch: body(lean=70, height=0.57-0.60), 93-160 steps. Pitch-90 hands took floor things
   0.92-0.99 m ahead, 0.20-0.24 m to that hand's side (trash L0-L15; 9/9), or 0.70-0.74 m ahead,
   0.09-0.21 m to its side (shutter L10, L15); 0.72 m ahead by a bin was refused, taken after backing
   up (trash L5 t28-t38).
-- Head views: standing tall (lean 0-5, height 1.3) showed a wall board 0.68 m ahead and a rack 3 m
-  away without a head move (blackboard r1 L0-L10, plates L0, L15); lean 65, height 0.72, head pitch
-  0 looked 89 degrees down at a deck 1 m ahead (cartons L10 t12, L15 t22). Head moves cost
-  20-108 steps (door r1 L0): point in the current picture first. What the task named often stood
-  behind at the start (blackboard, cartons, trash L0-L15): if the head picture shows none, turn 180.
+- Head views: standing tall (lean 0-5, height 1.3) the head picture reached across the room
+  without a head move (blackboard r1 L0-L10, plates L0, L15); at lean 65, height 0.72, head pitch 0
+  it looked about 89 degrees down (cartons L10 t12, L15 t22). Head moves cost 20-108 steps (door r1
+  L0): point in the current picture first. If the head picture shows none of what the task names,
+  turn 90 degrees and look again, until it is seen (untested).
 - Words often found nothing: 'key' and 'black key' (shutter L0, L5, L15; r1 0/8), 'parcel' (cartons
   r1 L0, L10, L15), 'door handle' inside the room (door L0 t14, L5 t24). Pointing at a lone part in
-  the head picture worked: measure(('head', (x, y))) (door, shutter, cartons, trash; L0-L15); in a
-  row of touching boxes it measured flat tops, the belt, two boxes as one or the robot (conveyor
+  the head picture worked: measure(('head', (x, y))) (door, shutter, cartons, trash; L0-L15); among
+  touching boxes it measured flat tops, the belt, two boxes as one or the robot (conveyor
   L0-L15, V1-V16 r3): find a general word ('box') and test each mask's colour. Words for small
   floor things worked from about 1 m ('crushed red can': trash L5 t6, r1 L0 t12).
-- No message says when a stage passes: after one clear try, check the pictures and go on; retrying
+- No reply says when a step is done: after one clear try, check the pictures and go on; retrying
   one hand took 24-61 motions and the rest of the episode (plates r1 L5-L15; L10 t17-t62), the
   shutter's key and foot 74-102 motions (shutter L0, V1, L5, V6 r5).
 - Is a shutter up: at lean 45, height 1.05-1.13, the head picture's top rows showed its face while

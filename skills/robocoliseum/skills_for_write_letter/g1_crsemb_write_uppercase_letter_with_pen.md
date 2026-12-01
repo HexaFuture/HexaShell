@@ -2,10 +2,10 @@
 - Before the pick, park the left hand at pitch 75 yaw 0 with path='swing', about 3 cm from the
   sheet's centre toward the robot, 18 cm to its left and 18 cm above it: its wrist camera looks
   down on the whole sheet at 0.7-0.75 mm per pixel (probe L0, L5 r5, r6; probe L0, V1, L5 r9).
-- The pen's top: a head pixel on the pen gave the pen with its holder, 8.6-8.8 x 2.5-2.9 x
-  14.5-14.9 cm, top 4.5-4.9 mm low, every first time (L0, V1, L5, V6 r6, r8; 16/16); the grasp
-  then sat that much low and the tip wrote nothing for 30 moves (L0 r6, two runs). By words or
-  the Thing itself it came out 1.7 x 1.2-1.3 x 7.3-7.6 cm, top within 1 mm (L0, V1, L5, V6 r8 8/8).
+- The pen's top: a head pixel on the pen gave the pen with its holder, several times the pen's
+  width, top 4.5-4.9 mm low, every first time (L0, V1, L5, V6 r6, r8; 16/16); the grasp then sat
+  that much low and the tip wrote nothing for 30 moves (L0 r6, two runs). By words or the Thing
+  itself it came out pen-sized, top within 1 mm (L0, V1, L5, V6 r8 8/8).
 - Pick (L0, V1, L5, V6 r8 8/8; probe L0, V1, L5 r9 6/6): side grasp, hand level, pitch 0 yaw 45,
   start 8 cm back along the fingers, straight in to 3.4 cm below the pen's top, close (0.7-0.8
   cm), lift 8.5 cm in one line move at pitch -30.

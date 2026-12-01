@@ -1,8 +1,8 @@
 # hang_cups_on_cup_tree
-## Judging
-- Card: the named gripper (the arm on the cup's side) lifts the cup by its handle, which then
-  hangs on a branch of the wooden cup tree, the gripper open and away, the cup still.
-- 'cup tree' is not found by words. Ends sit at two or three heights, each branch rising to it.
+## Task
+- Card: the named gripper lifts the cup by its handle, which then hangs on a branch of the
+  wooden cup tree, the gripper open and away, the cup still.
+- 'cup tree' is not found by words. Measure each branch end's height.
 ## Flow
 1. Measure 'cup handle' and 'cup' ('mug handle', 'mug' on arx) from the head. The line from the
    cup's centre to the handle's centre was 0-5 degrees off the handle 26/29; grip_yaw 0-9 off,

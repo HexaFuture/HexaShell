@@ -1,5 +1,5 @@
 # wok_flip
-## Judging
+## Task
 - In order: hold the pan up off the stove by its handle, then toss: one fast flick that throws the
   food up well clear of the rim, the pan still held up; then finish. Use the right hand throughout
   (V2: with the left hand both failed). Before the flick never tip the food out over the rim.
@@ -7,7 +7,8 @@
 1. Before any motion, pair= between the two wrist pictures on the top of the handle's tip and on
    the top of the dark bar's end at the pan; redo a pair that warns (L0, L1 r1-r3; V1, V2 and r3).
 2. Use the right hand: hand('right', 'wrap', 1), then 18 cm straight above the grasp point, level
-   and pointing left across the bar (pitch 0, yaw 90, roll -90), one line (L0-V2 r3; probe L0, L1).
+   and pointing across the bar's measured line (pitch 0, roll -90; yaw 90 for a bar pointing at the
+   robot), one line (L0-V2 r3; probe L0, L1).
 3. The grasp point: 6.5 cm from the tip along the bar toward the pan, 2.6 cm below the bar's top
    there (top height from the two pairs). Straight down to it, then gripper('right', 'close')
    (L0-V2 r3, 6/6; probe L0, L1; 11/11 held through the toss; 6 cm, 2.5 cm also held: probe L0).
@@ -21,8 +22,7 @@
 7. Then call finish at once, the pan still in the hand, whatever the pictures show: do not wait,
    move down, flick again or wait for a report of success first (probe L0, L1; 4/4).
 ## Verified parameters
-- The handle: a dark round bar on the pan's near side; Flow 1's pairs give both its ends (L0, L1
-  r1-r3; V1, V2 and r3).
+- The handle: a dark round bar; Flow 1's pairs give both its ends (L0, L1 r1-r3; V1, V2 and r3).
 ## Common failures and fixes
 - 4.5 cm behind the tip the pan fell out on the lift (probe L0; 0/2); 5.5 cm behind, any move down
   after the lift let it swing onto the stove (probe L0; 3/3 lost). Use Flow 3's point.

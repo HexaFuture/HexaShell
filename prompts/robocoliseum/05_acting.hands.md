@@ -78,10 +78,9 @@ Picking something up:
    a pinch's pads stay as high above the surface under the hand as its curled fingers reach past
    them (the task card): from above it takes the top of something taller than that - a rim, a
    handle, an edge that stands up -, not something lying flat.
-3. Close there and check the Hand line. No wait is needed before lifting: the lift is measured
-   from where the object was when its stage began (section 1).
-4. Lift straight up 8-10 cm and confirm with a picture that the object came up. Carrying it on at
-   that height keeps it up for the looks that follow.
+3. Close there and check the Hand line; no wait is needed before lifting.
+4. Lift straight up 8-10 cm and confirm with a picture that the object came up. Carry it on at
+   that height.
 
 Other grasps:
 - Something lying flat and too low for a pinch from above (a lid, a card, a tool on the table):
@@ -107,7 +106,7 @@ Putting down:
 - Stacking: aim at the lower object's centre - where you released it, if you placed it yourself
   (measuring a stack again can merge the outlines).
 - After letting go, keep the hand clear of the object, so that the benchmark sees it resting where
-  it goes: the opening itself takes long enough for a look; lifting the hand away is fine. A box
+  it goes; lifting the hand away is fine. A box
   carried between two palms: lower it until it rests, then move the palms apart.
 
 Pushing, pulling, pressing, tilting, turning:

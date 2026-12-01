@@ -1,5 +1,5 @@
 # insert_ethernet_cable
-## Judging
+## Task
 - Lift the plug with the hand the task names, push its front into the router's network port and
   keep holding it there: hands opened at the port let it slide out (L10 t15, V1 ns t17, V11 ns t19).
 ## Flow
@@ -17,7 +17,7 @@
 5. In the wrist picture its front must read well over 6 cm ahead of the grasp point (7.5-7.8 from
    the boot: probe L0 r5, 2/2): the closed fingers meet the router's face 4.5 cm ahead of it. Grasps
    6 cm behind the tip stopped short 9 of 10 (L5 r5 t5-t25), 5.5 cm behind 2/2 (probe L5 r5).
-6. Port: the "<-->" socket right of the round power socket; heading perpendicular to two
+6. Port: the socket marked "<-->" (not the round power socket); heading perpendicular to two
    `to_world` points on the panel's bottom edge, into the router (L5 r5 t8, V1 r5 t3).
 7. Socket height S: to_world on the router's face just beside the socket's middle (zoomed head
    picture). Go 11 cm before the socket on the heading, yaw on it, the grasp point at S + H - F,

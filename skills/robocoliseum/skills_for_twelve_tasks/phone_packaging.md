@@ -1,5 +1,5 @@
 # phone_packaging
-## Judging
+## Task
 - Six stages in order, all with the right arm: phone up, phone into the base, box up, box onto the
   phone, lid up, lid onto the base. Picks counted after 13-15 cm lifts (L0-L15, V).
 - A part counts only flat and square inside the base, the lid fully down over it; each has only a

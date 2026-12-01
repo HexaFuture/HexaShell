@@ -1,5 +1,5 @@
 # take_the_scissors
-## Judging
+## Task
 - Lift them with the hand the task names and keep holding; at once the other hand puts its thumb
   through one ring and its index through the other and opens and closes the blades.
 ## Flow

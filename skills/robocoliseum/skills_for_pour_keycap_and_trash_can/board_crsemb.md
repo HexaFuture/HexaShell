@@ -24,9 +24,9 @@
   V1-V16). Go by the measured top (on a flat sheet, its centre height: write V1-V16; probe L0, L5
   r6, 0.2-1.1 mm above it), and take the table's height from a pixel on the bare table (scrape
   agilex V1-V16).
-- measure() on a pen in its holder gave the pen alone from the head (1.3-1.8 x 7.5 cm, top within
-  1-2 mm: write agilex, arx L0, V1, L5, V6 r6; 16/16), but the pen with its holder whenever a wrist
-  camera joined (9-13 x 3 x 15 cm, top 2-5 mm low: write g1, g2op L0, V1, L5, V6 r6). Check the size
+- measure() on a pen in its holder gave the pen alone from the head (pen-sized, top within 1-2 mm:
+  write agilex, arx L0, V1, L5, V6 r6; 16/16), but the pen with its holder whenever a wrist camera
+  joined (several times wider, top 2-5 mm low: write g1, g2op L0, V1, L5, V6 r6). Check the size
   before using its top.
 - The measured centre of a thin upright part seen from one side lay 4.5-6 mm toward the camera;
   grasped there, the pen sat differently and the ink moved (write arx L0, V1, L5, V6 r6; probe L0
@@ -68,12 +68,12 @@
   notes). A result about as large as the table is the table: point at the object anew in a new
   picture.
 - Measures at a pixel next to a gripper came back 10-27 cm long (keycap arx L0 t3, L10 t3, g2op
-  L5 t3; trash agilex V6 t15, V11 t4, arx V1 t3, g2op V11 t4), and a wrist measure of a 1.7 cm
-  cap 8.9 x 3.7 x 15.7 cm, 2.7 cm off (keycap arx L5 t18; seated caps 10.1-10.4 cm wide from a
-  wrist, keycap g1 probe L0 r5): compare a measured size with the part's first one, and measure
+  L5 t3; trash agilex V6 t15, V11 t4, arx V1 t3, g2op V11 t4), and a wrist measure of a cap many
+  times its size, 2.7 cm off (keycap arx L5 t18; seated caps several times too wide from a wrist,
+  keycap g1 probe L0 r5): compare a measured size with the part's first one, and measure
   before the hand comes close.
-- Head measures of single keys came back as two-key blobs 3.7-3.8 cm long (keycap agilex) or as
-  the whole key block, 10-11 x 8-9 cm and 2-4 cm off (keycap g1, g2op); arx got single keys within
+- Head measures of single keys came back as two-key blobs (keycap agilex) or as
+  the whole key block, 2-4 cm off (keycap g1, g2op); arx got single keys within
   1.3 mm (keycap probe L0, L5 r5).
 - One line or swing from the start pose to a low point passed through what stood in between: it
   pushed a can 3-24 cm (trash g2op L0, L10, L15, arx L0, g1 V1, V6, V11 without notes), knocked a
@@ -87,7 +87,7 @@
   t16, g2op V1 t14, agilex V1 t13): keep commanding the form you used.
 - Free-arm looks ended many runs short of steps (scrape agilex V1: 582 steps of looks, arx V11:
   220; keycap L0-L15: 9 failed lifts after 22-39 motions; hang agilex L10): measure from the
-  start pictures, and move the free arm only where no camera shows what you need, as for a bone
-  near the table's near edge (scrape agilex V6, V16).
+  start pictures, and move the free arm only where no camera shows what you need, as for an item
+  too near the robot for the head picture (scrape agilex V6, V16).
 - Nothing moves between calls: four one-minute pauses advanced the scene by no steps (pour probe L0
   r5, 4/4; probe L0, L5 r6), so pausing to look cost nothing.
