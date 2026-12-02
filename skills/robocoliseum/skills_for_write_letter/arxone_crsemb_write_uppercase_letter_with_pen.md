@@ -4,11 +4,14 @@
   0.6-0.75 mm per pixel (L0, V1, L5, V6 r6 8/8; probe L0, L5 r6 12/12; probe L0, V1, L5 r9).
 - Pick (L0, V1, L5, V6 r6, r8 16/16; probe L0, V1, L5 r9 7/7): hand level, pitch 0 yaw 0, 9 cm
   behind the grasp point, straight in to 3 cm below the pen's top, close, lift 10 cm straight up.
-- Grasp point, from this episode's measure: the head sees only the pen's near side, so the measured
-  centre lies on the head camera's side of the pen's axis. Move it away from the head camera
-  (robot.camera('head').position), along the level line through the pen, by a third of the pen's
-  measured width. Grasped at the measured centre itself, closes read 1.2-1.3 cm and the pen sat
-  differently (L0, V1, L5, V6 r6); 5 mm farther from the robot, 1.0-1.1 cm (L0, V1, L5, V6 r8 8/8).
+- Grasp point, from this episode's measure: the head's depth picture shows only the pen's near side,
+  so the measured centre lies short of the pen's axis along the head camera's view. Move it away from
+  the head camera along the level part of its looking direction (robot.camera('head') prints it; it is
+  minus the third column of .rotation), by a third of the pen's measured width. Moved so, closes read
+  1.0-1.1 cm (L0, V1, L5, V6 r15 8/8, r16 8/8, r17 7/8). Grasped at the measured centre itself,
+  1.2-1.3 cm and the pen sat differently (L0, V1, L5, V6 r6); moved along the level line from the
+  camera to the pen instead, which also shifts it about 2 mm sideways, 1.2 cm (L0, V1, L5, V6 r14
+  8/8).
 - Write at pitch 20 yaw 0, the tip 2.5 mm above the surface: it is about 3.9 cm toward the robot
   and 10.8 cm below the grasp point (probe L0, L5 r5, r6, r9). Moves on the paper ended 1.0-2.1 mm
   below the command (probe L0, V1, L5 r6, r9); keep the 2.5 mm anyway.
