@@ -1,8 +1,7 @@
 # CoffeeSetupMug
 ## Judging
-- Done when the mug stands under the outlet, centred to a few cm, and the hand has moved well
-  away from it. The spot: about 8 cm in front of the back wall under the outlet (prior tool). It
-  fires on the move away (29 eps).
+- Done when the mug stands under the dispenser's outlet. The spot: about 8 cm in front of the
+  back wall under the outlet (prior tool).
 ## Flow
 1. Find S before driving (looks cost no steps). The outlet is under the round holder that a handle
    points at you from, or at the spout tips under the head; not a gauge, a ring under one, a screen

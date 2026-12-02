@@ -1,13 +1,11 @@
 # SetUpCuttingStation
 
 ## Judging
-- Done when the knife and the meat both lie on the board, each well inside it toward its middle,
-  and the hand is well away from the knife and the board (rise 30 cm), at once.
+- Done when the knife from the drawer and the meat from the plate both lie on the cutting board.
 
 ## Flow
-1. Priors: you face the open top drawer, the knife flat in it, often under the counter top; board
-   and plate can be metres off, maybe behind you or higher (22 eps; past a deep counter,
-   place at pitch 0-25, 2 eps). Board first: a flat 0.25-0.35 x 0.15-0.2 m rectangle,
+1. Priors: board and plate can be metres off, maybe behind you or higher (22 eps; past a deep
+   counter, place at pitch 0-25, 2 eps). Board first: a flat 0.25-0.35 x 0.15-0.2 m rectangle,
    `robot.measure(('left', (px, py)))` (23 eps). Not in view: back 0.35 m (turning: BLOCKED, 3 eps),
    then turn 90 and look, up to 3 times, then drive (4 eps; driving to look: 450-575, 6 eps).
 2. Pull the drawer out before reaching in (else 190-775 steps or the episode lost, 10 eps): grip the

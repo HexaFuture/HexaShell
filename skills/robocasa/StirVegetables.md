@@ -1,14 +1,11 @@
 # StirVegetables
 
 ## Judging
-- Done after a few moments of real stirring; they add up. Stirring counts while the spatula,
-  held in the closed hand, touches both vegetables and both move a little, both lying in the pot
-  near its middle, the pot left on its lit burner (do not shove it).
+- Done when both vegetables are in the pot and have been stirred lightly with the spatula.
 
 ## Flow
-1. Priors: the pot on the lit burner; vegetables and spatula on the counter beside the stove,
-   either side. 'spatula' was not found in 3 eps: name its look ('metal spatula',
-   'wooden utensil') or point at it (3 eps).
+1. 'spatula' was not found in 3 eps: name its look ('metal spatula', 'wooden utensil') or point
+   at it (3 eps).
 2. Vegetables first, over the pot's centre, the second next to the first (untested).
 3. Spatula: pitch 90, yaw = grip_yaw or grip_yaw+180, whichever is nearer 0; grasp point 1.2-1.8
    cm above the counter (5 eps) and ~2-3 cm behind its centre along that heading, so the longer

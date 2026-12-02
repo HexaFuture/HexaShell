@@ -1,10 +1,8 @@
 # CategorizeCondiments
 
 ## Judging
-- Done when each counter item (a shaker; a condiment, ketchup or syrup bottle) is on a shelf of
-  the target cabinet, wholly inside, close beside its counterpart there (the bottle by the cabinet's
-  bottle, the shaker by its shaker), and the hand is well away from both items, at once.
-- Upright does not matter (items let go lying counted, 8 eps); nor do the shelf or the doors.
+- Done when each counter item (the shaker, the condiment bottle) is next to its counterpart in
+  the cabinet: the bottle by the cabinet's bottle, the shaker by its shaker.
 - The target cabinet stood open or had no doors (9 eps); opening a closed one cost ~790 steps
   and it was empty (1 ep): leave closed doors.
 
@@ -24,13 +22,13 @@
    straight in (diagonal moves at the cabinet were BLOCKED or stopped short, 4 eps) to ~8 cm
    beside the counterpart, the whole item behind the shelf's front. Lower the grasp point to
    2.5-4 cm above the shelf (it often stops short there, touching: fine); open; straight back
-   0.33 m, rising 8 cm. Then the other item; success came on that back-off (8 eps).
+   0.33 m, rising 8 cm. Then the other item the same way (8 eps).
 
 ## Verified parameters
 - Holds: shaker 3.5-4.2 cm, standing bottle 2.3-4.5 cm (8 eps); gaps that shrank 0.4-0.7 cm on
   the level move still held (4 eps). Let go 7-12 cm beside the counterpart: counted (8 eps).
 - Tipped bottle: pitch 90, yaw across it, at its narrower part: 6.6 cm held; carried at the
-  shelf's height + ~10 cm (higher was BLOCKED twice); counted (1 ep).
+  shelf's height + ~10 cm (higher was BLOCKED twice; 1 ep).
 
 ## Common failures and fixes
 - Tipped bottle (3 eps): 7.2-7.5 cm holds on its wide part slipped on the level move (2 eps) or

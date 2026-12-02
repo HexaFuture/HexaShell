@@ -1,9 +1,9 @@
 # SeparateFreezerRack
 ## Judging
-- Done when the vegetable tray is on the HIGHEST freezer shelf, the meat tray on the one right
-  below, the items still in their trays, and the hand well away from both trays, at once.
-- The door starts open. Pushed shut, it was never back open in time: handle
-  pulls slipped, 800+ steps lost (11 eps). A tray or item on the floor is lost (17 eps).
+- Done when the meat container is on the second highest freezer rack and the vegetable container
+  on the highest.
+- A door pushed shut was never opened again in time: handle pulls slipped, 800+ steps lost
+  (11 eps). A tray or item on the floor is lost (17 eps).
 ## Flow
 1. Scout empty-handed, arm home: back ~0.9 m BEFORE sliding to face the opening (prior tool); slid
    at 0.5 m back, it swept the open door shut (2 eps). Read the top two shelves' heights and front

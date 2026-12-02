@@ -1,9 +1,8 @@
 # LoadDishwasher
 
 ## Judging
-- Done when both dishes rest on the upper rack (not the door, the tub floor or only on the other
-  dish) and the door is shut; the hand may stay near. Tilted on the wires counts (1 ep). The
-  rack starts out over the open door; the door or the base pushes it in (7 eps): no rack push.
+- Done when both dishes are in the dishwasher and its door is closed. The rack stood out over
+  the open door; the door or the base pushed it in (7 eps): no rack push.
 
 ## Flow
 1. Cup: pitch 90, yaw 0, hand 2.5-3 cm left or right of its middle (one finger inside), 0.5-1.5

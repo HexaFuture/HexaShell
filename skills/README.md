@@ -3,9 +3,9 @@
 Skills: about a page of plain advice per task, added to the task card when skills are on.
 
 - `robocasa/<Task>.md`: RoboCasa365's 50 tasks (`--set skills=yes`), learned on pretrain50 seeds 0-9 and checked on
-  seeds 10-19. Some of them were reworded after a first RoboCasa test (what came from the simulator now said
-  roughly); the test in the README ran with these skills. What came from the simulator or the task code is written
-  only roughly, as what to do or to expect; counts such as "(7 eps)" are our own episodes.
+  seeds 10-19. A skill restates the instruction and adds only our own results or facts about our tools; what came
+  from the simulator or the task code (tolerances, start states, how success is checked) was removed in December
+  2026, after the test in the README, which ran with the earlier text. Counts such as "(7 eps)" are our own episodes.
 - `liberopro2/<suite>_t<index>.md`: LIBERO-Pro 2.0 (`--set skills=yes`), one for each of the eight base tasks of the
   official test (`libero_goal_t3` ...); it serves all the perturbations of its base task, and none names one. Learned
   on the test's task instances with learning seeds (142-146 from initial state 0; 1-3 and 7-9 from the initial state of

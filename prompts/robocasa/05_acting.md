@@ -96,7 +96,7 @@ Putting down and putting in:
 - Carry high enough to clear everything on the way: lift, move across, then descend.
 - Lower in a straight line until the object's bottom is about 1-2 cm above the surface it goes on,
   open, then lift straight up (or back out along the way in) before moving sideways. Then move the
-  hand well away (section 1).
+  hand away (section 1).
 - Into a cabinet, a microwave, a fridge or onto a shelf: approach level through the opening, the
   held object below the top edge of the opening, set it down inside, open, back out straight.
 - Into a sink, a bowl, a pan or a basket: release with the object over the middle of the opening.

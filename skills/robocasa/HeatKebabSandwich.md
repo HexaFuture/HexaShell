@@ -1,11 +1,9 @@
 # HeatKebabSandwich
 ## Judging
-- Done when kebab AND baguette both lie on a toaster oven rack (its tray if none), the door is
-  lifted off flat, and the timer is on (a small turn will do). The rack's
-  slide, the hand, other knobs do not matter. On the oven floor, the door or another item: no.
+- Done when the kebab skewer and the baguette are both inside the toaster oven, the door is
+  closed and the timer is set.
 ## Flow
-1. Priors: the door lies open flat toward the robot, hinged at its bottom; racks in; the
-   plate with both items beside the oven. Successes: timer, rack out, items, rack in, door (4 eps).
+1. Order in the successes: timer, rack out, items, rack in, door (4 eps).
 2. Timer first (a revisit cost 240-300 steps, 3 eps). Turn both end knobs of the column or row,
    top/right first: the lowest was not the timer in some kitchens, the top in others (prior tool).
    Pitch 10 for top-row knobs (5 eps), else 30-35 (7 eps); close; roll +55 once (3 eps). After a

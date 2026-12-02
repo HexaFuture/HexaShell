@@ -1,13 +1,11 @@
 # GatherTableware
 ## Judging
-- Done when the mugs stand together and the bowl is clearly apart from them (well beyond their
-  own spread), the hand away from the mugs. Where they stand and the doors do not matter, nor
-  does letting go of the bowl. It ended during the bowl's carry (6 eps) or as the hand backed off
-  what it had set (8 eps).
+- Done when the mugs stand together and the bowl is clearly apart from them. It ended during the
+  bowl's carry (6 eps) or as the hand backed off what it had set (8 eps).
 ## Flow
-1. Priors: you face an open wall cabinet, shelves about 1.0-1.5 m up, the bowl and two mugs on
-   its shelves. The third mug is in another open wall cabinet, 0.4-5.8 m
-   away; in 12 of 22 eps on the same wall, 0.4-3.1 m to the side. Measure the near three first.
+1. Priors: the third mug was in another open wall cabinet, 0.4-5.8 m from the bowl and the
+   other two; in 12 of 22 eps on the same wall, 0.4-3.1 m to the side. Measure the near three
+   first.
 2. The first turn in place was BLOCKED (7 eps); backing off 0.2-0.65 m first let it turn (21 eps).
    Look along the wall to both sides first, then turn 90 degrees at a time with robot.look('all')
    and robot.find(cam, 'mug'): it was near the top of 'left' or 'right', 1.0-4.5 m away (15 eps).

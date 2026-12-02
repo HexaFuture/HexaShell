@@ -340,15 +340,17 @@ default paths). Versions, and our changes to RoboCasa, are listed in [THIRD_PART
 | One benchmark episode | `python -m hexashell.benches.run ... --set name=value` | overrides all of the above |
 | The model's key | `~/.config/hexashell/api-key` or `$OPENAI_API_KEY` | `api_key_file` in the settings names another file |
 
-deploy.yml holds the settings of our RoboDojo runs under the agent track's rules: effort `xhigh`, `max_tokens` 32000,
-skills off, a picture window of 90/60. The GPT-6.2-Astra run changed only the model (`HEXASHELL_MODEL=gpt-6.2-astra`). The
-two earlier RoboDojo runs used a window of 20/14 and the wiki's scoring table in the task card (`ladder: true`), without
-and with skills (`skills: true` adds `skills/robodojo/<task>.md` where there is one; none are included).
+deploy.yml holds the settings of our RoboDojo runs under the agent track's rules: model `gpt-6.2-astra`, effort
+`xhigh`, `max_tokens` 32000, skills off, a picture window of 90/60. The GPT-6-Astra run changed only the model
+(`HEXASHELL_MODEL=gpt-6-astra`). The two earlier RoboDojo runs (GPT-6-Astra) used a window of 20/14 and the wiki's
+scoring table in the task card (`ladder: true`), without and with skills (`skills: true` adds
+`skills/robodojo/<task>.md` where there is one; none are included).
 
-benches.yml has effort `high`, skills off and a window of 90/60; runs with skills turn them on with `--set skills=yes`.
-The reported LIBERO-Pro 2.0 runs used these settings; the RoboCasa365 run with skills and the LIBERO-PRO and RoboTwin 2.0
-runs used a window of 20/14 (`images_max=20`, `images_low=14`), the RoboCasa365 run without skills 50/30, and both
-RoboCasa365 runs `reasoning_effort=xhigh`.
+benches.yml has model `gpt-6.2-astra`, effort `high`, skills off and a window of 90/60; runs with skills turn them on
+with `--set skills=yes`, and a run reported with `gpt-6-astra` is repeated with `--set model=gpt-6-astra`. The reported
+LIBERO-Pro 2.0 runs used these settings with `gpt-6-astra`; the RoboCasa365 run with skills and the LIBERO-PRO and
+RoboTwin 2.0 runs used a window of 20/14 (`images_max=20`, `images_low=14`), the RoboCasa365 run without skills 50/30,
+and both RoboCasa365 runs `reasoning_effort=xhigh`.
 
 `two_hands: true` adds `robot.both`, which moves both arms in the same actions at the cost of the longer motion (RoboDojo;
 on the URAI robots it is always there). It was off in the reported runs.
@@ -679,7 +681,9 @@ of this repository, at reasoning effort `xhigh`, without and with skills:
 - With skills the weakest tasks were HeatKebabSandwich 10/30, PackIdenticalLunches 13/30, ArrangeTea 16/30,
   SteamInMicrowave 17/30, SeparateFreezerRack 18/30 and MakeIceLemonade 19/30.
 - After a first test, some skills and the system prompt's lines on placing were reworded so that nothing taken from the
-  simulator is written plainly; the run with skills above used the reworded text.
+  simulator is written plainly; the run with skills above used the reworded text. In December 2026 the skills and the
+  prompt were revised again: they keep only the instruction and our own results, nothing from the simulator or the
+  task code. The runs above were not repeated with this version.
 
 <details>
 <summary>Per task (successes out of 30)</summary>

@@ -1,9 +1,9 @@
 # CloseToasterOvenDoor
 
 ## Judging
-- Shut = pushed fully closed; the oven then holds it and the episode ends.
-- Hinged at its bottom front edge a few cm above the counter, it starts open, nearly flat, its free
-  edge (dark bar) low. Only the frame is solid in depth, not the glass (prior tool).
+- Shut = pushed fully closed.
+- Hinged at its bottom front edge a few cm above the counter, it was open, nearly flat, its free
+  edge (dark bar) low; only the frame is solid in depth, not the glass (prior tool).
 - Do not grip the edge: grips on it slipped out in 24 of 41, and each of the 3 failures at the
   current stance began so (20 eps). Lift it on closed fingers from below (prior tool, 49/50 and
   10/10). Let go at 60-75 degrees up it stays; at 40-57 it falls (6 eps).

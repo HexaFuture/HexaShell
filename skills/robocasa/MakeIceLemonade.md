@@ -1,7 +1,7 @@
 # MakeIceLemonade
 ## Judging
-- Done when the wedge and 1+ ice cube are in the glass, the hand away from all three; the doors
-  do not matter. The wedge sits at the front of a fridge shelf, up to ~0.5 m over the counter top.
+- Done when a lemon wedge from the fridge and one ice cube from the ice bowl are in the glass of
+  lemonade.
 ## Flow
 1. Doors (prior tool): a pair over drawers: both, right first, display or not; its bar is the right
    (lower y) one of the two at the seam (2 eps). Two doors to the floor: the one with no water/ice

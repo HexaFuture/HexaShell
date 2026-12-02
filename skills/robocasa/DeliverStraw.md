@@ -1,14 +1,12 @@
 # DeliverStraw
 
 ## Judging
-- Done when the straw touches the glass cup while the hand, after the release, is well away from
-  the straw. The drawer does not matter. Still running: not touching yet.
+- Done when the straw is inside the glass cup.
 - **A straw dropped on the floor is lost** (too low to grasp): 2/2 eps ended so, ~1570 steps left.
 
 ## Flow
-1. Priors: the drawer's bar is 0.15-0.3 m ahead at the start (3 eps); the straw (16-19 cm long,
-   1-1.6 cm thick, some bent) lies flat in its front half. The glass cup (6-10 cm wide, 10-15 cm
-   tall, tips easily) is on the dining counter on the stools' side, maybe far away.
+1. Priors: the drawer's bar is 0.15-0.3 m ahead at the start (3 eps). The glass cup is on the
+   dining counter, as the instruction says.
 2. Bar: measure it by pointing, `robot.measure(('left', (x, y)))`. `robot.drive(forward=-0.45,
    left=0.28)`: base 0.6-0.75 m behind it, 0.25-0.3 m to one side (3 eps).
 3. **Roll by side: bar on the base's right: roll 90; on its left: roll -90** (3/3). Pre-pose

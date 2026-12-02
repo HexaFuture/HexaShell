@@ -1,12 +1,10 @@
 # SlideDishwasherRack
 
 ## Judging
-- Only the TOP rack counts: "out" = pulled right out toward the robot, to its stop; "in" =
-  pushed right in, to its stop. It stays where left; the hand may stay on it.
-- "out" starts about half out: pull it the rest of the way (some 10-20 cm). "in" starts fully
-  out: push it all the way (some 20-40 cm), into its stop. Still running: keep going along x.
-- The door is open, lying low in front. The rack's front wall is wire, ~15 cm tall; its top wire
-  was some 20-30 cm below the tub's top front edge (4 eps). `robot.to_world` both.
+- The TOP rack, as the instruction says: "out" = pull it all the way out toward the robot, to its
+  stop; "in" = push it all the way in, to its stop.
+- The rack's top wire was some 20-30 cm below the tub's top front edge (4 eps). `robot.to_world`
+  both.
 
 ## Flow
 1. Find the open door lying ~0.12 m above the floor in the start pictures: the dishwasher is

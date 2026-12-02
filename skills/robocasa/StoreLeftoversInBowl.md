@@ -1,11 +1,10 @@
 # StoreLeftoversInBowl
 
 ## Judging
-- Done when the foods are in the bowl and the bowl stands on a shelf of the fridge's main part
-  (not a drawer, not the freezer); it fired as the hand left the bowl (11 eps).
+- Done when the drumstick and the vegetable are in the bowl and the bowl is in the fridge.
 
 ## Flow
-1. Find the fridge (tall, doors open, 2-5 m away) in the start pictures, else after step 6 by base
+1. Find the fridge (tall, 2-5 m away) in the start pictures, else after step 6 by base
    turns of 90 deg, a look after each; go there by straight legs over floor seen free (prior tool).
 2. Foods at pitch 90: drumstick grasp point within 1 cm of its `on_z`, others ~1 cm below the top
    (14 eps held); a drumstick measured 7+ cm wide (others 2-5.5): across its thin bone end (prior
@@ -39,7 +38,7 @@
 ## Common failures and fixes
 - Slipped on the lift after a grip under 2 cm, a descent `short of target` 1.5+ cm high or across a
   7+ cm drumstick (7 of 8 lifts, 4 eps): measure, grasp again. Never open over the floor (1 ep).
-- The doors start open about to their stops: widening one dropped the bowl (1 ep).
+- Widening a fridge door dropped the bowl (1 ep).
 
 ## Typical step costs
 - Foods 346-497 (13 eps); a food drop cost 150-1700 more (4 eps); successes ended 1057-2119 (7 eps).

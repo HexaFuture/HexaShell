@@ -1,12 +1,11 @@
 # OpenStandMixerHead
 
 ## Judging
-- Open = the head tipped right back to its upper stop (most kinds about upright); the episode
-  ends there. Pushed far enough (mostly past about 60 degrees) it goes on by itself; short of
-  that, it falls shut when the hand leaves it (prior tool; falls: 7 eps).
-- Hinge along the robot's forward axis; the free end points left (s = +1), in a few kinds right
-  (s = -1): see which in the pictures. A cabinet low over the head or a machine at its free end
-  stops its swing short: those kitchens do not open (scripted: 2 of 20 eps).
+- Open = the head tipped back. Pushed far enough (mostly past about 60 degrees) it goes on by
+  itself; short of that, it falls shut when the hand leaves it (prior tool; falls: 7 eps).
+- The free end points left (s = +1) or right (s = -1): see which in the pictures. A cabinet low
+  over the head or a machine at its free end stops its swing short: those kitchens do not open
+  (scripted: 2 of 20 eps).
 
 ## Flow
 1. `robot.gripper('close')`. `robot.to_world` in left and right on the head's top 3-5 cm from the

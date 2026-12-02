@@ -1,14 +1,9 @@
 # TurnOnElectricKettle
 ## Judging
-- Done the moment the power switch is pressed right down to its stop; it stays on. The hand may
-  stay on it.
-- The travel is tiny: a slide switch moves a few mm to a few cm straight down; a hinged lever tips
-  its outer end down a little. Press it all the way, to its stop.
-- The lid's release button only opens the lid. Still running after a press: the switch is short
-  of its stop, or the hand pressed beside it.
+- Done when the lever (the kettle's power switch) has been pressed down.
 ## Flow
-1. The switch sits low on the handle side of the kettle (step 2), facing the robot's right or
-   front-right. It was in reach from the start pose, no drive needed (10 eps).
+1. The switch sat low on the handle side of the kettle, facing the robot's right or front-right
+   (steps 2-3, 10 eps). It was in reach from the start pose, no drive needed (10 eps).
 2. `robot.measure('electric kettle')` for the centre kc; zoom a wrist picture on the switch and
    `robot.to_world` 3-4 pixels on its top; they agreed within 1 cm; their middle is s (10 eps).
    s is at most 5 cm over the kettle's `.on_z` (30 eps); 8.5 cm up is the handle's foot (2 eps).
@@ -38,7 +33,6 @@
   press again (1 ep; prior tool: only backed agents pressed), or pitch 25 for the last cm (1 ep).
 - A home and a sideways, turning or backing drive after a block: 100-150 steps, no help (3 eps).
 - Pitch 90 stopped 7 cm high on the handle; pitch 0-20 stalled; 2.6 cm aside went beside it (1 ep).
-- Do not hook the handle or the body: the kettle lifts off its base (untested).
 ## Typical step costs
 - Horizon 450. Successes 57-93 (8 eps): measure and to_world 0, pre-pose 22-41, above the switch
   15-22, press 5-12. Twisted-wrist block: 141 and 310 (2 eps); the yaw change: 173, 320 (2 eps).

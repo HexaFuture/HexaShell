@@ -1,9 +1,9 @@
 # SteamInMicrowave
 ## Judging
-- Done when the vegetable is in the bowl, the bowl wholly inside, the door shut and the oven on.
+- Done when the vegetable is in the bowl, the bowl in the microwave, the door closed and the
+  start button pressed.
 ## Flow
-1. Priors: bowl on the counter beside the sink; door hinged on the LEFT, wide open (about
-   square). Oven 1.5-4.5 m off (8 eps); lip 1.40-1.48 m above a cooktop (7 of 18 eps), else ~1.1 m.
+1. Priors: oven 1.5-4.5 m off (8 eps); lip 1.40-1.48 m above a cooktop (7 of 18 eps), else ~1.1 m.
 2. Vegetable (<= 250): pitch 90, yaw = grip_yaw, height and 'light' as the acting rules say; a ~15
    cm slide toward the robot before lifting (untested): 6-7 cm slides hit the tap (5 eps); if
    BLOCKED, go 7 cm back, 20 cm up (1 ep). Let go 3-5 cm over the rim, mid-bowl (9 of 10 eps).

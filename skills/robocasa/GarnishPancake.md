@@ -1,9 +1,7 @@
 # GarnishPancake
 ## Judging
-- Done when the berry rests on the pancake near its middle, the pancake still on its plate and the
-  plate on the counter (don't push them), and the hand is well away from it.
-- The berry sits at the front of a fridge shelf about 1-1.5 m up, another food behind it; the plate
-  by a stool at the dining counter. A berry fallen in a drive was lost (10 eps).
+- Done when the strawberry from the fridge rests on top of the pancake on the dining counter.
+- A berry fallen in a drive was lost (10 eps).
 ## Flow
 1. Pancake first: back ~0.6 m (BLOCKED: 0.25 m forward), turn ~170, look; measure it at a pixel,
    keep `.center`, `.top` (11 eps). Unseen: ~10 px, 4 m off on a ledge by the stools: zoom (2 eps).

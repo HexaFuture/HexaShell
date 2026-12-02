@@ -307,12 +307,13 @@ RoboCasa 的改动列在 [THIRD_PARTY_VERSIONS.md](THIRD_PARTY_VERSIONS.md) 中�
 | 单个基准回合 | `python -m hexashell.benches.run ... --set name=value` | 覆盖以上所有设置 |
 | 模型密钥 | `~/.config/hexashell/api-key` 或 `$OPENAI_API_KEY` | 设置中的 `api_key_file` 可以指定另一个文件 |
 
-deploy.yml 中是我们在智能体赛道规则下的 RoboDojo 运行所用的设置：推理强度 `xhigh`，`max_tokens` 32000，技能关闭，图片窗口 90/60。
-GPT-6.2-Astra 的运行只改了模型（`HEXASHELL_MODEL=gpt-6.2-astra`）。两次较早的 RoboDojo 运行使用图片窗口 20/14，任务卡中带 wiki 的
-评分表（`ladder: true`），一次无技能，一次有技能（`skills: true` 会加入 `skills/robodojo/<task>.md`，如果有；本仓库不含这些技能）。
+deploy.yml 中是我们在智能体赛道规则下的 RoboDojo 运行所用的设置：模型 `gpt-6.2-astra`，推理强度 `xhigh`，`max_tokens` 32000，
+技能关闭，图片窗口 90/60。GPT-6-Astra 的运行只改了模型（`HEXASHELL_MODEL=gpt-6-astra`）。两次较早的 RoboDojo 运行（GPT-6-Astra）
+使用图片窗口 20/14，任务卡中带 wiki 的评分表（`ladder: true`），一次无技能，一次有技能（`skills: true` 会加入
+`skills/robodojo/<task>.md`，如果有；本仓库不含这些技能）。
 
-benches.yml 中推理强度为 `high`，技能关闭，图片窗口 90/60；有技能的运行用 `--set skills=yes` 打开技能。报告的 LIBERO-Pro 2.0 运行
-使用这些设置；RoboCasa365 有技能的运行以及 LIBERO-PRO 和 RoboTwin 2.0 的运行使用图片窗口 20/14（`images_max=20`、`images_low=14`），
+benches.yml 中模型为 `gpt-6.2-astra`，推理强度为 `high`，技能关闭，图片窗口 90/60；有技能的运行用 `--set skills=yes` 打开技能，
+用 `gpt-6-astra` 报告的运行可加 `--set model=gpt-6-astra` 复现。报告的 LIBERO-Pro 2.0 运行使用这些设置和 `gpt-6-astra`；RoboCasa365 有技能的运行以及 LIBERO-PRO 和 RoboTwin 2.0 的运行使用图片窗口 20/14（`images_max=20`、`images_low=14`），
 RoboCasa365 无技能的运行使用 50/30，RoboCasa365 的两次运行都设置 `reasoning_effort=xhigh`。
 
 `two_hands: true` 会加上 `robot.both`，它在同一组动作中移动双臂，代价是用时取较长的那个动作（RoboDojo；在 URAI 机器人上始终可用）。
@@ -622,7 +623,8 @@ python3 scripts/bench_score.py results/casa_official     # 各组成功率与加
 - 有技能时最弱的任务是 HeatKebabSandwich 10/30、PackIdenticalLunches 13/30、ArrangeTea 16/30、SteamInMicrowave 17/30、
   SeparateFreezerRack 18/30 和 MakeIceLemonade 19/30。
 - 第一次测试之后，部分技能以及系统提示词中关于放置的几行改写了措辞，使其中不再直白写出取自仿真器的信息；上表中
-  有技能的运行使用的是改写后的文本。
+  有技能的运行使用的是改写后的文本。2026 年 12 月技能和提示词又改了一次：只保留任务指令和我们自己的结果，不再含
+  取自仿真器或任务代码的内容；上面的运行没有用这一版重测。
 
 <details>
 <summary>逐任务结果（30 次中的成功数）</summary>

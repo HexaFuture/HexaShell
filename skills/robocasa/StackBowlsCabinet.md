@@ -1,9 +1,6 @@
 # StackBowlsCabinet
 ## Judging
-- Done when both bowls are inside one level of the open wall cabinet (between a shelf and the
-  one above; a little front overhang is fine), one sitting in the other, roughly centred on it,
-  and the hand well away from both, at once.
-- Still running after the last release: a bowl fell out, leans or sits on a rim; or hand near.
+- Done when the bowls stand stacked in the open cabinet, the smaller bowl in the larger one.
 ## Flow
 1. Priors: both bowls on the counter in front, the cabinet above (9 of 10 eps). Shelf ~0.5 m
    above the counter (8 eps), level 21-27 cm tall (5 eps).

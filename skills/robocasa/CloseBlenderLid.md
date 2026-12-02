@@ -1,9 +1,8 @@
 # CloseBlenderLid
 ## Judging
-- Closed = the lid seated on the jar's mouth, sitting level, the hand moved away from it. The
-  stop depth does not tell (14 eps): seated after stops 2.5 cm under to 1 cm over Z (step 2);
-  a few mm off the mouth's centre it can rest on the rim, slightly tipped (prior tool).
-  Check the tilt (step 6).
+- Closed = the lid seated securely on the jar's mouth. The stop depth does not tell (14 eps):
+  seated after stops 2.5 cm under to 1 cm over Z (step 2); a few mm off the mouth's centre it
+  can rest on the rim, slightly tipped (prior tool). Check the tilt (step 6).
 
 ## Flow
 1. Jar: clear or dark; depth sees through it, `measure` and `find` miss it (prior tool; 3 eps).

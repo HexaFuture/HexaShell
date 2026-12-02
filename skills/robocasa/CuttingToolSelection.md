@@ -1,8 +1,7 @@
 # CuttingToolSelection
 ## Judging
-- Common sense: knife for garlic, broccoli, avocado; peeler for eggplant, carrot, cucumber, potato.
-- Done when the right tool lies on the board near its middle, the other tool is not on it, and
-  the hand is well away from the board, all at once.
+- Done when the tool for cutting that vegetable's skin, as the instruction asks, lies on the
+  cutting board. Which tool that is: decide by common sense.
 ## Flow
 1. Start (10 eps): the robot is beside a part-open drawer; both tools lie in it, mostly
    under the counter top (once wholly); the board is on the counter's front edge above it.

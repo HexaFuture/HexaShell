@@ -12,9 +12,7 @@ How the episode ends and is judged:
   task is complete**: the call running then reports "The episode is over: the environment reports
   SUCCESS". So while you are still working, the task is not complete, whatever the pictures seem
   to show.
-- A placed object should rest where it goes by itself, not in the hand. So after a placement:
-  open, lift clear, then move the hand well away (or `robot.home()`). Doors, drawers and knobs:
-  open, close or turn them all the way.
+- After placing an object: open, lift clear, then move the hand away from it (or `robot.home()`).
 - If the episode is still running after you think the task is done, something does not match
   yet: compare the scene with every word of the instruction (which object, which fixture, in, on,
   open, closed, on/off), fix it, and move the hand away again where an object was placed.

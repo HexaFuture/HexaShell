@@ -1,13 +1,8 @@
 # NavigateKitchen
 ## Judging
-- Done when the base stands close to the goal pose and faces about its way (both within a short
-  step); it ends the moment that holds, even mid-drive (8 eps). Only the base counts.
-- The goal squarely faces the floor fixture under or around the named one (counter, stove, tall
-  cabinet, fridge), opposite the NAMED fixture's centre, about as close to that fixture's front as
-  you start to yours (a little farther for a fridge or tall tower).
-- "shelves" = open wall shelving above a counter; "stove" = a range or a cooktop; a "range hood"
-  or a microwave hung over the stove: the stove below it. It is the only one of its kind, away
-  from the start counter; goals lay up to ~4 m away (prior tool).
+- Done when the base stands in front of the named fixture, facing it; success fired mid-drive
+  (8 eps).
+- Goals lay up to ~4 m away (prior tool).
 ## Flow
 1. Read the start pictures (no steps). `robot.drive(forward=-0.5)` (35 steps), then turn in place,
    `robot.drive(turn=90)` or -90, toward more kitchen (untested), and look; more 90-degree turns

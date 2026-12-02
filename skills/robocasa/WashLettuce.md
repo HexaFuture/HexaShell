@@ -1,9 +1,6 @@
 # WashLettuce
 ## Judging
-- Done once the lettuce has been under the running stream for a while, its
-  middle right under the stream, below the outlet. Held, lying in the basin or in the colander
-  all counted (6 eps). Water: the lever's top tipped well over to the robot's RIGHT; it stays on;
-  the stream shows as a blue column.
+- Done when the water has run over the lettuce in the sink. The stream shows as a blue column.
 ## Flow
 1. Priors: the lettuce (~10 cm) sits near the middle of a colander ~20-30 cm across (4 eps);
    the lever stick (5-8 cm) is ~0.7-0.85 m ahead of the start (6 eps). Do not drive forward.

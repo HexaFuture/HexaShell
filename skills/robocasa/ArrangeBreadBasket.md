@@ -1,8 +1,7 @@
 # ArrangeBreadBasket
 ## Judging
-- Done when the bread lies well inside the basket, the basket stands on the dining counter (by
-  the stools, two objects in its middle) and the hand has moved well away from the basket. The
-  door, how the bread lies and the order do not matter.
+- Done when the bread from the cabinet is in the basket and the basket stands on the dining
+  counter (the counter with the stools).
 ## Flow
 1. Priors (10 eps): wall cabinet ahead (one door opened 4 eps, both 5, no door 1); the bread on
    its bottom shelf ~0.5 m above the counter, 0.5-0.7 m ahead; basket 14-36 cm across below.
@@ -28,7 +27,7 @@
 - Door bars (round or flat, ~21 cm tall): closes 1.3-3.8 cm (9 eps).
 - Bread 5.7-9.1 x 2.4-4.6 x 5.7-8.9 cm: holds of 5.0-7.8 cm across the loaf carried, despite the
   "nearly fully open" note (7 eps); 1.7 cm carried (1 ep); 1.5 and 2.2 cm slipped on the lift.
-- Basket rim wire: 1.1-3.9 cm held through slide, lift and drive (8 eps); success came on the lift.
+- Basket rim wire: 1.1-3.9 cm held through slide, lift and drive (8 eps).
 ## Common failures and fixes
 - A loaf 8-9 cm long lying across (grip_yaw beyond about +-60) is wider than the 7.7 cm opening at
   yaw 0: level reaches stopped short at it and closed empty, ~20 times in the failure (2 eps).

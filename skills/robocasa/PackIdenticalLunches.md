@@ -1,11 +1,10 @@
 # PackIdenticalLunches
 ## Judging
-- Done when each box holds exactly one named vegetable and one named meat, both well inside it
-  (on another item or across both boxes fails), all let go and the hand well away, at once.
-- An item on the floor is lost (12 eps). The fridge doors start open.
+- Done when each tupperware holds one of the named vegetable and one of the named meat.
+- An item on the floor is lost (12 eps).
 ## Flow
-1. Priors: items at the front of fridge shelves about 1.0-1.5 m up; the boxes side by side
-   at the front of the nearest counter, 0.5-2.7 m aside, behind or round a corner (7 eps).
+1. Priors: the boxes stood side by side at the front of the nearest counter, 0.5-2.7 m aside,
+   behind or round a corner (7 eps).
 2. Doors: one pushed shut cost 570-3040 steps (4 eps). Turn and slide only 0.6+ m behind the
    start pose; nearer, only straight back or in, base within 0.12 m sideways of it (prior tool,
    15/50). Diagonal `drive(to=...)` returns from 0.8-0.9 m aside swung a door nearly shut 3 of 3;

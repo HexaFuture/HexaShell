@@ -1,12 +1,10 @@
 # ArrangeTea
 
 ## Judging
-- Done when the kettle and the mug both stand on the tray near its middle, BOTH cabinet doors are
-  fully shut (flush), and the hand is well away from the mug, all at once.
+- Done when the kettle and the mug both stand on the tray and both cabinet doors are closed.
 
 ## Flow
-1. Priors: the doors start wide open; the mug stands at a shelf's front, near its middle.
-   Kettle and tray: in reach (7 eps), 0.45-0.75 m to one side (2 eps), ~1 m behind (1 ep).
+1. Priors: kettle and tray in reach (7 eps), 0.45-0.75 m to one side (2 eps), ~1 m behind (1 ep).
 2. Kettle by its top handle: pitch 90, yaw = its grip_yaw, grasp point 0.5-1 cm below its top (6
    eps); close only if the hand got there (2 eps); up 10 cm, BLOCKED lifts held (5 eps): if so,
    draw it back 10 cm toward the robot at that height, then up; still BLOCKED: 32 cm ran (2 eps).

@@ -1,18 +1,17 @@
 # TurnOffStove
 ## Judging
-- Only the named burner's knob counts. Done the moment it is turned back to about off, even with
-  the fingers on it; other knobs and the pot on the stove do not matter.
-- Only that burner is on, its knob well away from off. Its bar is the only burner bar turned away
-  from its "0" mark; its burner shows a flame or glows red (2 eps).
-- Knobs left to right: FL, RL, [centre], RR, FR (prior tool). The oven's two numbered dials are not
-  burner knobs; on some stoves they end the row: one taken for FR cost ~100 steps (1 ep).
+- Done when the named burner is off: its knob turned back to off.
+- A burner that is on shows a flame or glows red (2 eps).
+- Which knob drives which burner is not marked. Turn the knob not at off (a front knob's bar
+  stands upright at off, step 2) nearest the named burner and watch that burner; still lit: turn
+  it back, try the next (untested). The oven's two numbered dials are not burner knobs; on some
+  stoves they end the row: one taken for a burner knob cost ~100 steps (1 ep).
 ## Flow
 1. Where the knobs are (20 eps): on the front of a range, ~0.8-0.9 m high and ~0.2 m ahead
    of the base (14 eps); on the top surface (4 eps); on a raised back panel, ~1.1 m high (2 eps).
 2. Front knobs: off is clockwise seen from the robot, + roll (11 eps). At off the bar
-   stands upright, pointer up (1 ep). Read θ, the pointer's counter-clockwise turn from 12 o'clock.
-   A bar near upright, its top end leaning left (y grows to the left), is 180 + the lean; leaning
-   right, 180 - the lean. 165 taken for 193: the turn BLOCKED at once (1 ep).
+   stands upright, pointer up (1 ep). Read θ, the pointer's counter-clockwise turn from 12 o'clock
+   (y grows to the left); a misread θ, 165 for 193, BLOCKED the turn at once (1 ep).
 3. Front knobs are out of reach from the start (6 eps). Drive back and sideways AWAY from the knob
    until it is 0.38-0.42 m ahead and 0.35-0.38 m to the side; for a knob 0.2 m ahead and 0.2 m
    right: `robot.drive(forward=-0.22, left=0.17)` (12 eps). `dry_run` the grasp at roll -θ and 0.

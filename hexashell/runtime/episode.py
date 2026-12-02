@@ -70,7 +70,7 @@ class Settings:
     api_key_file: str = "~/.config/hexashell/api-key"
     #: a private CA for the gateway's certificate (empty: the usual ones)
     ca_file: str = ""
-    model: str = "gpt-6-astra"
+    model: str = "gpt-6.2-astra"
     reasoning_effort: str = "high"
     #: Anthropic only: what the thinking blocks show ("summarized" or "omitted")
     thinking_display: str = "summarized"

@@ -1,23 +1,17 @@
 # GetToastedBread
 
 ## Judging
-- First toast it: press its half's lever right down to the bottom with the slice in; the toaster
-  then holds the lever down for a while, till it pops up.
-- Once it has popped up, the slice on the plate, well inside its rim, let go, the hand well away
-  from it.
-- Clue: while on, the slice sinks till its top is about level with the toaster's top; still well
-  out right after the press = not started. Still running at the end: off the plate, or the hand
-  still near it.
+- First start the toaster: press down the lever of the slice's half. Once the lever has popped
+  up, take the slice to the plate on the dining counter.
 
 ## Flow
-1. Priors: the robot faces the toaster; the slice stands in a front-back slot; `measure` gave it
-   1.2-2 cm thick (10 eps), 6-9 cm of it above the slot (6 eps). On a two-lever toaster press the
-   lever on its half. The plate (`measure`: 17-23 cm across, 10 eps) is at the stools' edge of
-   the dining counter, maybe far away.
+1. Priors: the slice stands in a front-back slot; `measure` gave it 1.2-2 cm thick (10 eps), 6-9
+   cm of it above the slot (6 eps). On a two-lever toaster press the lever on its half. The plate
+   (`measure`: 17-23 cm across, 10 eps) is on the dining counter.
 2. Press: measure 'toaster lever' (a small tab on the front face, ~2 cm below the top, 1 ep). Use
    the fingertips from in front (untested): closed hand, pitch 45, yaw 0, grasp point ~1 cm above
-   and ~1 cm in front of the tab's top; then `robot.goto(by=(0, 0, -0.07))`. Lift off; measure
-   the slice: its top should drop to about the toaster's top.
+   and ~1 cm in front of the tab's top; then `robot.goto(by=(0, 0, -0.07))`. Lift off; look that
+   the lever stayed down.
 3. Down: use the wait (untested): note `robot.state()`, find the plate (turn, look), come
    back with `robot.drive(to=(x, y), heading=h)`; else `robot.wait(...)` in chunks, with looks.
    If the slice is not back up afterwards, lift the tab from below (untested).

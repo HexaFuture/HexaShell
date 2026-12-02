@@ -1,17 +1,16 @@
 # RecycleBottlesByType
 
 ## Judging
-- Done when each of the 3 middle bottles stands next to the samples of its own type, all 7 on
-  the dining counter (one let go lying counted, 1 ep), the hand well away from all 7, at once.
-  Don't knock the samples. Plastic = bottled water; glass = beer, wine, liquor.
+- Done when each middle bottle is in the group of its own type: plastic ones to the plastics
+  group, glass ones to the glass group.
 - Sort each middle bottle by its look; which end group is which differs (10 eps).
 
 ## Flow
 1. Priors: the robot stands behind the middle stool, facing the dining counter; the bottles
    stand along the counter's near edge, a sample may be only a few cm from it; a sample pair
    in front of each end stool, one to each side (10 eps).
-2. Types by look: water bottles clear, gray or blue with blue caps; glass green, brown, black or
-   red, long necks. Measure by colour words (10 eps); type words scored every bottle alike.
+2. By look: water bottles clear, gray or blue, blue caps; the others green, brown, black or red,
+   long necks. Measure by colour words (10 eps); type words scored every bottle alike.
 3. Pick: `robot.measure('gray bottle')` (its colour); pitch 90, yaw = grip_yaw (0 if any), grasp
    point 2.5-3.5 cm below its measured top, under the cap (glass: the neck); close; lift 0.2.
 4. Drive along the counter in relative legs (`robot.drive(left=-0.50)`, 10 eps). Pitch 90 reaches
@@ -27,7 +26,7 @@
   2.3-5.4 cm wide, creeping under 7 mm through drives of 0.3-0.8 m (10 eps). A descent stopped
   "short of target" (fingertips on a neighbour): closing there held (2 holds, 1 ep).
 - A bottle lying on its side: grasped across at yaw = grip_yaw ~1 cm below its top (5.4 cm),
-  released lying 4 cm above the counter; it counted (1 ep).
+  released lying 4 cm above the counter (1 ep).
 
 ## Common failures and fixes
 - Released 7-13 cm nearer the robot than the samples, the bottle fell off the near edge (2 eps):

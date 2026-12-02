@@ -1,7 +1,7 @@
 # SearingMeat
 ## Judging
-- Done when the pan stands on the named burner, that burner is lit (only that one), the meat
-  lies in the pan near its middle and the hand is well away, at once.
+- Done when the pan from the cabinet stands on the named burner, the meat is on the stove in that
+  pan (the task is searing it) and that burner is on.
 ## Flow
 1. Before the pan, arm home: find the stove in the start pictures, else turn the base 90 deg, look,
    turn back (2 eps); robot.to_world on the named burner, counted on the whole cooktop (17 eps).
@@ -30,8 +30,8 @@
    once, 10 eps). A move short or BLOCKED under 1 cm below `.top` rests on it: do not close
    (18 of 22 failed, 9 eps); then, or narrow side over 6.4 cm: 3-6 cm toward its thinner end, or
    pitch 45 from the robot's side (3 eps). Up 9 cm; open 5 cm over the pan's centre (prior tool).
-7. Knob: home, base 0.35 m back, look. Left to right: front left, rear left, (front centre, rear
-   centre,) rear right, front right; count from the outer ends (prior tool). On top: pitch 90
+7. Knob: home, base 0.35 m back, look. Which knob drives the named burner is not marked: turn one
+   on its side, look which burner lit; wrong: turn it back, try the next (2 eps). On top: pitch 90
    (6 eps). Front panel (14 eps; from behind or above: BLOCKED, 3 eps): base 0.38-0.5 m out,
    0.21-0.32 m aside, turned 25-45 deg (elbow limit: +0.15 m); fingers square into the panel, pitch
    0-20, from 6-9 cm out, on, close, robot.goto(roll=-60) (if roll 0 fails: 180, then 120), open,

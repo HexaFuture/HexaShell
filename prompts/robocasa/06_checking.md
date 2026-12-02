@@ -21,10 +21,7 @@ When something fails:
 
 How strict the benchmark is:
 - It checks the instruction's words: "in", "on", "open", "closed", "on/off", "next to" each mean a
-  measurable state, and every object and fixture the instruction names counts. "Open" usually
-  means open wide, not ajar; "closed" means shut.
-- Objects placed in or on something must rest there by themselves, the gripper open and away from
-  them (section 1).
+  measurable state, and every object and fixture the instruction names counts.
 
 Budget:
 - Before each phase, compare the steps it needs with the steps left. A pick and place with a short

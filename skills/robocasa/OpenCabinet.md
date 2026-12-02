@@ -1,10 +1,7 @@
 # OpenCabinet
 
 ## Judging
-- Every door swung right open, about square to the cabinet front; "doors" = a pair: both. No
-  release needed; a door stays where it is left, but a hand or arm passing it swung it back (2
-  eps). An upper wall cabinet; the doors open toward the robot about their outer vertical edges.
-  Running: a door is short.
+- "doors" = a pair: open both. A hand or arm passing an open door swung it back (2 eps).
 
 ## Flow
 1. Free: measure each handle by pointing (`robot.measure(('left', (x, y)))`): vertical bars

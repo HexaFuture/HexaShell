@@ -1,14 +1,13 @@
 # KettleBoiling
 ## Judging
-- Done when the kettle stands on a burner near its centre, THAT burner is on (its knob turned
-  either way), and the hand is well away from the kettle, all at once.
+- Done when the kettle stands on a burner and that burner is on.
 ## Flow
-1. Priors: the kettle stands at a counter's front edge, left or right of the stove. Locate
-   it before the knob: in no start picture, drive 0.65 m to each side in turn and look (3 eps).
+1. Locate the kettle before the knob: in no start picture, drive 0.65 m to each side in turn and
+   look (3 eps).
    Beside the base on a side counter: reach it by arm; drives there were BLOCKED ~300 steps (1 ep).
-2. Knob first (prior tool; 5 eps): the free front burner on the kettle's side, by the outermost
-   burner knob on that side; the arm can hide part of the row: slide the base 0.2 m to see it all
-   (prior tool). Put the kettle on the burner that lit (blue flame or red ring).
+2. Knob first (prior tool; 5 eps): turn the outermost burner knob on the kettle's side; the arm
+   can hide part of the row: slide the base 0.2 m to see it all (prior tool). Put the kettle on
+   the burner that lit (blue flame or red ring).
 3. Front-panel knob k: heading 0, k 0.53-0.67 m ahead, in line or up to 0.14 m left (lit: 5 eps in
    line, 4 at 0.12-0.14 m left), e.g. `robot.drive(to=(kx - 0.60, ky - 0.12), heading=0)`. Pre-grasp
    at its height, 12 cm nearer the base: `robot.goto(k, by=(-0.12, 0, 0), pitch=45, yaw=0, roll=0,

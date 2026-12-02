@@ -1,11 +1,7 @@
 # CloseFridge
 
 ## Judging
-- Every fridge-compartment door pushed fully shut, onto its stop. "Close the fridge doors." = two
-  doors side by side: both. "door" = one; a freezer drawer below or the freezer's own tall door
-  does not matter.
-- No release needed, the hand may stay on the door. Doors start wide open and do not swing shut
-  by themselves.
+- "Close the fridge doors." = two doors side by side: push both shut; "door" = one.
 
 ## Flow
 1. Priors (`robot.to_world` at the start, 10 eps): the front 0.55-0.7 m ahead; the fridge's middle

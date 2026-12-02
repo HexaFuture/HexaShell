@@ -1,20 +1,18 @@
 # PrepareCoffee
 ## Judging
-- Done when the mug stands right under the outlet (its middle within a few cm of S, the spot
-  under the outlet), the machine has been started (a start button pressed, step 9) and the hand
-  is well away from the mug and the buttons.
+- Done when the mug from the cabinet stands under the dispenser's outlet (S, step 1) and the
+  start button has been pressed (step 9).
 ## Flow
-1. Priors: the mug stands at the FRONT of a shelf ~0.5 m over the counter (take that one, not
-   one behind it), about half a metre ahead, its handle turned roughly toward you; the machine
-   below or up to 0.75 m aside (20 eps). S: to_world on the tray's middle under the outlet (13 eps).
+1. Priors: the mug stood on a shelf ~0.5 m over the counter, the machine below or up to 0.75 m
+   aside (20 eps). S: to_world on the tray's middle under the outlet (13 eps).
 2. Head check, before driving: to_world on the lowest point of any part reaching out over or in
    front of the tray (a round holder with its handle, a spout) and on the tray. Free height under
    the mug's height + 7 cm: the step 3 hand rides 5-8 cm over the mouth (prior tool) and stuck
    under 6 such heads (6 eps): take steps 6-8 for step 5, and 7-8 after a drop there (6 eps).
 3. Grasp: 16-18 cm in front of the mug at its top height, pitch 20-30, yaw 0, open; measure again;
-   to its axis 1.6-1.8 cm under its top; close; slide straight back 20-25 cm (20 eps). Not level
-   at half height: the handle faces you there. A close under 6.3 cm is the pinch here:
-   7 of 9 such fell, 2 of 11 wider (20 eps): open, 1 cm further in, close.
+   to its axis 1.6-1.8 cm under its top; close; slide straight back 20-25 cm (20 eps). A close
+   under 6.3 cm is the pinch here: 7 of 9 such fell, 2 of 11 wider (20 eps): open, 1 cm further
+   in, close.
 4. Carry: back 0.15-0.28 m first (19 eps). S 0.25+ m aside: no sideways leg at shelf height (none
    placed, 12 of 15 lost: 15 eps); set it down (untested), re-grasp as below, carry it low (4 eps).
 5. Top route: the grasp point over S, 6-10 cm over the tray, pitch 30, 0.48-0.60 m level from the
@@ -33,7 +31,7 @@
    the outlet in the wrist picture, then `goto(by=...)` 6 cm along -u, 15 back, 20 up.
 9. Press (13 eps): gripper closed, pitch 10-30, from ~11 cm in front of a round button 20-35 cm over
    the counter (to_world; robot.find gave tiny masks or none), straight in till short of target,
-   out; a press not ended on the way out: the next button (2 eps).
+   out; no end after that: the next button (2 eps).
 ## Verified parameters
 - A part 2+ cm over the tray within 10 cm left of S hit the palm at yaw -60 (2 eps): grasp at yaw
   -45, turn to yaw -15 going in (prior tool, 4/4).

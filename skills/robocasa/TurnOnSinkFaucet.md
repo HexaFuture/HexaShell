@@ -1,8 +1,7 @@
 # TurnOnSinkFaucet
 ## Judging
-- On = the lever stick tipped well over to the robot's RIGHT, near its stop, in every sink seen;
-  its fore-aft tilt is the temperature and does not count. It stays where a push leaves it.
-  Success fired during a push or the open right after (3 eps).
+- Done when the faucet is on (water runs). Success fired during a push or the open right after
+  (3 eps).
 ## Flow
 1. Priors (scripted: 20 eps): a thin stick, 3-9 cm tall, on a hub just right of the spout's
    upright tube; the spout arches or runs forward ABOVE and in front of it. Its top is 1.01-1.11 m

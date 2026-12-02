@@ -8,7 +8,7 @@
 # $OPENAI_API_KEY; it never reaches the process that runs the model's code nor the simulator.
 api_base: https://api.example.com/v1
 api_key_file: ~/.config/hexashell/api-key
-model: gpt-6-astra
+model: gpt-6.2-astra
 reasoning_effort: high
 max_tokens: 8192
 stream: true

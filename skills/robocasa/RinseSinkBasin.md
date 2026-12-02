@@ -1,10 +1,7 @@
 # RinseSinkBasin
 ## Judging
-- Done once, with the water running, the spout has been straight, swung well to the robot's left
-  and well to its right (swing it far, 40 degrees or so each way), in any order. Keep the water
-  running through the swings. Still running: a side not far enough, or water off.
-- Water on = the lever stick tipped well over to the robot's RIGHT; it stays on through the
-  swings, and a swing through straight counts as straight too (4 eps).
+- Done when, with the water on, the spout has been swung so that the stream washed the whole
+  basin, from one side to the other.
 ## Flow
 1. Priors (12 eps): the lever is a thin stick a few cm tall, just right of the spout's upright
    tube, ~0.7-0.8 m ahead of the start; the spout arches ~0.3-0.4 m above the counter toward the

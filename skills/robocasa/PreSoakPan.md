@@ -1,8 +1,6 @@
 # PreSoakPan
 ## Judging
-- Done when the water is on (the lever stick tipped well over to the robot's RIGHT), pan and
-  sponge lie wholly inside the basin, handle included, and the hand is away from both, at once.
-  The stick stays where a push leaves it, so pushes add up.
+- Done when the pan and the sponge are in the sink and the water is on.
 - Water is a thin see-through blue column under the spout: zoom on it; once it ran unseen for
   1450 steps (1 ep).
 ## Flow
@@ -25,7 +23,6 @@
    `if m.ok:` kept the pan in the hand, 1 ep).
 4. Sponge: pitch 90, yaw = its `.grip_yaw`, 1-3 cm below its top; let go over bare basin floor (5
    eps), 8 cm or more in front of the spout (prior tool). Look: both flat, below the rim (8 eps).
-   Still running with the stream on: take the hand away with `robot.home()` (1 ep).
 ## Verified parameters
 - Grasp-push that finished here: gripper 0.5, pitch 25-40, yaw 0, roll 0, in level from 10 cm in
   front, grasp point 1.2-1.7 cm below the top; close (holding 0.7-1.8 cm); push with

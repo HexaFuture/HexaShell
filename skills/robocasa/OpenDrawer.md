@@ -1,7 +1,6 @@
 # OpenDrawer
 ## Judging
-- The drawer pulled well out, about half its depth or more; further is fine, no release needed.
-  Still running: not out far enough.
+- Open = the named drawer pulled out.
 - "left drawer" / "right drawer" = the top drawer right beside the base on that side, its bar
   centred on its front, a little ahead (20 eps). Not the drawer or oven straight ahead, nor the
   next drawer along.

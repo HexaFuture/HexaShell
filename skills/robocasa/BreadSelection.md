@@ -1,15 +1,12 @@
 # BreadSelection
 
 ## Judging
-- Done when the croissant and the jam both lie on the cutting board near its middle and the hand
-  is well away from the croissant, all at once. The other pastry does not matter.
-- Still running after the jam's release: the hand is still near the croissant (back off).
+- Done when the croissant is on the cutting board and the jar of jam is beside it on the board.
 
 ## Flow
-1. Priors: the board at the counter's front, the pastries on plates beside it, maybe one more
-   object at the back of the counter. The jam's cabinet starts OPEN; the jar stood at the front
-   of a shelf 0.5-0.6 m above the counter, never on the counter (10 eps): in front, over the board
-   (6 eps), or 0.5-0.9 m to the right of the base (3 eps), once on the side wall past a corner.
+1. Priors: the jar stood at the front of a shelf 0.5-0.6 m above the counter, never on the
+   counter (10 eps): in front, over the board (6 eps), or 0.5-0.9 m to the right of the base
+   (3 eps), once on the side wall past a corner.
 2. 'croissant', 'cutting board' measured by name (10 eps); 'jam', 'jar of jam' NOT FOUND (2 eps):
    point at the jar (small, orange or red, white lid): `robot.measure(('left', (x, y)))` (9 eps).
 3. Doors over the board shut: not the jam's cabinet; never open them (2 eps lost 530 and 1090

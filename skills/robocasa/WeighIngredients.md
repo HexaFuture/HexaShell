@@ -1,9 +1,8 @@
 # WeighIngredients
 ## Judging
-- Done when the FRONT item stands upright on the scale near its middle, EVERY door is fully shut,
-  and the hand is well away, at once.
+- Done when the named item is on the digital scale and the cabinet is closed (every door).
 ## Flow
-1. Priors: the item at the FRONT of a shelf ~0.5 m above the counter, 0.5-0.7 m ahead (10 eps); a
+1. Priors: the item at the front of a shelf ~0.5 m above the counter, 0.5-0.7 m ahead (10 eps); a
    closer drive stops within 8 cm (3 eps). The scale at the counter front ~0.3 m ahead (9 eps) or
    behind the robot (1 ep). One door (3 eps) or two (7 eps). NOT FOUND: 'cereal', 'yogurt' (3 eps),
    'honey bottle' 1 of 2; found: 'cereal box', 'blue can', 'bottle' (4 eps), pointing (5 eps).

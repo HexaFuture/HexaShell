@@ -1,10 +1,7 @@
 # PickPlaceCounterToCabinet
 
 ## Judging
-- Done when the object is inside the cabinet, between a level's floor and the shelf above (it may
-  stick out of the front a little), let go, and the hand well away from it, at once.
-- Upright and the doors (already open) do not matter; open shelves count. Another object may
-  stand at the back of a level. A 26 cm retreat was not yet far enough (1 ep).
+- Done when the object is in the cabinet.
 
 ## Flow
 1. Measure the object; `robot.to_world` on the lowest level's floor at its front edge and on the

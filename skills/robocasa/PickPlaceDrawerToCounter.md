@@ -1,11 +1,9 @@
 # PickPlaceDrawerToCounter
 ## Judging
-- Done when the object rests on any counter (top, front, island) and the hand is well away from
-  it; it fired in the move away after release (13 eps).
+- Done when the object from the drawer rests on the counter.
 ## Flow
-1. The object (a utensil or tool) lies in the front half of an open top drawer, its far end
-   under the counter top. Pull the drawer 0.20 m farther out by its front's rim first
-   (prior tool, 45/50; 10 eps). rz = the rim's top, fx its x: `robot.to_world` on its top edge or
+1. Pull the drawer 0.20 m farther out by its front's rim first (prior tool, 45/50; 10 eps).
+   rz = the rim's top, fx its x: `robot.to_world` on its top edge or
    a thin Thing (1-3 cm) on the front's face (10 eps). Grip y: the object's y, but >= 0.16 m from
    the base's centre line, >= 0.10 m inside the front's ends; refused: 4 cm along, then 8 (2 eps).
 2. `robot.goto((fx, y, rz+0.08), pitch=90, yaw=90, grip='open')`, `robot.goto((fx, y,
