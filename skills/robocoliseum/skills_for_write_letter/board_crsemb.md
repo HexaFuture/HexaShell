@@ -28,9 +28,6 @@
   write agilex, arx L0, V1, L5, V6 r6; 16/16), but the pen with its holder whenever a wrist camera
   joined (several times wider, top 2-5 mm low: write g1, g2op L0, V1, L5, V6 r6). Check the size
   before using its top.
-- The measured centre of a thin upright part seen from one side lay 4.5-6 mm toward the camera;
-  grasped there, the pen sat differently and the ink moved (write arx L0, V1, L5, V6 r6; probe L0
-  r6).
 - A close that read well above that robot's holds on the part had it crooked, hooked on one
   finger or by its edge: "Dropped", a turn, a slip or a fall followed (pour agilex, arx L0-L15,
   V1-V16, 15 of 17; hang agilex V1-V11, arx V1, V11; scrape agilex V1, V6; keycap green caps

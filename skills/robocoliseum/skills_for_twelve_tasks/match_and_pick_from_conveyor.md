@@ -5,17 +5,21 @@
 ## Flow
 1. Reply 1, one cell: t0 = time.time(); measure('conveyor belt'): top, middle. Left hand open, pitch
    0, yaw -20, contact=True, 5.5 cm beyond the middle, 6.5 cm above the top, 6 cm left of the
-   robot's middle: a fence (probe L0, L5 r13; 24/24). The spot, where the first box riding left
-   stops: 12 cm back along the hand, 11 cm right of it (12/12). Riding right: mirror (untested).
-2. Reply 2 is ONE loop cell; track time from t0. Right hand open, pitch 90, yaw 90, 12 cm right of
-   the spot, 22 cm above the belt top (dry run). Every 8 s: wait(1); find 'box' in the head and
-   right wrist pictures, measure each mask, keep tops under 12 cm above the belt. Red share of a
-   mask: pixels with R > 1.5 G and B > 0.8 G; a box with 2 % or more in any of its masks over two
-   looks is red (probe L0, L5 r13; 13 reds 2-26 %, 27 others 0 %).
-3. A red within 2.5 cm of the spot, still in two looks: right hand 9 cm above the point 2 cm under
-   its top, same yaw; down, contact=True. Stopped over 2.5 cm high: up 4 cm, find 'box' in the right
-   wrist picture, measure, over the nearest centre, down again (probe L0 r13; 1 of 3). Close; left
-   hand up 12 cm; lift 8 cm (V6 r13; probe L0 r13; reds there held 5 of 7, 6.5-6.9 cm).
+   robot's middle: a fence (probe L0, L5 r13; 24/24). Boxes riding left stop against its right
+   side, one behind another. Riding right: mirror (untested).
+2. Reply 2 is ONE loop cell; track time from t0. Right hand open, pitch 90, yaw 90, 11 cm nearer
+   than the belt's middle, 12 cm right of the robot's middle, 22 cm above the belt top (dry run).
+   Every 8 s: wait(1); find 'box' in the head and right wrist pictures, measure each mask, keep
+   tops under 12 cm above the belt. Red share of a mask: pixels with R > 1.5 G and B > 0.8 G; a box
+   with 2 % or more in any of its masks over two looks is red (probe L0, L5 r13; 13 reds 2-26 %, 27
+   others 0 %).
+3. The spot is this episode's: the centre of the first box that lies in the same place (within
+   1.5 cm) in two looks right of the left hand, the head of the queue. Not the left fingers: they
+   read as a flat box about 2 mm tall, over half on the robot (probe L0, L5 r13). A red at the spot
+   (within 2.5 cm of it), still in two looks: right hand 9 cm above the point 2 cm under its top,
+   same yaw; down, contact=True. Stopped over 2.5 cm high: up 4 cm, find 'box' in the right wrist
+   picture, measure, over the nearest centre, down again (probe L0 r13; 1 of 3). Close; left hand
+   up 12 cm; lift 8 cm (V6 r13; probe L0 r13; reds there held 5 of 7, 6.5-6.9 cm).
 4. Not red, or red elsewhere: flush. Left hand up 12 cm, time.sleep(3), back, contact=True; over 8
    mm high (a box under it): up 10 cm, 1.5 s, down again (probe L0, L5 r13; 5 of 6). A box lay at
    the spot 31-83 s later (probe L0, L5 r13; 20/20), after 200 s at times the same one.
@@ -36,7 +40,8 @@
 ## Common failures and fixes
 - A fence over the belt's far edge was refused, 9-11 cm beyond reach (V1, V6, L0, L5 r13; 6/6).
 - Downs off the spot, at yaw 90 or 180, stopped 35-68 mm short or closed empty (V1, L0, L5 r13;
-  probe L0, L5 r13; 0/29); the left hand slid back dragged a red along (probe L5 r13; 2/2).
+  probe L0, L5 r13; 0/29): a red 2.7 cm off it lay beside the left forearm and the down stopped
+  41 mm short (probe L0 r13); the left hand slid back dragged a red along (probe L5 r13; 2/2).
 - Reds at the spot read 2-13 % in single masks under the left arm; at 10 % they were passed by (L0
   t3 r13; probe L0 r13). A box under the fence's fingers rose "holding" but stayed (L0 t36 r13).
 - Head turns, 180-degree turns and 1.4-1.5 m blind legs used up the way to the shelf (V6 r13).

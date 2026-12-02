@@ -26,5 +26,3 @@
   L5 r5; 7/7).
 - Contact line moves at pitch 20 stopped 0.7-0.8 mm to the robot's left and about 1.1 mm below the
   command (write probe L0, L5 r5, r6).
-- On the pen, a level grasp on its axis closed at 1.1 cm; 4.5-6 mm short of the axis it closed
-  at 1.2-1.3 cm (write L0, V1, L5, V6 r6 8/8; probe L0 r6).
