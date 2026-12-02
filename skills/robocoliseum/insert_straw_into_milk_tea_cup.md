@@ -1,7 +1,7 @@
 # insert_straw_into_milk_tea_cup
 ## Task
-- Two stages: the named hand lifts the straw (counted at the first look after the lift, 16/16);
-  the straw goes through the lid's hole into the cup (counted during the press or the wait after).
+- The instruction: use the named hand to pick up the straw lying flat on the table and insert it
+  through the lid hole of the milk tea cup.
 - A press beside the hole meets the lid, stops 1-5 cm short and can push the cup (12 cm over five
   presses in L5). In at the first press 2/12 (L0, V6); each miss cost about 3 motions.
 ## Flow
@@ -18,8 +18,7 @@
 4. The straw's lower end hangs 3.5-4.2 cm ahead of and 6.7-7.5 cm below the grasp point (L0, L15,
    V1-V16). Check in the other hand's wrist picture that it hangs straight (two points 5 cm apart
    agree), then move its lower end about 1 cm above the hole (L0, L15, V6 t10).
-5. One `contact=True` descent of about 4.5 cm; `robot.wait(30)`; a second wait before any lift
-   (L0 t9-t10, V6 t11-t13).
+5. One `contact=True` descent of about 4.5 cm (L0 t9-t10, V6 t11-t13).
 6. Stopped short: up 2 cm; zoom the head picture on the hole and move toward the part of the hole
    left uncovered by about its width; take the hole again from the head picture (the cup moves);
    press (V1 t10-t23, V16 t10-t22, V11 ns t15-t23: in at the third or fourth press; L15 0/5).

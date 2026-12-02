@@ -1,10 +1,8 @@
 # pick_up_trash
 
 ## Task
-- In order: near a piece; it lifted; near both; the other lifted; near the red bin; the bin
-  opened (by its foot pedal; not in the task text); both pieces inside (L0-L15).
-- No message says when a stage passes: a lift replied "Dropped" counted (L0 t6); "near both"
-  passed at the second lift (L5, L10, L15).
+- The instruction: pick up the first piece of trash with the left arm, the second with the right,
+  then move near the trash can, press its pedal to open the lid and put both pieces into it.
 ## Flow
 1. head(pitch=0), head yaw ±44 for the sides; none of the trash seen: turn 90 degrees and look
    again (turning found it, L0-L15; 4/4). The trash was a crushed red drink can and a white paper
@@ -16,7 +14,7 @@
 4. Left hand first, then the right, as the card says (order untested). Crouched, measure the other
    piece, drive or turn so it lies alike for the right hand, take it (L5, L10, L15 t6-t10; 3/3).
 5. Stand to lean 20, find the red bin, drive till its lid's middle is 0.90-0.95 m straight ahead,
-   crouch, measure the lid, drive the rest. At 1.05 m 'near' never counted (L5, L10; L15 t14).
+   crouch, measure the lid, drive the rest.
 6. Find the pedal at the bin's foot, below the lid's edge, and measure it from a wrist picture
    (L5 t16, L10 t18, L15 t15; 3/3); on the bin's far side, drive round to it (untested).
 7. Press at once: closed right hand, piece in it, pitch 90, at the pedal's middle, 0-2 cm under

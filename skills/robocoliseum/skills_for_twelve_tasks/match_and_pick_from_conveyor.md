@@ -1,13 +1,13 @@
 # match_and_pick_from_conveyor
 ## Task
-- A red box from the belt held up; the robot at the shelf nearest where that box lay before the
-  pick; the same box on that shelf's third board from the floor.
+- The instruction: pick up any red box from the conveyor belt, move to the shelf nearest to its
+  initial position, and place the same box on the third shelf from the bottom.
 ## Flow
 1. Reply 1, one cell: t0 = time.time(); measure('conveyor belt'): top, middle. Left hand open, pitch
    0, yaw -20, contact=True, 5.5 cm beyond the middle, 6.5 cm above the top, 6 cm left of the
    robot's middle: a fence (probe L0, L5 r13; 24/24). The spot, where the first box riding left
    stops: 12 cm back along the hand, 11 cm right of it (12/12). Riding right: mirror (untested).
-2. Reply 2 is ONE loop cell; count time from t0. Right hand open, pitch 90, yaw 90, 12 cm right of
+2. Reply 2 is ONE loop cell; track time from t0. Right hand open, pitch 90, yaw 90, 12 cm right of
    the spot, 22 cm above the belt top (dry run). Every 8 s: wait(1); find 'box' in the head and
    right wrist pictures, measure each mask, keep tops under 12 cm above the belt. Red share of a
    mask: pixels with R > 1.5 G and B > 0.8 G; a box with 2 % or more in any of its masks over two

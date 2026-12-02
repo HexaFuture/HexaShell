@@ -6,7 +6,7 @@
   a tray held in both hands (tissues L0, L5, L15; 7 of 13) and before repeating slats (shutter L0,
   L5, L10 t2, L15 t49, 4 of 6; probe L0, L5 r5, 0.78-1.5 m legs read 0.00-0.01 m 11 of 11, most
   with 72-100% of matched points agreeing): "hardly moved" after full moves, turns never made.
-  Judge each drive by measuring the target again, not by the picture alone: turns chosen from
+  Check each drive by measuring the target again, not by the picture alone: turns chosen from
   pictures lost the shutter (V1, V11 r3; 0/3); a turn by the line through two measured spots on
   its foot found it (shutter L0 r3, probe L0; 2/2).
 - Drive far only where the head picture shows the way. Blind sideways or backward drives of 1-1.5 m
@@ -27,7 +27,7 @@
   the base 47 degrees (blackboard r1 L0 t47). Near obstacles drive straight and sideways in separate
   calls: one doing both ended against the shutter, turned away (shutter r1 L0 t4); separate calls
   arrived 8 of 11 times (shutter r3), and a 1.5 m forward call swung the base 40 degrees (shutter L0
-  r3): measure after each. The 1.5 m counts forward and sideways together (cartons L0 t23, L15 t19).
+  r3): measure after each. The 1.5 m covers forward and sideways together (cartons L0 t23, L15 t19).
   A metre costs about 200 steps, a degree 1 (door, shutter, trash, cartons; L0-L15).
 - Readings move with the posture: at lean 65-70 the floor read -0.01 to -0.03 in the open (trash
   L0-L15), 0.17-0.62 m low near the shutter, a chair or an island (shutter L0-L15; trash L0 t10;

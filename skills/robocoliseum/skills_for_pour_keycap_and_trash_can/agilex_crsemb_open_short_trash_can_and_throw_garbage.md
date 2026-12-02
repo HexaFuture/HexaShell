@@ -1,11 +1,10 @@
 # agilex_crsemb_open_short_trash_can_and_throw_garbage
 - Pedal: pitch 65 yaw 0, straight down from 4-5 cm above the plate's middle (a slanted move
   down was BLOCKED, L0 t16), fingertips commanded about 2 cm under its top: lid upright, and it
-  stayed (L10 t9, L15 t7, V1 t4, V11 t3, V16 t5; 5/5). Pitch 72-88 passed 2 of 5 (L15 first
-  round, V11 without notes). After a miss, point at the plate's middle in the left-wrist
-  picture and press there (L15 t7, V6 t9-t14).
-- Where pitch 65 yaw 0 was not reachable over the plate (V6 t2-t5), the offered pitch 45-50 yaw
-  0 passed (V6 t14, L5 t3; L5 first round, V6 without notes); yaw -35 there stopped 2.4-3.3 cm
+  stayed (L10 t9, L15 t7, V1 t4, V11 t3, V16 t5; 5/5). After a miss, point at the plate's
+  middle in the left-wrist picture and press there (L15 t7, V6 t9-t14).
+- Where pitch 65 yaw 0 was not reachable over the plate (V6 t2-t5): the offered pitch 45-50 yaw
+  0 (V6 t14, L5 t3; L5 first round, V6 without notes); yaw -35 there stopped 2.4-3.3 cm
   short (V6 t7, t10). Elsewhere pitch 45 pushed the can back 2-5 cm and the lid shut or never
   rose (L0 t3, t11, L10 t3, L15 t4; V1 without notes).
 - Ball: pitch 90 at the offered yaw, grasp point 2-2.5 cm under the ball's top (about its

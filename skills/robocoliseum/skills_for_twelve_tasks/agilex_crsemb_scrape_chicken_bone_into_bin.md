@@ -1,6 +1,6 @@
 # agilex_crsemb_scrape_chicken_bone_into_bin
 - Find both items at t1; one on the free arm's half or far out in the middle needs the free arm's
-  push (V1-V16). No run passed stage 2 (L0-L15, V1-V16; 0/16). Motions are slow (looks
+  push (V1-V16). No run succeeded (L0-L15, V1-V16; 0/16). Motions are slow (looks
   30-274 steps, home 86-179, held yaw turns 106-176): after the pick only one can look, the free
   arm's look and push, one set-down and one pull (V16 had both lined up when time ran out;
   untested as a whole).

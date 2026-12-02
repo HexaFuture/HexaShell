@@ -2,7 +2,7 @@
 - Reach the press by stops: high above the can's top at pitch 80 (L5 t6-t9, L10 t5-t7, V6
   t3, V11 t3), turn the hand at that height (L5 t13, V11 t4), a line to 4-6 cm above the
   plate (L5 t14, L10 t13, V16 t7), then contact down. Swings and lines at can height pushed
-  the can 15-24 cm and no press passed (V1, V6, V11 without notes; 3/3).
+  the can 15-24 cm (V1, V6, V11 without notes; 3/3).
 - Presses that stood the lid: pitch 29-35 yaw -60 (-90 in L10), fingertips commanded 1.5-2 cm
   under the plate's top, the hand stopping about 2 cm above that (L5 t17, L10 t14, V1 t20, V6
   t8, V11 t8, V16 t8; 6/6). Pitch 90 yaw -90 raised it partly; it shut later (L0 t18-t31).

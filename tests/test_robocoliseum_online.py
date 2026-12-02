@@ -291,15 +291,19 @@ def test_the_subfolders_name_known_tasks_and_hold_their_notes():
 
 
 def test_no_note_records_how_the_benchmark_judges():
-    # these notes give the instruction's words and what the motions did, not stage counts, when or how a stage
-    # is judged, credit, or a stage passed without the task being done
+    # the notes, those in the task folders too, give the instruction's words and what the motions did: no scores,
+    # stage lists, what counted or when it counted, or the end message. The words below stay out of every note,
+    # in any sense.
     import re
 
-    named = {"pick_up_a_package.md", "stack_bowls.md", "drawstring_bag.md", "board_wbc.md", "cloth_hanger.md"}
-    words = re.compile(r"\b(stages?|counted|credit|checkers?|end message)\b", re.I)
-    notes = [p for p in sorted(S.SKILLS.rglob("*.md")) if p.name in named]
-    assert len(notes) >= len(named)
-    hits = [f"{p.relative_to(S.SKILLS)}: {m.group(0)}" for p in notes for m in [words.search(p.read_text())] if m]
+    words = re.compile(
+        r"\b(stages?|counts?|counted|credit(ed)?|checkers?|end message|scor(e|es|ed|ing)|judg(e|es|ed|ing)"
+        r"|progress)\b",
+        re.I,
+    )
+    notes = sorted(S.SKILLS.rglob("*.md"))
+    assert len(notes) >= 50 and any(p.parent != S.SKILLS for p in notes)
+    hits = [f"{p.relative_to(S.SKILLS)}: {m.group(0)}" for p in notes for m in words.finditer(p.read_text())]
     assert not hits
 
 

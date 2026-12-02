@@ -15,6 +15,6 @@
   measured from find at a head pixel (book L0-L15 r2; 4/4), and the scissors with what they rested
   on as one object, the centre 5 cm off (scissors L0 r1, r2). Take the parts of such an object
   with to_world on head pixels (book L0-L15 r2).
-- A high score does not tell objects of one kind apart: colour names scored other bowls 0.87-0.95,
-  'green bowl' on a beige one (bowls L5 t1, t13, L10 t5 r2). Check the outline in a picture
-  whatever the score.
+- A high confidence does not tell objects of one kind apart: colour names gave other bowls
+  0.87-0.95, 'green bowl' on a beige one (bowls L5 t1, t13, L10 t5 r2). Check the outline in a
+  picture whatever the confidence.

@@ -1,8 +1,7 @@
 # keyboard_keycap_swap
 ## Task
-- Stages in order: puller up in a gripper; One cap lifted off its post; green cap on the empty
-  post. No message says a stage is done. Raising the One cap 3-12 cm worked in 13 of 16 runs,
-  from the post or the table, in a gripper or with the puller; setting it down kept it.
+- The instruction: pick up the puller, pull the numpad One keycap off the keyboard, and install
+  the green One keycap in its place.
 - Green cap: upright on the empty post, turned like its neighbours, the hand off it (Final checks).
 ## Flow
 1. Measure at head pixels (words found no puller): the puller and the side its holder is on; the
@@ -38,8 +37,6 @@
 - g1 L0, V6 and g2op L0 kept pushing and pinching the cap on its post and never lifted it (L0,
   V6 r5): go to the config note's lift at once.
 ## Final checks
-- After Flow 7 wait about 10 s (wait 150 four times) before you finish; between waits look: cap
-  upright on the post, turned like its neighbours. This held 6/6 (probe L0, L5 r5); the 8 runs
-  that finished 2-4 s after letting go failed (L0, V1, L5, V6 r5).
+- After Flow 7 look: cap upright on the post, turned like its neighbours.
 - Do not touch it again once it sits right (a regrasp moved it: L5 t22 r5). Old cap and puller
   off the keyboard.

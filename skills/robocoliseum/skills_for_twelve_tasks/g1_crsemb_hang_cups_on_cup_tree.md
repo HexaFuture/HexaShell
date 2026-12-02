@@ -24,7 +24,7 @@
   skews of 24-28 hung 1 of 4 (V6, L5, L10 r4). At L10 only pitch 75 with a 30-degree skew went
   (probe L10).
 - measure('cup handle') on the held cup gave 1-3 cm fragments (V6 t13, V11 t15, V16 t9; untested
-  on L): judge the handle against the branch in the holding wrist picture.
+  on L): check the handle against the branch in the holding wrist picture.
 - The move inside stopped short (L5 t10, V11 t17, L15 r4 t12: the branch came at an angle outside
   a pad). Back out to the approach point with the same angles and shift by what the wrist picture
   shows; new pitches or entries 1.2-2.5 cm higher knocked the cup out (V11 t19-t25, L15 r4 t14).

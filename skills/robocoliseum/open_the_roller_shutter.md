@@ -1,6 +1,6 @@
 # open_the_roller_shutter
 ## Task
-- Stages: base near and facing the shutter; key off the floor; key turned; shutter up; base inside.
+- The instruction: move to the shutter, pick up the key, turn it to unlock, lift the shutter, enter.
 ## Flow
 1. At once, before anything else: measure(('head', (x, y))) on the key's black bow in the head
    picture (V1-V16 sk; 4/4; the word 'key' 0/4); drive straight forward till it is about 0.8 m
@@ -25,8 +25,8 @@
 8. Let go, lift the hand 6 cm, close it. From 2-3.5 cm above the grasp point of the seat and 1.1-2.2
    cm left of it (2.4-3.4 cm sprang back; V6 r3), move straight down, pitch 90, yaw 90, to 3.5-5 cm
    below it, contact=True: the key turned to about 90 degrees (V6, L0, L5 r3; probe L5, L15; 5/5;
-   V1, V6, L0 r7; 3/5); without it, it did not (L5 r7). Then lift at once: no message tells that
-   it turned, and runs that stayed at the key and the foot used 74-102 motions (L0, V1, L5, V6 r5).
+   V1, V6, L0 r7; 3/5); without it, it did not (L5 r7). Then lift at once: runs that stayed at
+   the key and the foot used 74-102 motions (L0, V1, L5, V6 r5).
 9. body(lean=45, height=0.73); close both hands; pitch -45 (fingertips up), yaw 0, roll 0, y 0.15
    and -0.15; to_world on the face and its foot; the grasp point as low on the face as dry runs
    allow, 2 cm steps up: from 5 cm before the face to 1.6 cm before it, contact=True (probe L0 r5;

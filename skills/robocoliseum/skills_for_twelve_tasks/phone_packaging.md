@@ -1,10 +1,7 @@
 # phone_packaging
 ## Task
-- Six stages in order, all with the right arm: phone up, phone into the base, box up, box onto the
-  phone, lid up, lid onto the base. Picks counted after 13-15 cm lifts (L0-L15, V).
-- A part counts only flat and square inside the base, the lid fully down over it; each has only a
-  few mm to spare. A lift counts only after the stage before it has: a box laid on a phone that
-  had not counted pressed the phone in, but the box's own lift then never counted (V6 ns).
+- Each part has only a few mm to spare inside the base: flat and square, the lid fully down over
+  it. A box laid on a phone that sat high pressed the phone in (V6 ns).
 ## Flow
 1. Measure all four from head pixels (words found the phone, none of the box parts: 0/4); the lid
    with `find('head', box=...)` around all of it. Measure the empty base's top now (L0-L15, V).
@@ -12,10 +9,10 @@
    again from the wrist; grasp point 1.7-1.8 cm above that top; close; lift 14 cm (L0-L15, V).
 3. Into the base: over its centre, `yaw` = base grip_yaw + 180; lower the grasp point to 2.5 cm
    above the base's top (it may stop 1-2 cm short as the phone lands); open; lift 13 cm (L5,
-   L10, L15, V; 9/12 counted at once).
+   L10, L15, V).
 4. Box: the same way, grasp point 1.5 cm above its wrist-measured top, lift 15 cm (L0-L15, V).
 5. Onto the phone: over the base's centre at the base's yaw, grasp point 3.5-4 cm above the base's
-   top (L5, V11 sk, V16; 4/10 counted at once). Before opening, look down with the right wrist: box
+   top (L5, V11 sk, V16). Before opening, look down with the right wrist: box
    edges parallel to the walls, else turn and shift by what you see (untested).
 6. Lid: `pitch=90` low over it was refused 5 times: turn the waist about 20 degrees toward it first
    (L0, L10, V; 7/7 reached), then find it again in the right wrist picture (`find` with a box; it
@@ -25,14 +22,11 @@
    offset; lower the grasp point to 2.5 cm above the base's top; open; lift (V16 ns; untested on L).
 ## Verified parameters
 - Closes on: phone 5.9-6.0 cm, box 6.6 cm, lid 8.0 cm (L0-L15, V).
-- Releases that counted at once, above the base's top: phone 2.5 cm (L5-L15, V), box 3.5-4 cm
-  (L5, V), lid 2.4 cm (V16 ns; untested on L).
 ## Common failures and fixes
 - Grasping the phone or the box again inside the base: `Dropped` 8/8, closes of 2.9-7.6 cm (V1 sk
   t13-t23, V16 sk t9-t13; untested on L). Do not.
-- A box left high: a lid lowered over the base pressed it in once (V1 ns t13), not in V6 sk (t22);
-  the lid then had to be lifted off the base again for its own lift to count (V1 ns t18; untested
-  on L). Untested: press the box's high end down with the closed hand, then look.
+- A box left high: a lid lowered over the base pressed it in once (V1 ns t13), not in V6 sk (t22;
+  untested on L). Untested: press the box's high end down with the closed hand, then look.
 - Lid grasp points 2.3-2.5 cm below its head top (to_world corner points minus 1 cm) were pushed
   1.5-2 cm sideways; one closed on 5.5 cm and slipped, the lid fell on its side (V11 sk t16-t21;
   V16 sk t22; untested on L).

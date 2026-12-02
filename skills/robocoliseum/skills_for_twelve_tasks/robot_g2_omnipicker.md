@@ -12,7 +12,7 @@
   crooked: 1.8 dropped a cup on the next turn once (hang V1 t5-t7) and held it 3 times (hang V1, V11
   r4), 2.6-4.0 on a jug's bar slipped or said "Dropped" (pour L15 t6; V1, V6, V16 without notes). A
   cap read 0.7-1.8 in holds and slips alike (keycap V6, V11, L5-L15), and "(holding)" at 0.3-0.4
-  lost the ball 4/4 (trash V1-V16 without notes): judge by the wrist picture.
+  lost the ball 4/4 (trash V1-V16 without notes): check with the wrist picture.
 - Cups held by the handle stayed through hand turns of 34-90 degrees (hang V1-V16, 7/7), the
   scraper through its carries (scrape L0-L15, V1-V16). The keycap puller, held by its end, fell in
   a 21- and a 43-degree carry (keycap L0 t6, V6 t9 without notes) and held in three of 20-35

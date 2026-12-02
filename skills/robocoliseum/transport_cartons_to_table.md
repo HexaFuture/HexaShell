@@ -1,7 +1,7 @@
 # transport_cartons_to_table
 ## Task
-- Stages in order: two parcels lying on the cart's deck, then all four; the cart before the
-  sorting tables; white parcels on the right tables, yellow on the left.
+- The instruction: place all four parcels on the cart, one in each hand at a time; push the loaded
+  cart in front of the sorting tables; yellow parcels on the left tables, white on the right.
 ## Flow
 1. Find the parcels in the head picture; measure each at a head pixel. Raise both hands: pitch 45,
    0.65 m ahead, 0.2 m out, 15 cm above the parcels' tops, path='swing' (V1-V16 sk; probe L0-L15).

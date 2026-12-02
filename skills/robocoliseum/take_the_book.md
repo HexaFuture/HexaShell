@@ -1,7 +1,7 @@
 # take_the_book
 ## Task
-- In order: the named hand tilts a book in the row, takes it out and holds it in its own grip,
-  clear of the row; the other hand only helps, then lets go. Keep every other book on the board.
+- The instruction: the named arm tilts and takes out a book from the middle of the bookshelf.
+  Keep every other book on the board.
 ## Flow
 1. Measure with to_world on head pixels along one row at the spines' mid-height: fronts, tops, the
    board and its edge (probe L0-L15). Touching spines read as one: split them where the tops step;

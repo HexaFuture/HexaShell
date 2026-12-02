@@ -53,8 +53,8 @@
 - With a part resting where it should end, 'open' and slack commands left the reading at the
   holding value though the result said it let go (keycap agilex, arx probe L0, L5 r5; 9 of 10);
   the fingers opened after a 1 cm raise, and a raise after a full open dragged or tipped the part
-  3 of 6 (keycap probe L0, L5 r5): let go in steps, then wait and look before you finish (keycap
-  probe L0, L5 r5; 6/6).
+  3 of 6 (keycap probe L0, L5 r5): let go in steps, then look before you finish (keycap probe
+  L0, L5 r5; 6/6).
 - Words found most of these objects rarely or never (all robots, V1-V16, L0-L15 alike): bone and
   apple core 0/8 in scrape, ball 2/32 and pedal 0/5 in trash, 'cup rack' or 'cup tree' 0/10 in
   hang, puller 0/16 in keycap, jug and cylinder 0/7 in pour. A pixel on the object in the head

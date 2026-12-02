@@ -1,8 +1,7 @@
 # insert_building_block
 ## Task
-- Stages in order: the named arm picks up the purple star (counted at the first look after the
-  lift, 16/16); the star drops through the star-shaped hole into the box (counted in the wait
-  after the release). A star on the hole's mouth does not count; each retry cost 3-6 motions.
+- The instruction: use the named hand to insert the purple five-pointed star block into the
+  matching five-pointed star hole of the shape sorter box. Each retry cost 3-6 motions.
 ## Flow
 1. The star is the purple five-pointed piece: tell it from the others by its shape in the head
    picture (L0-L15, V1-V16; 16/16). Measure its height from a wrist camera 10 cm above (the head
@@ -19,14 +18,14 @@
    untested in L).
 4. Face up: in one zoomed head picture match its tips to the hole's, turning the yaw by the
    difference (V16 t27: -10°). Lower until the grasp point is 2.5-3 cm above the box top; open;
-   back off 5 cm and up 5 cm; `robot.wait(30)`. In 3/8 (V16 t27, V6 ns t30, L0); 5 stuck.
+   back off 5 cm and up 5 cm. In 3/8 (V16 t27, V6 ns t30, L0); 5 stuck.
 5. On the mouth (its whole height over the box top) or standing face up: grasp from above, grasp
    point 0.7-1.2 cm above its top; lift 10-12 cm; keep pointing down (V6 t13-t20, L5, L10, L15):
    a. grasp point 10 cm above the box top over the hole; in one picture of the holding hand's
       wrist camera take the hole's five tips with `to_world('<arm>_wrist', px, z=<box top>)`;
    b. take the star's five tips there too; turn the yaw by the angle difference (72° steps);
-   c. lower to a grasp point about 4 cm above the box top; check the tips; open; lift 10 cm;
-      `robot.wait(30)`. In 4/5 (V6 t20, L5, L10, L15); an angle from one tip stuck (V11 t28).
+   c. lower to a grasp point about 4 cm above the box top; check the tips; open; lift 10 cm.
+      In 4/5 (V6 t20, L5, L10, L15); an angle from one tip stuck (V11 t28).
 ## Verified parameters
 - Pointing down over the hole, yaws reached: left -45 to -150, right 98 to 180; refused: left -24
   to 60, right 216 (L0-L15, V1, V11).
@@ -41,5 +40,5 @@
 ## Final checks
 - Before opening pointing down: the star's tips over the hole's within about 2 mm and 2° in the
   wrist picture (L10, L15, V6 t20); 5-12 mm or 13° off, it stuck (L5, L15).
-- After the wait, zoom the head picture on the hole: standing on the mouth, its whole height over
+- After the release, zoom the head picture on the hole: standing on the mouth, its whole height over
   the box top: step 5 (L0 t18, L10 t14, V6 t10); lying on the box: step 3 (V16 t22).

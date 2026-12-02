@@ -28,13 +28,13 @@
   crossing piece; drop readings over 1.5 mm from their median. Fit one offset to all looks so far,
   each across its own line against the offset it was drawn with, each older look weighing half the
   next; move every later target by the whole change (probe L0, L5 r10; probe L0, V1, L5 r12).
-- With the looks the A passed 4 of 4, 15-16 motions after the pick (probe L0 r10, r12), the B 1 of
-  2, 19-24 motions; in the failed B the first move up the stem lay 2.9 mm across (probe V1 r12).
+- With the looks the A succeeded 4 of 4, 15-16 motions after the pick (probe L0 r10, r12), the B 1
+  of 2, 19-24 motions; in the failed B the first move up the stem lay 2.9 mm across (probe V1 r12).
 - The T: the bar, one move back along it to its middle, then a stop: the stem's first 14 mm, lift
   1 cm, up and aside as after the mark, look, fit; over the stem's top, straight down, one move
   over that piece, the rest in equal moves, the next look after the first: 5 of 6, 19-22 motions
-  (probe L5 r12). Without the stop the stem's first move lay up to 4.8 mm right; the T passed 2 of
-  6 (lifting off the bar's end or past its middle no better; probe L5 r10, r12), 1 of 3 (L5 r11).
+  (probe L5 r12). Without the stop the stem's first move lay up to 4.8 mm right; the T succeeded 2
+  of 6 (lifting off the bar's end or past its middle no better; probe L5 r10, r12), 1 of 3 (L5 r11).
 - Failed model runs went wrong after a sharp turn, then worse with repairs: a refit after every
   move, readings against the offset after the mark, offsets from tip clicks or by hand, changes cut
   or clipped (L0 run 3 t12-t16, V1 runs 2-3, V6 runs 1, 3 r11). Keep the one fit; no clicks.

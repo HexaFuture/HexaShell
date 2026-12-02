@@ -1,7 +1,6 @@
 # hang_cups_on_cup_tree
 ## Task
-- Card: the named gripper lifts the cup by its handle, which then hangs on a branch of the
-  wooden cup tree, the gripper open and away, the cup still.
+- The instruction: pick up the cup by its handle and hook it onto the cup rack (a wooden cup tree).
 - 'cup tree' is not found by words. Measure each branch end's height.
 ## Flow
 1. Measure 'cup handle' and 'cup' ('mug handle', 'mug' on arx) from the head. The line from the

@@ -25,6 +25,6 @@
 - A lift turned the held scissors in the hand: their rings' line in the head picture turned
   by 6-19 degrees (scissors probe L5 r5; 10/10), 2-3 degrees on L0 (scissors probe L0
   r5). Find the parts again after a lift.
-- A high score does not tell objects of one kind apart: colour names scored other bowls 0.87-0.95,
-  'green bowl' on a beige one (bowls L5 t1, t13, L10 t5 r2). Check the outline in a picture
-  whatever the score.
+- A high confidence does not tell objects of one kind apart: colour names gave other bowls
+  0.87-0.95, 'green bowl' on a beige one (bowls L5 t1, t13, L10 t5 r2). Check the outline in a
+  picture whatever the confidence.

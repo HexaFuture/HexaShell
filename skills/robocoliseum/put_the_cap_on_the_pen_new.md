@@ -1,11 +1,9 @@
 # put_the_cap_on_the_pen_new
 ## Task
-- Four stages in order: the arm the card names picks up the pen, the other arm the cap, the cap
-  goes onto the pen, the pen ends lying on the table (L0-L15, V1-V16).
-- Each pick counted at the first look after a 14 cm lift (32/32). The cap stage passed during one
-  push that took the cap fully on (L0-L15, V1 sk, V11 sk, V16); caps that met the nib
-  off its line slid past and fell when let go (L0, L10, V1 ns, V6, V11 ns). A pen left standing
-  on its end failed the last stage (V1 sk).
+- The instruction: pick up the pen with the named hand and the cap with the other, align them,
+  push the cap fully onto the pen, and place the capped pen back on the table.
+- One push took the cap fully on (L0-L15, V1 sk, V11 sk, V16); caps that met the nib off its line
+  slid past and fell when let go (L0, L10, V1 ns, V6, V11 ns).
 ## Flow
 1. Measure 'pen' and 'pen cap' by words (cap found 6/8 in V, not in V6): else a head pixel on it
    (L0-L15, V1-V16).

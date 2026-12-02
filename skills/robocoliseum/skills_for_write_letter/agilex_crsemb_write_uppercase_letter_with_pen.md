@@ -29,12 +29,12 @@
   logged reads the darkest blob was the dot (probe L0, V1, L5 r9); the largest once was not (L0 r8).
 - Each move stopped 1.0-1.9 mm off its target, forward and to the robot's right (probe L0, L5 r5,
   r6, r9): aim each later target back by the mean miss so far (probe L0, L5 r6, r9).
-- A and T: speed=0.05 in moves of up to 30 mm, 64-90 steps each: the A passed 2/2 in 12-13
+- A and T: speed=0.05 in moves of up to 30 mm, 64-90 steps each: the A succeeded 2/2 in 12-13
   motions after the pick and the T 2/2 in 10 (probe L0, L5 r9; r7 too). The T's bar and stem as
   one move each inked whole but lay 1-1.4 mm off, one aim correction a stroke (probe L5 r7).
 - B: stem and bars in moves of 18-20 mm, 5 chords of 13-15 mm per bowl, 20 moves, speed=0.07:
-  35-50 steps a move; it passed in 22 motions after the pick with the dot read right and failed
-  on the faint blob above (probe V1 r9). At 0.05, 43-64 steps a move, 1 of 2 passed (probe V1 r9).
+  35-50 steps a move; it succeeded in 22 motions after the pick with the dot read right and failed
+  on the faint blob above (probe V1 r9). At 0.05, 43-64 steps a move, 1 of 2 worked (probe V1 r9).
 - Without speed: 9.5-11 mm apart, 13-17 steps each; 12-30 mm moves fell short (probe L0, L5 r6).
 - The B with 9 mm chords on the bars too took 37-38 motions and failed 2/2 after dots read 1-6.5
-  mm off (V1 r8); lifts, waits and second passes made runs of 60-68 moves (V1 r6, 2 runs).
+  mm off (V1 r8); lifts, waits and retraces made runs of 60-68 moves (V1 r6, 2 runs).

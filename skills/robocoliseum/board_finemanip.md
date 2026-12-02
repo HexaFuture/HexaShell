@@ -77,6 +77,5 @@
   grasp again.
 - After pushing a part home keep holding it and `robot.wait(40)` before any other move (ethernet
   L5 r5 t25); a hand opened at once let it slide out (ethernet L10 t15).
-- A part can be in place and still need time untouched, and no result says so: seated gears
-  touched again were lost (bearing V1, V6). After placing, measure it once; if it is right, leave
-  it alone.
+- A part can be in place and no result says so: after placing, measure it once; if it is
+  right, leave it alone.

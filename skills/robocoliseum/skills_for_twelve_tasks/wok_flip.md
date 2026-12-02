@@ -1,8 +1,7 @@
 # wok_flip
 ## Task
-- In order: hold the pan up off the stove by its handle, then toss: one fast flick that throws the
-  food up well clear of the rim, the pan still held up; then finish. Use the right hand throughout
-  (V2: with the left hand both failed). Before the flick never tip the food out over the rim.
+- Use the right hand throughout (V2: with the left hand both failed). Before the flick never tip
+  the food out over the rim.
 ## Flow
 1. Before any motion, pair= between the two wrist pictures on the top of the handle's tip and on
    the top of the dark bar's end at the pan; redo a pair that warns (L0, L1 r1-r3; V1, V2 and r3).
@@ -20,7 +19,7 @@
    the far side turning up to 36-38 degrees; the rim reached 3.1-3.3 m/s, the food flew 40-60 cm
    over the rim (L0-V2 r3, 6/6; probe L0, L1; 7/7).
 7. Then call finish at once, the pan still in the hand, whatever the pictures show: do not wait,
-   move down, flick again or wait for a report of success first (probe L0, L1; 4/4).
+   move down or flick again first (probe L0, L1; 4/4).
 ## Verified parameters
 - The handle: a dark round bar; Flow 1's pairs give both its ends (L0, L1 r1-r3; V1, V2 and r3).
 ## Common failures and fixes

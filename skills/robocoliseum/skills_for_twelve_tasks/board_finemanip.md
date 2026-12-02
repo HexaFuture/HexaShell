@@ -64,9 +64,5 @@
   phone were lost at the lift (ethernet L5 t10, V6, V16; charging L10 t10). A close clearly wider
   than earlier grasps of the same part was a crooked grasp (building block L10 t15): open and
   grasp again.
-- SUCCESS arrives as an error, "EpisodeOver: ... SUCCESS ...", in the same turn as the part went
-  in or one or two turns later (ethernet L0 t16, L10 t25, V1 t21): keep holding until then (L10
-  t15 opened too early).
-- A part can be in place and still need time untouched, and no result says so: seated gears
-  touched again were lost (bearing V1, V6). After placing, measure it once; if it is right, leave
-  it alone.
+- A part can be in place and no result says so: after placing, measure it once; if it is
+  right, leave it alone.

@@ -35,7 +35,7 @@
   stayed on while the reply listed the hands as turned with the waist (door L0-L15; 7 tries).
 - Waist turns took 86 steps at 19 degrees, 92 at 23, 100 at 29, 112 at 39, each way (bearing V6,
   V16; phone V1, V16; ethernet V6, V16). Swings with a held part took 46-158 steps (ethernet V6 t12,
-  V16 t17; charging L0 t22, L10 t19): a dry run gives the count before moving.
+  V16 t17; charging L0 t22, L10 t19): a dry run gives the number of steps before moving.
 - Pointing down, the palm sits about 5.5 cm above the grasp point: lowered over a post, the hand
   stopped with its palm on the post's top at that depth (bearing L5, L15, V1, V11, V16; 7 times).
 - At pitch=25 the closed fingers reach about 4.5 cm ahead of the grasp point: pushing a held

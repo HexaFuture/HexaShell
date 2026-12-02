@@ -23,7 +23,7 @@
   0.25 s, then 0.6-1.7 cm a second (probe L0, L5 r6; 5/5).
 - From 1.5 s after the tip read the column after each wait of 15 steps and keep every read; start
   back when two in a row put its top at the 50 ml level of the pour note (untested so): the reads
-  lag, the column was 0.6 cm short of them then (probe L5 r6; passed), 0.6-1.2 cm in 4 of 5
+  lag, the column was 0.6 cm short of them then (probe L5 r6; succeeded), 0.6-1.2 cm in 4 of 5
   recorded runs (probe L0, L5 r6); if it never fires, start back 3 s after the tip (untested).
 - Back to 60 in one move (34-43 steps): 0.6-1.2 cm more came in, more after a fuller start (probe
   L0, L5 r6; 5/5). Wait 1.75 s, to 30, wait 0.25 s, upright over the mouth, wait 1 s; up 12 cm; over

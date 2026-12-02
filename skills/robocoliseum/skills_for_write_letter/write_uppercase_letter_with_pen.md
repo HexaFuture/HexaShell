@@ -1,7 +1,6 @@
 # write_uppercase_letter_with_pen
 ## Task
-- Two stages: lift the pen out of its holder with the right hand, then write the gray letter
-  along the middle of its band, end to end on every stroke; no dots, drags or lines beside it.
+- The instruction: trace the gray uppercase letter with a pen.
 ## Flow
 1. Park the camera hand (this robot's note) and leave it there; pick and lift the pen (this
    robot's note) (L0, V1, L5, V6 r8; probe L0, V1, L5 r9).
@@ -30,10 +29,10 @@
    holding still, then finish; never lower the tip or redraw (probe L0, V1, L5 r9; arx L0 r6).
 ## Verified parameters
 - Tip 1.5-3 mm above the surface inked end to end without pressing (probe L0, V1, L5 r6, r9).
-- The B in 15-20 moves along the paper, 16-26 motions after the pick: it passed 7 of 9 on agilex,
+- The B in 15-20 moves along the paper, 16-26 motions after the pick: it succeeded 7 of 9 on agilex,
   arx and g1, 1 of 2 on g2op (probe V1 r9).
 - The A in 9 moves along the paper and the T in 5, 10-15 motions after the pick: on agilex, arx
-  and g1 the A passed 6/6 and the T 7 of 8; on g2op 1 of 7 and 2 of 7 (probe L0, L5 r9).
+  and g1 the A succeeded 6/6 and the T 7 of 8; on g2op 1 of 7 and 2 of 7 (probe L0, L5 r9).
 ## Common failures and fixes
 - The B with the middle bar drawn twice, some with 8-10 mm chords on the bars too, took 32-44
   motions after the pick and failed 5 of 9, the ink 1-1.4 mm off after the tip mark (V1, V6 r8).

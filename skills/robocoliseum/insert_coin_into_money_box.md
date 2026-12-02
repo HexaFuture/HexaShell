@@ -1,9 +1,9 @@
 # insert_coin_into_money_box
 ## Task
-- Stages in order: the named hand picks the upright coin out of the coin tray; the coin goes into
-  the money box through its slot. The first close decided the episode: held, the coin reached the
-  box (L0, L5, V11, V16); slipped out, it fell over or leaned and was never carried again (L10,
-  L15, V1, V6, and all four runs without notes). An open costs about 40 steps, a close 10-16.
+- The instruction: pick the upright coin from the red coin tray, move it above the blue money box
+  slot, and drop it inside. The first close decided the episode: held, the coin reached the box
+  (L0, L5, V11, V16); slipped out, it fell over or leaned and was never carried again (L10, L15,
+  V1, V6, and all four runs without notes). An open costs about 40 steps, a close 10-16.
 ## Flow
 1. Point at the coin (words found nothing): upright in a cell of the tray; see in a wrist picture
    how far it stands above the cell walls. Take its centre with a wrist camera in view: centres
@@ -35,7 +35,7 @@
 - After a slip every later grasp failed: descents stopped short, closed wide or knocked it flat;
   tilted pitches were blocked; opening and closing 2-3 cm higher knocked it flat (L0-L15, V1, V6).
 - "Dropped" and "closed fully (empty)" were reported with the coin held (L5 t10, V11 t6, V16 t7),
-  "holding" with nothing between the pads (L15 t26): judge by the wrist picture.
+  "holding" with nothing between the pads (L15 t26): check with the wrist picture.
 - Released with the coin hidden behind the fingers, it landed on the lid about 4 cm off the slot
   (V16 t17-t21; untested in L). One run opened the hand on the held coin over the tray (V16 ns t13).
 - A measure at a pixel on the flat coin returned the tray, far larger than the coin (L15 t30).

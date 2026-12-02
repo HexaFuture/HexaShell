@@ -1,10 +1,9 @@
 # scrape_chicken_bone_into_bin
 
 ## Task
-- Stage 1: the named gripper lifts the scraper by its handle; motions of either arm before it
-  use this stage's steps. Stage 2: every named item inside the can at once (one of two scored
-  nothing); an item that fell in stayed in; motions of both arms use its steps, and six runs
-  ran out with the items lined up or one of two in.
+- The instruction: pick up the scraper and sweep the chicken bone (and the apple core, where
+  named) on the table into the trash can. An item that fell in stayed in; six runs ran out of
+  steps with the items lined up or one of two in.
 - Find and measure the can, its rim too, before moving (Flow 1).
 
 ## Flow

@@ -1,9 +1,7 @@
 # open_the_door
 ## Task
-- Stages in order: base in front of the door's middle, facing it; door swung open (turning the
-  lever alone does not count); base inside the room, turned round; door shut from inside.
-- All eight learning runs passed three stages; no close got below 57 degrees (28 once). Passed
-  stages stay passed. tN = turn of the 2nd learning run; "1st run" marks the first.
+- In the eight learning runs no close got below 57 degrees (28 once). tN = turn of the 2nd
+  learning run; "1st run" marks the first.
 ## Flow
 1. Measure 'door handle'; drive once: lever 0.7-0.8 m ahead, 0.15-0.3 m right (L0-L15; 7/8).
    With it 0.07 m right, level grasps were BLOCKED (L15 1st run).
@@ -36,7 +34,7 @@
 - After a slip or release, home(), waist(yaw=0), a tuck or a drive with the hand by the leaf
   swung it back to 84-90 (L0 t23, t39; L5 t46, t55; L15 t35, t57, t76): open, draw back first.
 - Drives holding the lever barely moved the base, once with "as asked" in the reply (L0 t33,
-  L10 t33, L15 t53): judge by the head picture.
+  L10 t33, L15 t53): check with the head picture.
 - measure('door handle') inside found nothing or a part (L0 t14, L5 t24): point at the lever.
 ## Final checks
 - Before driving in: door open, right hand open, hands tucked (L0-L15).

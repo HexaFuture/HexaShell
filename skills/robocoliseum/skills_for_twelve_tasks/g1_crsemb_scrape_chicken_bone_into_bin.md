@@ -3,7 +3,7 @@
 - Pick: pitch 90 down at the scraper was refused (L0, L10, L15, V1-V16). One swing straight to the
   offered pitch 60-80 above the handle, also from the other arm's side: 195-209 steps (L5, V6, V16).
 - The grip reading does not tell a hold: 1.3-1.5 cm slipped on the lift (V6 t5, t8; V11 t5), 1.6
-  held (V1), 2.2 slipped (L0). The slipped lift had already counted as the pick: regrasp at once.
+  held (V1), 2.2 slipped (L0).
 - An item well to the side of the can's line (measure it): right after the pick push it onto the
   line with the free arm's closed gripper 2-4 cm above the table top in one straight move; left
   arm pitch 0-15 yaw -90 or pitch 80, right arm pitch 60 then 30, yaw 90 (L0, L10, L15, V1, V11).

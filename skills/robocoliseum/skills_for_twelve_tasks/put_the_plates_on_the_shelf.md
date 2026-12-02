@@ -1,9 +1,7 @@
 # put_the_plates_on_the_shelf
 
 ## Task
-- In order: a plate lifted by the left hand; the other by the right; the robot at the dish rack;
-  each plate in the rack, counted on its own (L0, L15).
-- No message says when a stage passes (L0, L15): each plate is to end standing in the rack.
+- Each plate is to end standing in the rack.
 
 ## Flow
 1. measure('plate'): find both plates, one flat, one deeper; read each one's centre, width, top
@@ -33,7 +31,7 @@
 - On the island the right hand lifted no plate in 16 closes at pitch 30-90, roll 0 or ±90
   (L0-L15; 0/16): drag first (Flow 3).
 - The gripper's words were wrong: "Dropped" with the plate pinched by its rim, 'closed fully
-  (empty)' while holding (L0 t33, t43, L15 t33, t41): judge by the wrist picture.
+  (empty)' while holding (L0 t33, t43, L15 t33, t41): check with the wrist picture.
 - Held plates fell out: a lean from 5 to 30 took the hand 0.38 m down onto the counter (L0 t54);
   a crouched drive (L10 t47); a drive that touched a tall cabinet (L15 t39-t40). Keep them high.
 - After a lean to 30 the wire rack read flat or 5-6 cm low (L0 t54, L15 t46): measure it at lean 5.

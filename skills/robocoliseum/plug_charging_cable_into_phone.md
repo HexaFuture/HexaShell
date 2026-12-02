@@ -1,8 +1,7 @@
 # plug_charging_cable_into_phone
 ## Task
-- Three stages: the left gripper lifts the phone, the right lifts the plug, the plug's metal goes
-  into the port in the phone's free end. Both lifts 6/6, in 2/6 (V1, V6, L0, L5 r13; L0, L5 r13b);
-  the other four spent 22-33 motions on pushes, pitch changes and re-posing.
+- Phone and plug lifted 6/6, the plug in 2/6 (V1, V6, L0, L5 r13; L0, L5 r13b); the other four
+  spent 22-33 motions on pushes, pitch changes and re-posing.
 ## Flow
 1. Before either arm moves, `measure` the plug at its pixel in the head picture (later a raised arm
    hid it, after the phone lift it returned the phone: probe L0, L5 r13; 3/3). Readings much longer

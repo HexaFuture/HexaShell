@@ -18,7 +18,7 @@
   column a second (probe L0 r6; 2/2). Read the column in the side picture after each wait of 30
   steps; start back when two reads in a row put its top at the 50 ml level of the pour note;
   without that after 3.5 s, tip to 82, hold up to 1.5 s, then 85: the column about 0.4 cm short of
-  that level at the start back (probe L0 r6; passed; the same on the other run's reads).
+  that level at the start back (probe L0 r6; succeeded; the same on the other run's reads).
 - Left arm (L5): nothing came at 79 in 3.5 s or at 82 in 1.5 s. Commands of 84-85 reached pitch 3, 4
   or 5: at 5 the first liquid came 1.1-2 s after the tip; at 4 after 1 s, then 0.9 cm every 0.25 s;
   at 3 after 0.75 s (probe L5 r6; 4 runs). A start back at the first liquid still let 1.2-1.4 cm in

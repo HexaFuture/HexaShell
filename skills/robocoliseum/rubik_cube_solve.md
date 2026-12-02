@@ -1,8 +1,7 @@
 # rubik_cube_solve
 ## Task
-- In order: lift the cube off the table held between both hands, never on one fingertip (L0 r2
-  t15-t19); turn one outer layer a quarter turn so it sits square again; solve the cube. Set the
-  cube down again before turning a layer (Flow 5-6).
+- Hold the cube between both hands, never on one fingertip (L0 r2 t15-t19). Set the cube down
+  again before turning a layer (Flow 5-6).
 ## Flow
 1. With no motion: pair= on the top's corners (head with a wrist picture), keep those that agree
    (V3 t1-t6: four within 3 mm); the top's middle with z= at that height (V2 t4, V3 t7: 2 mm).
@@ -13,7 +12,7 @@
    to 5.9 cm from the middle. Press in with contact=True, the right then the left, each aimed 3.3
    cm from the middle: they stop 1.4-2.7 cm behind, at the faces (probe L0, L1; 9/9; V3 t15).
 4. goto('both', by=(0, 0, 0.06)), wait 25-30 steps: the cube comes up between the open hands,
-   both reading empty: judge the hold in the head picture (probe L0, L1; 11/11; V3 t17).
+   both reading empty: check the hold in the head picture (probe L0, L1; 11/11; V3 t17).
 5. Set it down: goto('both', by=(0, 0, -0.048)); ease the left 1.8 cm out, then the right; each
    4.5 cm out with contact=True. It stays square, 1-1.3 cm nearer the robot: measure its middle
    again as in Flow 1 (probe L0, L1; 4/4). Then home('both') (probe L0; 1/1).

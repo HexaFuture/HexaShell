@@ -18,19 +18,19 @@
   8 mm along the first stroke, lift straight up 1 cm, then up to 3 cm and 4 cm to the robot's
   right, and look; new offset = the line's middle minus the mean .at of its two moves; go back
   down at the first point. It showed 6.5-10 mm long and moved the offset 0.2-2.2 mm across itself
-  (probe L0, V1, L5 r6, r9): the A passed 2/2 and the B 2/2 with it (probe L0, V1 r9).
+  (probe L0, V1, L5 r6, r9): the A succeeded 2/2 and the B 2/2 with it (probe L0, V1 r9).
 - On the T the line lies along the bar, so the stem's side rests on where the line's ends read:
-  the stem lay 1.4-1.6 mm beside its band once and the T passed 1 of 2 (probe L5 r9).
+  the stem lay 1.4-1.6 mm beside its band once and the T succeeded 1 of 2 (probe L5 r9).
 - So for the T draw an L: 6 mm along the bar, then 6 mm at a right angle away from the letter, in
   one pen-down path; lift and look as above. Slide the planned L over its ink and take the shift
   that lays both legs on it best (every 0.5 mm, then finer): new offset = the old one plus that
-  shift. Fits came out 0.4 mm rms; the T passed 2/2 in 14 motions after the pick, the ink within
+  shift. Fits came out 0.4 mm rms; the T succeeded 2/2 in 14 motions after the pick, the ink within
   0.45 mm of the band's middle (probe L5 r9).
 - A line read as two dark streaks about 5 pixels apart: the wrong one was taken, the ink lay about
   4 mm beside the band and the A failed (V6 r8): take the streak on the stroke's band.
 - Line moves of 10 mm took 5-6 steps and ended 0.3-0.6 mm off with no steady direction (probe
   L0, L5 r5, r6): aim back by the mean miss anyway (probe L0, L5 r6, r9).
-- Along the paper speed=0.05. A and T in moves of up to 30 mm, 17-24 steps each: the A passed 2/2
+- Along the paper speed=0.05. A and T in moves of up to 30 mm, 17-24 steps each: the A succeeded 2/2
   in 13-15 motions after the pick (probe L0 r9). The B as 15 moves, each straight piece one move of
   35-40 mm (stem halves, bars) and 5 chords of 13-15 mm per bowl: 2/2 in 16 (probe V1 r9).
 - Without speed: 10-11 mm apart, one pass (probe L0, L5 r6).

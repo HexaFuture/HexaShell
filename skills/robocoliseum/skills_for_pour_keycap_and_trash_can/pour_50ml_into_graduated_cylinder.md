@@ -1,8 +1,8 @@
 # pour_50ml_into_graduated_cylinder
 ## Task
-- Card: the named arm grasps the jug by its handle (passed 32/32 r6), then pours until the
-  graduated cylinder holds 50 ml (passed 3/32 r6: g1 L0, g1 L5, g2op L0; probes 4/38). Fails r6:
-  liquid outside 21, a second pour or regrasp not finished 6, the jug dropped 1, unclear 1.
+- The instruction: pour 50 ml of liquid into the graduated cylinder with the right (or left) arm.
+  It succeeded 3/32 r6 (g1 L0, g1 L5, g2op L0; probes 4/38). Fails r6: liquid outside 21, a
+  second pour or regrasp not finished 6, the jug dropped 1, unclear 1.
 ## Flow
 1. find gave the jug 1/8 and the tube 4/8 (probe L0, L5 r6): take a pixel on each in the head
    picture. A ring of depth points on the jug's rim gave its centre within 5 mm (probe L0, L5 r6;
