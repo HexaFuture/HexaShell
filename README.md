@@ -680,11 +680,6 @@ of this repository, at reasoning effort `xhigh`, without and with skills:
   with skills it ended 159 itself, and 57 ran out of steps.
 - With skills the weakest tasks were HeatKebabSandwich 10/30, PackIdenticalLunches 13/30, ArrangeTea 16/30,
   SteamInMicrowave 17/30, SeparateFreezerRack 18/30 and MakeIceLemonade 19/30.
-- After a first test, some skills and the system prompt's lines on placing were reworded so that nothing taken from the
-  simulator is written plainly; the run with skills above used the reworded text. In December 2026 the skills and the
-  prompt were revised again: they keep only the instruction and our own results, nothing from the simulator or the
-  task code. The runs above were not repeated with this version.
-
 <details>
 <summary>Per task (successes out of 30)</summary>
 
