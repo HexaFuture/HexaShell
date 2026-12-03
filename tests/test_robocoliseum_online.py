@@ -307,6 +307,17 @@ def test_no_note_records_how_the_benchmark_judges():
     assert not hits
 
 
+def test_the_ik_seeds_do_not_follow_the_case():
+    """The random IK seeds are the same in every episode: not drawn from the case's number."""
+    seeds = []
+    for case in (3, 17):
+        sess, _ = _session("g2_omnipicker", "hang_cups_on_cup_tree_g2_omnipicker", "isaac", case=case)
+        sess.open(SETTINGS, _Rec(), lambda *a: None)
+        assert sess.instance == case
+        seeds.append(sess.host.driver._random_seeds("left", 3))
+    assert all(np.array_equal(a, b) for a, b in zip(*seeds))
+
+
 def test_online_session_depth_modes_and_native_runtimes():
     sess, link = _session("g2_omnipicker", "hang_cups_on_cup_tree_g2_omnipicker", "isaac", depth_mode="every_motion")
     sess.open(SETTINGS, _Rec(), lambda *a: None)

@@ -2,6 +2,8 @@
 ## Task
 - Hold the cube between both hands, never on one fingertip (L0 r2 t15-t19). Set the cube down
   again before turning a layer (Flow 5-6).
+- Do not let the arms or hands touch each other, or a joint reach the end of its range: a finger
+  bent on the table (V2 t6) and the arms touching (L0 r2 t19, L1 r2 t12) both failed.
 ## Flow
 1. With no motion: pair= on the top's corners (head with a wrist picture), keep those that agree
    (V3 t1-t6: four within 3 mm); the top's middle with z= at that height (V2 t4, V3 t7: 2 mm).

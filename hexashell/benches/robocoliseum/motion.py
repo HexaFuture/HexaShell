@@ -124,7 +124,8 @@ LINE_ALTERNATIVES = 2
 BOTH_HALVINGS = 5
 BOTH_LEAST_M = 0.01
 #: random IK seeds tried when the joints now, the last command and the start do not reach a pose (the same
-#: seeds every time, so that a dry run and the move after it plan alike)
+#: seeds every time, so that a dry run and the move after it plan alike, and in every episode: they do not
+#: follow the case or the episode's number)
 RANDOM_SEEDS = 12
 #: a move asked right after its dry run, with the arm's joints within this (rad) of where they were and the
 #: waist where it was, follows the dry run's plan

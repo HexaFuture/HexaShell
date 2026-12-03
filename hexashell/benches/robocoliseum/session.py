@@ -32,7 +32,7 @@ from . import dexterous as D
 from . import link as L
 from . import obs as O
 from . import protocol as P
-from .host import (EARLY_END_WORDS, NATIVE_STEPS_WORDS, SPAN_WORDS, STEP_WORDS, STEPS_WORDS, ColiseumHost, check_cam,
+from .host import (NATIVE_STEPS_WORDS, SPAN_WORDS, STEP_WORDS, STEPS_WORDS, ColiseumHost, check_cam,
                    describe_native_end, describe_verdict, stage_texts)
 from .link import NATIVE
 from .motion import BODY_LEAN_DEG, BODY_ROBOTS, HEAD_PITCH_DEG, HEAD_YAW_DEG
@@ -213,8 +213,6 @@ def robot_lines(frame, driver) -> list[str]:
         lines += body_lines(frame, driver)
     if native:
         lines.append(native_time_line(runtime))
-        if runtime in EARLY_END_WORDS:
-            lines.append(f"- Besides the span, the episode ends at once on: {EARLY_END_WORDS[runtime]}.")
     else:
         lines.append(f"- Time: one step (one command row) is about {1000 * driver.row_s:.0f} ms of simulated time "
                      f"in this scene (its physics runs at {driver.physics_hz} Hz).")
@@ -315,7 +313,7 @@ class ColiseumSession(Session):
             self.errors.append("depth off is not supported on RoboColiseum: perception reads the depth pictures")
         scene = self._scene(settings)
         self.host = ColiseumHost(self.link, task_name=self.task, scene=scene, log=rec.event, attach=attach, rec=rec,
-                                 seed=self.instance * 1000 + self.k, physics_hz=self.t.physics_hz,
+                                 physics_hz=self.t.physics_hz,
                                  mobile=self.t.mobile)
         self.perception = scene is not None
         self.first = {cam: img for cam, img in first.images.items() if cam in O.CAMERAS}

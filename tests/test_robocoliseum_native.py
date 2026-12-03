@@ -597,12 +597,9 @@ def test_the_native_card_gives_the_runtime_s_step_span_and_pause(runtime):
     assert ("does not stand still while you think" in time[0]) == (not P.PAUSES[runtime])
     assert ("undistorted from fisheye lenses" in text) == (runtime != "mujoco")  # MuJoCo's wrists are pinholes
     assert "physics runs at" not in text
-    ends = [line for line in lines if line.startswith("- Besides the span, the episode ends at once on: ")]
-    assert len(ends) == (runtime != "libuipc")
-    if runtime == "mujoco":
-        assert "the two arms or hands touching each other" in ends[0] and "the cube dropping" in ends[0]
-    if runtime == "newton":
-        assert ends[0].endswith("the pan going below the table's top.")
+    # the card names no early end of the episode: what to avoid is the task notes'
+    assert "ends at once" not in text and "below the table" not in text and "touching each other" not in text
+    assert "below where it started" not in text
 
 
 def test_the_isaac_card_keeps_its_words():

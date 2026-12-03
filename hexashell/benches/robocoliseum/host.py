@@ -140,12 +140,6 @@ END_WORDS = {"joint_limit": "a joint was driven past its range",
              "cross_arm_collision": "the two arms (or hands) touched each other",
              "drop": "the cube dropped below where it started",
              "wok_below_table": "the pan went below the table's top"}
-#: the card: what else ends a native episode at once (MuJoCo and Newton play one task each here, the Rubik's cube and
-#: the wok)
-EARLY_END_WORDS = {"mujoco": ("a joint driven past its range or moving faster than it may, the two arms or hands "
-                              "touching each other, the robot touching its own body, the cube dropping below where "
-                              "it started"),
-                   "newton": "the pan going below the table's top"}
 
 
 def describe_native_end(verdict: dict | None, runtime: str, span: tuple[int, int] | None = None) -> str:
