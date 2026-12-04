@@ -15,8 +15,14 @@
 <p align="center"><img src="assets/paper-figure-1.png" alt="HexaShell on four simulated benchmarks and real robots" width="960"></p>
 
 <p align="center"><sub><b>HexaShell exceeds the best published result on each of four simulated benchmarks.</b> Left:
-success rates (%) of HexaShell and of the top three leaderboard entries. Right: its three components. HexaShell's results
-are our own evaluations; models, protocols and starred (*) entries are explained in <a href="#results">Results</a>.</sub></p>
+success rates (%) of HexaShell and of the top three leaderboard entries; each label gives HexaShell's rate and the best of
+the three. HexaShell uses GPT-6-Astra with skills, except on RoboCasa365's composite unseen tasks, and GPT-6.2-Astra
+without skills on RoboDojo. Right: its components and results, with skills unless marked. RoboCasa365's 79.5 counts the
+composite unseen tasks without skills, since the benchmark's training data has no demonstrations of them (85.6 with
+skills on these too); RoboColiseum Season II's score is under review. Bottom: RoboDojo success rates (%) of GPT-6-Astra
+with direct end-effector control, of the base model Qwen3.8-27B, and of <a href="#training">HexaModel-27B</a> after SFT
+and after RL (GRPO) under the agent track's rules. HexaShell's results are our own evaluations, except RoboColiseum's;
+models and protocols are explained in <a href="#results">Results</a> and in the <a href="hexashell_paper.pdf">paper</a>.</sub></p>
 
 ---
 
@@ -34,6 +40,7 @@ add the calls they need. There is no trained policy and no demonstration data.
 |---|---|---|---|---|
 | **Two arms** | [RoboDojo](#robodojo-eval): two ARX X5 arms | Isaac Sim | head and wrists, RGB | **86.2%** success, score 89.0 (agent-track rules, no skills, GPT-6.2-Astra) |
 | | [RoboTwin 2.0](docs/more_results.md#robotwin): two ARX X5 arms | SAPIEN | head and wrists, RGB | [results](docs/more_results.md#robotwin) |
+| | [Mind2Act World](#mind2act-eval): two ARX X5 arms | Isaac Sim | head and wrists, RGB | without skills, as its official evaluation requires |
 | **Humanoid** | [RoboColiseum Season II](#robocoliseum-eval): AgiBot G2 driving its base, AgiBot G1; also the two-arm ARX and AgileX robots | Genie Sim 3.6 (Isaac Sim, Newton, libuipc, MuJoCo) | head and wrists, RGB-D | overall **53.4** with skills (GPT-6.2-Astra; entry under review) |
 | | [RoboColiseum Season I](docs/more_results.md#robocoliseum1): AgiBot G2, two arms and a waist | Genie Sim 3.5 (Isaac Sim) | head and wrists, RGB-D | [results](docs/more_results.md#robocoliseum1) |
 | | [SIMPLE](#simple-eval): Unitree G1, walking, three-finger hands | MuJoCo, rendered by Isaac Sim | movable gaze camera, RGB-D | **131/150** with skills |
@@ -77,6 +84,12 @@ writes the adapter, its tests and the prompt.
 
 ## 📰 News
 
+- 🔥 **2026-12-04** — Code update. An adapter and a prompt for [Mind2Act World](#mind2act-eval) (two ARX X5 arms, 30 tasks
+  in three suites: Mind, Act and Mind2Act), without skills, since its official evaluation admits none. Figures 1 and 2,
+  the [paper](hexashell_paper.pdf) and the [citation](#citation) follow the latest version of the paper.
+- 🔥 **2026-11-30** — HexaShell is **#1 on [RoboDojo-Agent\*](https://robodojo-benchmark.com/leaderboard#agent)**, the
+  ranking of RoboDojo's agent track: in the official evaluation it scores **89.80** with a success rate of **87.52%**
+  (average without Open).
 - 🔥 **2026-11-25** — Code update. New adapters, prompts and skills: RoboColiseum Seasons I and II (AgiBot G2 and G1, ARX
   and AgileX arms, Wuji hands), SIMPLE (Unitree G1), DexJoCo-X (Franka arms with Wuji hands), LIBERO-Pro 2.0, and a real
   Franka FR3. A [guide](docs/adding_benchmarks_and_robots.md) with which a coding agent adapts HexaShell to a new benchmark
@@ -230,9 +243,9 @@ repository.</sub>
 
 ## Requirements
 
-- Linux with NVIDIA GPUs. RoboDojo (Isaac Sim 5.1), RoboTwin (ray-traced cameras), SIMPLE and local RoboColiseum runs
-  (Isaac Sim) need RTX GPUs; we ran them on RTX 4090s. RoboCasa, LIBERO-PRO, LIBERO-Pro 2.0 and DexJoCo-X render with
-  MuJoCo's EGL backend on any NVIDIA GPU. RoboColiseum's online evaluation needs no simulator and only a GPU for SAM 3.
+- Linux with NVIDIA GPUs. RoboDojo and Mind2Act World (Isaac Sim 5.1), RoboTwin (ray-traced cameras), SIMPLE and local
+  RoboColiseum runs (Isaac Sim) need RTX GPUs; we ran them on RTX 4090s. RoboCasa, LIBERO-PRO, LIBERO-Pro 2.0 and
+  DexJoCo-X render with MuJoCo's EGL backend on any NVIDIA GPU. RoboColiseum's online evaluation needs no simulator and only a GPU for SAM 3.
 - A model endpoint with streaming: an OpenAI-compatible `/chat/completions` (tested with `gpt-6-astra` and
   `gpt-6.2-astra`), or an Anthropic Messages endpoint for Claude (see [Using Claude](#using-claude)), and its key.
 - The policy environment: Python 3.11 with [requirements.txt](requirements.txt).
@@ -317,7 +330,8 @@ bash scripts/setup/setup_dexjoco_x.sh   # the release's environment from its loc
 ```
 
 LIBERO-Pro 2.0, SIMPLE and Genie Sim (RoboColiseum) have installers of their own; [scripts/setup/README.md](scripts/setup/README.md)
-gives the steps and the environment files.
+gives the steps and the environment files. Mind2Act World is installed into Isaac Sim 5.1's Python as its own quick start
+describes ([below](#mind2act-eval)).
 
 Behind a slow proxy, `INDEX=<a PyPI mirror> bash scripts/setup/setup_robocasa.sh` takes the packages from a mirror.
 RoboCasa's kitchen assets are downloaded with RoboCasa's own script, which asks before it starts:
@@ -811,6 +825,41 @@ task:
   instructions alone leave them open. The agent gets proprioception and the RGB-D cameras, and no contact information from
   the simulator.
 
+<a id="mind2act-eval"></a>
+
+## Evaluating on Mind2Act World
+
+[Mind2Act World](https://github.com/Mind2Act/Mind2Act_World) has 30 tasks for two ARX X5 arms in Isaac Sim 5.1, in three
+suites of ten (Mind, Act and Mind2Act), each at three difficulties: 90 cells. The agent sees the head camera and the two
+wrist cameras (RGB, 640×480, no depth). The official evaluation runs on layouts that are not public and without skills,
+so HexaShell plays this benchmark without skills; there is no `skills/mind2act/`.
+
+Set it up as the release's quick start describes: Isaac Sim 5.1's Python, the `release-v1.0.1` development assets
+unpacked (the folder then holds `train/` and `validation/`), and the release installed from its `main` branch (we use
+9159b6f). Then, from the checkout's root:
+
+```bash
+source config/env.sh                       # HEXASHELL_PYTHON and the model's settings
+export ISAAC_PYTHON=<Isaac Sim 5.1 Python with the release installed>
+export MIND2ACT_ASSET_ROOT=<the unpacked development assets> MIND2ACT_ROOT=<a folder for the batches>
+echo '{"mode": "link"}' > mind2act_link.json
+env -u DISPLAY -u XAUTHORITY $ISAAC_PYTHON -m hexashell.benches.mind2act.launch \
+    --batch dev --gpus 0 --adapter-config mind2act_link.json --part learn --task CP06 --difficulty easy
+```
+
+Every layout runs on the official runner (`run_attempt`: a fresh Isaac worker per layout, with the official wall clock,
+sealing and scoring) and under the official agent budget of its task and difficulty (`coding-agent-e2e-x4-v1`): four
+times the cell's end-to-end physics ticks, 150 decisions and 21,600 s. One reply of the model is one decision, and
+physics stands still while the model thinks. `--part learn` and `--part validation` take the layouts of
+[cases.json](hexashell/benches/mind2act/cases.json): four of the 20 train and two of the 10 validation layouts of every
+cell (360 and 180); `--case` names single layouts. Records go to `$MIND2ACT_ROOT/runs/<batch>/`.
+
+- **How the setting differs from the official evaluation.** HexaShell's interface (one Python cell per reply and the
+  robot API) takes the place of the official agent and its four tools. The model is given the official goal and TASK
+  RECIPE of the cell, the camera models, and the two arm bases and the table height measured from the layout's station,
+  as the official deployment gives its agent. Our launcher runs several layouts per batch and admits a GPU by its free
+  memory; a layout whose spec names no cameras is run with the three cameras of the release's other specs.
+
 <a id="robotwin-eval"></a>
 <a id="liberopro2-eval"></a>
 <a id="liberopro-eval"></a>
@@ -959,10 +1008,10 @@ benchmark batches (the latest record per task and seed) and compares runs task b
 | `hexashell/motion/` | forward kinematics (`chain.py`), IK and paths (`ik.py`), the driver that turns motions into actions one at a time and judges what happened (`driver.py`) |
 | `hexashell/vision/` | `find` / `measure`: SAM3 client, multi-view and depth measurement, the robot's own mask, picture overlays |
 | `hexashell/xpl/`, `xpolicylab/HexaShell/` | the XPolicyLab adapter and the policy folder linked into RoboDojo (`deploy.yml`, `deploy.py`, `eval.sh`) |
-| `hexashell/benches/` | the ports `robocasa`, `libero`, `liberopro2`, `robotwin`, `simple` and `dexjoco_x` (protocol, simulator server, robot host; `run.py` plays one episode) and `robocoliseum1`, `robocoliseum` (Seasons I and II: the benchmark's connection, local runs, batches, online agents); `gpucheck.py` tells a GPU that no longer draws |
+| `hexashell/benches/` | the ports `robocasa`, `libero`, `liberopro2`, `robotwin`, `simple` and `dexjoco_x` (protocol, simulator server, robot host; `run.py` plays one episode), `mind2act` (Mind2Act World on its official runner: launcher, adapter, episode process) and `robocoliseum1`, `robocoliseum` (Seasons I and II: the benchmark's connection, local runs, batches, online agents); `gpucheck.py` tells a GPU that no longer draws |
 | `hexashell/real/` | the real robots: `urai/` (two PiPER-X arms through URAI's HTTP interface) and `franka/` (a Franka FR3: the service on its computer and the episode side) |
 | `prompts/robodojo/` | RoboDojo's system prompt in six parts: rules, world, API, seeing, acting, checking |
-| `prompts/robocasa/`, `libero/`, `liberopro2/`, `robotwin/`, `robocoliseum/`, `robocoliseum1/`, `simple/`, `dexjoco_x/`, `urai/`, `franka/` | the other settings' system prompts |
+| `prompts/robocasa/`, `libero/`, `liberopro2/`, `robotwin/`, `robocoliseum/`, `robocoliseum1/`, `simple/`, `dexjoco_x/`, `mind2act/`, `urai/`, `franka/` | the other settings' system prompts |
 | `prompts/ladders/` | RoboDojo's task descriptions and official scoring tables, from RoboProbe (see NOTICE; off under the agent track's rules) |
 | `skills/` | the skills: `robocasa/` (50), `liberopro2/` (8), `libero/` (71), `robotwin/` (50), `robocoliseum1/` (12), `robocoliseum/` (81), `simple/` (5), `dexjoco_x/` (3); see [skills/README.md](skills/README.md) |
 | `services/sam3_server.py` | the machine's shared SAM3 service |
@@ -973,13 +1022,13 @@ benchmark batches (the latest record per task and seed) and compares runs task b
 | `third_party/` | submodules: RoboCasa and robosuite |
 | `tests/` | pytest, no simulator needed |
 
+<a id="citation"></a>
+
 ## 📚 Citation
 
-The arXiv paper will be updated to this version soon.
-
 ```bibtex
-@misc{gao2026hexashellharnessexploringlimits,
-      title={HexaShell: A Thin Harness for Exploring the Limits of VLM Agents as Robot Coding Agents},
+@misc{gao2026hexashelluniversalharnessrobot,
+      title={HexaShell: A Universal Harness for Robot Coding Agents in Simulation and the Real World},
       author={Hongcheng Gao and Jianshu Zeng and Alex Zhou and Shijia Ge and Xuan Shangguan and Yazhe Wang and Yexing Wan and Zelin Zheng and Jay Zhu and Xiping Li and Di Wu and Yongli Wang and Lingyu He and Zhiqi Jia and Sihang Wu and Xiao He},
       year={2026},
       eprint={2610.23479},
@@ -993,7 +1042,8 @@ The arXiv paper will be updated to this version soon.
 
 Apache License 2.0, see [LICENSE](LICENSE). [NOTICE](NOTICE) lists the files, facts and ideas taken from other
 projects (RoboDojo, RoboProbe, PyRUA-Lean, HexaShell-Preview, RoboCasa365 and robosuite, LIBERO and LIBERO-PRO,
-LIBERO-Pro 2.0, RoboTwin, RPent, RoboColiseum and Genie Sim, SIMPLE, HITCH, DexJoCo-X, URAI, franka_description, SAM3).
+LIBERO-Pro 2.0, RoboTwin, RPent, RoboColiseum and Genie Sim, SIMPLE, HITCH, DexJoCo-X, Mind2Act World, URAI,
+franka_description, SAM3).
 
 RoboCasa and robosuite are included only as git submodules, with a patch to RoboCasa. No simulator, benchmark asset
 (scenes, objects) or model weight is part of this repository; each has its own license.

@@ -87,7 +87,8 @@ def on_plane(camera: Camera, xy: tuple[float, float], z: float, source: str, *, 
                 warning="; ".join(warnings) or None, mm_per_px=round(mm_per_pixel_on_plane(camera, p, d), 1))
 
 
-def from_pair(cams: dict[str, Camera], cam: str, xy: tuple[float, float], pair) -> Spot:
+def from_pair(cams: dict[str, Camera], cam: str, xy: tuple[float, float], pair, *,
+              table_z: float = TABLE_Z) -> Spot:
     try:
         cam2, xy2 = pair
     except (TypeError, ValueError):
@@ -114,8 +115,8 @@ def from_pair(cams: dict[str, Camera], cam: str, xy: tuple[float, float], pair) 
                         "point")
     if angle < PAIR_MIN_ANGLE_DEG:
         warnings.append(f"the views differ by only {angle:.0f}°: the depth is uncertain")
-    if p[2] < TABLE_Z - 0.01:
-        warnings.append(f"the point is {100 * (TABLE_Z - p[2]):.0f} cm below the table top: the two pixels probably "
+    if p[2] < table_z - 0.01:
+        warnings.append(f"the point is {100 * (table_z - p[2]):.0f} cm below the table top: the two pixels probably "
                         "do not show the same point")
     return Spot(tuple(round(float(v), 4) for v in p), cam, xy, source, gap_mm=round(1000 * gap, 1),
                 angle_deg=round(angle, 1), warning="; ".join(warnings) or None, mm_per_px=round(per_px, 1))
@@ -148,7 +149,8 @@ def robot_note(host, picks) -> str | None:
     return f"{what} on the robot's own arm or gripper in {where}: move the arm aside, look and pick again"
 
 
-def to_world(host, cam: str, xy, *, z=None, pair=None) -> Spot:
+def to_world(host, cam: str, xy, *, z=None, pair=None, table_z: float = TABLE_Z, area: tuple | None = None) -> Spot:
+    """``table_z`` and ``area`` (see :func:`on_plane`): the table's, where it is not RoboDojo's."""
     cam = check_cam(cam)
     cams = cameras_for(host.snap)
     camera = cams[cam]
@@ -160,18 +162,19 @@ def to_world(host, cam: str, xy, *, z=None, pair=None) -> Spot:
         try:
             z = float(z)
         except (TypeError, ValueError):
-            raise Refused("z is a height in metres (the table top is 0.765)") from None
+            raise Refused(f"z is a height in metres (the table top is {table_z:.3f})") from None
         if not math.isfinite(z):
-            raise Refused("z is a height in metres (the table top is 0.765)")
-        spot = on_plane(camera, xy, z, f"plane z = {z:.3f}")
+            raise Refused(f"z is a height in metres (the table top is {table_z:.3f})")
+        spot = on_plane(camera, xy, z, f"plane z = {z:.3f}", table_z=table_z, area=area)
     elif pair is not None:
-        spot = from_pair(cams, cam, xy, pair)
+        spot = from_pair(cams, cam, xy, pair, table_z=table_z)
         cam2 = check_cam(pair[0])
         picks.append((cam2, pixel_of(pair[1], cams[cam2])))
     elif host.scene is not None:
         spot = host.scene.surface_spot(cam, xy)
     else:
-        spot = on_plane(camera, xy, TABLE_Z, "the table top (no perception in this run)")
+        spot = on_plane(camera, xy, table_z, "the table top (no perception in this run)", table_z=table_z,
+                        area=area)
         note = "assumes the pixel shows the table top; for a point on an object give z= or pair="
         spot.warning = note if spot.warning is None else f"{note}; {spot.warning}"
     note = robot_note(host, picks)

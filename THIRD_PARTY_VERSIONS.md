@@ -103,6 +103,14 @@ Online runs need no simulator of their own. Local runs:
 | DexJoCo-X | [dexjoco-x/DexJoCo-X-public](https://github.com/dexjoco-x/DexJoCo-X-public) `39f7c25` |
 | Simulator environment | the release's reference environment, built by `scripts/setup/setup_dexjoco_x.sh`: CPython 3.11, MuJoCo 3.4.0 (conda-forge), numpy 1.26.4 |
 
+## Mind2Act World
+
+| Component | Version |
+|---|---|
+| Mind2Act World | [Mind2Act/Mind2Act_World](https://github.com/Mind2Act/Mind2Act_World) `9159b6f` (tag v1.0.2 and two later commits) |
+| Assets | Hugging Face dataset [Mind2Act-World/mind2act-dev-assets](https://huggingface.co/datasets/Mind2Act-World/mind2act-dev-assets) `8690686b`, `release-v1.0.1` |
+| Simulator | Isaac Sim 5.1 (CPython 3.11), RoboDojo's environment with the release on its path |
+
 ## Real robots
 
 | Component | Version |

@@ -401,7 +401,8 @@ class CameraInfo:
     center_px: tuple[float, float]
     position: tuple[float, float, float]
     rotation: list[list[float]]  # camera-to-world; the camera looks along its -z, image up is +y
-    #: a camera with its full intrinsics (the real robot's): the vertical focal length and the matrix
+    #: the vertical focal length and the intrinsic matrix; a camera that reports no matrix (the simulated
+    #: ones) has fy = focal and its optical axis through the picture's middle
     fy_px: float | None = None
     k: list[list[float]] | None = None
 

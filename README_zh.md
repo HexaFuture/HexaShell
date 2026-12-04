@@ -15,8 +15,12 @@
 
 <p align="center"><img src="assets/paper-figure-1.png" alt="HexaShell 在四个仿真基准和真实机器人上的结果" width="960"></p>
 
-<p align="center"><sub><b>HexaShell 在四个仿真基准上都超过了已发表的最好结果。</b>左：HexaShell 与各基准排行榜前三名的成功率（%）。
-右：HexaShell 的三个组成部分。HexaShell 的结果为自行评测；模型、协议和带星号（*）的条目见<a href="#results">结果</a>。</sub></p>
+<p align="center"><sub><b>HexaShell 在四个仿真基准上都超过了已发表的最好结果。</b>左：HexaShell 与各基准排行榜前三名的成功率（%）；
+每个标签给出 HexaShell 的成功率和前三名中的最好成绩。HexaShell 使用 GPT-6-Astra 并启用技能，RoboCasa365 的组合未见任务除外；
+RoboDojo 上使用 GPT-6.2-Astra，不使用技能。右：HexaShell 的组成部分和结果，未注明者均启用技能。RoboCasa365 的 79.5 中，组合未见任务
+不使用技能，因为基准的训练数据中没有这些任务的演示（这些任务也启用技能时为 85.6）；RoboColiseum 第二赛季的成绩审查中。下：在智能体赛道规则下的
+RoboDojo 成功率（%），依次为直接控制末端执行器的 GPT-6-Astra、基础模型 Qwen3.8-27B，以及经 SFT 和经 RL（GRPO）之后的
+<a href="#training">HexaModel-27B</a>。除 RoboColiseum 外，HexaShell 的结果均为自行评测；模型和协议见<a href="#results">结果</a>和<a href="hexashell_paper.pdf">论文</a>。</sub></p>
 
 ---
 
@@ -33,6 +37,7 @@ HexaShell 把视觉语言模型接到机器人上：模型每一轮写一个 Pyt
 |---|---|---|---|---|
 | **双臂** | [RoboDojo](#robodojo-eval)：两台 ARX X5 机械臂 | Isaac Sim | 头部与双腕，RGB | 成功率 **86.2%**，得分 89.0（智能体赛道规则，无技能，GPT-6.2-Astra） |
 | | [RoboTwin 2.0](docs/more_results_zh.md#robotwin)：两台 ARX X5 机械臂 | SAPIEN | 头部与双腕，RGB | [结果](docs/more_results_zh.md#robotwin) |
+| | [Mind2Act World](#mind2act-eval)：两台 ARX X5 机械臂 | Isaac Sim | 头部与双腕，RGB | 按其官方评测的要求，不使用技能 |
 | **人形** | [RoboColiseum 第二赛季](#robocoliseum-eval)：智元 G2（移动底盘）、智元 G1；以及 ARX、AgileX 双臂机器人 | Genie Sim 3.6（Isaac Sim、Newton、libuipc、MuJoCo） | 头部与双腕，RGB-D | 有技能，总分 **53.4**（GPT-6.2-Astra；参赛结果审查中） |
 | | [RoboColiseum 第一赛季](docs/more_results_zh.md#robocoliseum1)：智元 G2，双臂与腰部 | Genie Sim 3.5（Isaac Sim） | 头部与双腕，RGB-D | [结果](docs/more_results_zh.md#robocoliseum1) |
 | | [SIMPLE](#simple-eval)：宇树 G1，行走，三指手 | MuJoCo，由 Isaac Sim 渲染 | 可转动的视线相机，RGB-D | 有技能 **131/150** |
@@ -70,6 +75,10 @@ HexaShell 把视觉语言模型接到机器人上：模型每一轮写一个 Pyt
 
 ## 📰 新闻
 
+- 🔥 **2026-12-04** — 代码更新。新增 [Mind2Act World](#mind2act-eval) 的适配层和提示词（两台 ARX X5 机械臂，30 个任务，分为 Mind、Act
+  和 Mind2Act 三组）；其官方评测不允许使用技能，因此不使用技能。图 1、图 2、[论文](hexashell_paper.pdf)和[引用](#citation)与论文的最新版本一致。
+- 🔥 **2026-11-30** — HexaShell 位列 **[RoboDojo-Agent\*](https://robodojo-benchmark.com/leaderboard#agent) 第一**（RoboDojo 智能体赛道的排名）：
+  官方评测得分 **89.80**，成功率 **87.52%**（不含 Open 的平均）。
 - 🔥 **2026-11-25** — 代码更新。新增适配层、提示词和技能：RoboColiseum 第一、第二赛季（智元 G2 与 G1、ARX 与 AgileX 机械臂、
   Wuji 手），SIMPLE（宇树 G1），DexJoCo-X（Franka 机械臂与 Wuji 手），LIBERO-Pro 2.0，以及真实的 Franka FR3。新增一份
   [指南](docs/adding_benchmarks_and_robots_zh.md)，编程智能体可以据此用一句话把 HexaShell 适配到新的基准或机器人。给出智能体赛道规则下的
@@ -203,9 +212,9 @@ RoboCasa365：上文的 1,500 个测试回合。RoboTwin 2.0：无技能的 [750
 
 ## 环境要求
 
-- 带 NVIDIA GPU 的 Linux。RoboDojo（Isaac Sim 5.1）、RoboTwin（光线追踪相机）、SIMPLE 和本地运行的 RoboColiseum（Isaac Sim）需要
-  RTX GPU；我们在 RTX 4090 上运行。RoboCasa、LIBERO-PRO、LIBERO-Pro 2.0 和 DexJoCo-X 用 MuJoCo 的 EGL 后端渲染，任何 NVIDIA GPU
-  均可。RoboColiseum 的线上评测不需要仿真器，只需要一块运行 SAM 3 的 GPU。
+- 带 NVIDIA GPU 的 Linux。RoboDojo 和 Mind2Act World（Isaac Sim 5.1）、RoboTwin（光线追踪相机）、SIMPLE 和本地运行的
+  RoboColiseum（Isaac Sim）需要 RTX GPU；我们在 RTX 4090 上运行。RoboCasa、LIBERO-PRO、LIBERO-Pro 2.0 和 DexJoCo-X
+  用 MuJoCo 的 EGL 后端渲染，任何 NVIDIA GPU 均可。RoboColiseum 的线上评测不需要仿真器，只需要一块运行 SAM 3 的 GPU。
 - 支持流式输出的模型接口：OpenAI 兼容的 `/chat/completions`（用 `gpt-6-astra` 和 `gpt-6.2-astra` 测试过），或用于 Claude 的
   Anthropic Messages 接口（见[使用 Claude](#using-claude)），以及相应的密钥。
 - 策略环境：Python 3.11 与 [requirements.txt](requirements.txt)。
@@ -285,7 +294,7 @@ bash scripts/setup/setup_dexjoco_x.sh   # 按发布版锁文件建立的环境�
 ```
 
 LIBERO-Pro 2.0、SIMPLE 和 Genie Sim（RoboColiseum）有各自的安装程序；[scripts/setup/README.md](scripts/setup/README.md) 给出步骤和
-环境文件。
+环境文件。Mind2Act World 按其自身的快速上手说明安装到 Isaac Sim 5.1 的 Python 中（[见下文](#mind2act-eval)）。
 
 代理较慢时，`INDEX=<PyPI 镜像> bash scripts/setup/setup_robocasa.sh` 会从镜像获取软件包。RoboCasa 的厨房资产用
 RoboCasa 自己的脚本下载，脚本会在开始前询问：
@@ -749,6 +758,35 @@ $HEXASHELL_PYTHON -m hexashell.benches.run --bench dexjoco_x --task hammer_nail 
 - 任务卡写明各环境检查的内容（成功与失败的条件和容差），因为仅凭指令无法确定这些内容。智能体得到本体感知和 RGB-D 相机图像，没有
   来自仿真器的接触信息。
 
+<a id="mind2act-eval"></a>
+
+## 在 Mind2Act World 上评测
+
+[Mind2Act World](https://github.com/Mind2Act/Mind2Act_World) 在 Isaac Sim 5.1 中有 30 个任务，机器人为两台 ARX X5 机械臂；任务分为
+Mind、Act 和 Mind2Act 三组，每组十个，每个任务有三个难度，共 90 格。智能体看到头部相机和两个腕部相机（RGB，640×480，无深度）。
+官方评测在不公开的布局上进行，且不使用技能，因此 HexaShell 在这个基准上不使用技能，也没有 `skills/mind2act/`。
+
+按发布版的快速上手说明安装：Isaac Sim 5.1 的 Python，解压 `release-v1.0.1` 开发资产（解压后的文件夹含 `train/` 和 `validation/`），
+并从其 `main` 分支安装发布版（我们用 9159b6f）。然后在仓库根目录运行：
+
+```bash
+source config/env.sh                       # HEXASHELL_PYTHON 和模型设置
+export ISAAC_PYTHON=<装有发布版的 Isaac Sim 5.1 Python>
+export MIND2ACT_ASSET_ROOT=<解压后的开发资产> MIND2ACT_ROOT=<存放批次的文件夹>
+echo '{"mode": "link"}' > mind2act_link.json
+env -u DISPLAY -u XAUTHORITY $ISAAC_PYTHON -m hexashell.benches.mind2act.launch \
+    --batch dev --gpus 0 --adapter-config mind2act_link.json --part learn --task CP06 --difficulty easy
+```
+
+每个布局都在官方运行器上运行（`run_attempt`：每个布局一个新的 Isaac 进程，使用官方的墙钟时限、封存和评分），并采用其任务和难度的
+官方智能体预算（`coding-agent-e2e-x4-v1`）：该格端到端物理步数的四倍、150 次决策和 21,600 s。模型的一次回复算一次决策，模型思考时物理
+暂停。`--part learn` 和 `--part validation` 取 [cases.json](hexashell/benches/mind2act/cases.json) 中的布局：每格 20 个训练布局中的四个和
+10 个验证布局中的两个（共 360 和 180 个）；`--case` 指定单个布局。记录写在 `$MIND2ACT_ROOT/runs/<batch>/` 下。
+
+- **与官方评测的差异。** HexaShell 的接口（每次回复一个 Python 单元，调用机器人 API）取代官方智能体及其四个工具。模型得到该格的官方
+  目标和 TASK RECIPE、相机模型，以及从布局的工位测得的两个机械臂底座和桌面高度，与官方部署提供给其智能体的信息相同。我们的启动器在
+  一个批次中运行多个布局，按空闲显存接纳 GPU；规格中未写相机的布局，使用发布版其他规格中的三个相机运行。
+
 <a id="robotwin-eval"></a>
 <a id="liberopro2-eval"></a>
 <a id="liberopro-eval"></a>
@@ -885,10 +923,10 @@ python -m hexashell.real.franka --url http://127.0.0.1:7861 --task 'Put the red 
 | `hexashell/motion/` | 正运动学（`chain.py`）、逆运动学与路径（`ik.py`）、把动作逐个转换为控制量并判断执行情况的驱动（`driver.py`） |
 | `hexashell/vision/` | `find` / `measure`：SAM3 客户端、多视角与深度测量、机器人自身的掩码、图像叠加标注 |
 | `hexashell/xpl/`、`xpolicylab/HexaShell/` | XPolicyLab 适配层，以及链接进 RoboDojo 的策略文件夹（`deploy.yml`、`deploy.py`、`eval.sh`） |
-| `hexashell/benches/` | 移植版 `robocasa`、`libero`、`liberopro2`、`robotwin`、`simple` 和 `dexjoco_x`（协议、仿真器服务、机器人宿主；`run.py` 运行单个回合），以及 `robocoliseum1`、`robocoliseum`（第一、第二赛季：与基准的连接、本地运行、批量运行、线上智能体）；`gpucheck.py` 识别已不再出图的 GPU |
+| `hexashell/benches/` | 移植版 `robocasa`、`libero`、`liberopro2`、`robotwin`、`simple` 和 `dexjoco_x`（协议、仿真器服务、机器人宿主；`run.py` 运行单个回合），`mind2act`（在官方运行器上运行 Mind2Act World：启动器、适配层、回合进程），以及 `robocoliseum1`、`robocoliseum`（第一、第二赛季：与基准的连接、本地运行、批量运行、线上智能体）；`gpucheck.py` 识别已不再出图的 GPU |
 | `hexashell/real/` | 真实机器人：`urai/`（通过 URAI 的 HTTP 接口驱动两条 PiPER-X 机械臂）和 `franka/`（Franka FR3：机器人电脑上的服务与回合侧） |
 | `prompts/robodojo/` | RoboDojo 的系统提示词，分为六部分：规则、世界、API、观察、行动、检查 |
-| `prompts/robocasa/`、`libero/`、`liberopro2/`、`robotwin/`、`robocoliseum/`、`robocoliseum1/`、`simple/`、`dexjoco_x/`、`urai/`、`franka/` | 其他设置的系统提示词 |
+| `prompts/robocasa/`、`libero/`、`liberopro2/`、`robotwin/`、`robocoliseum/`、`robocoliseum1/`、`simple/`、`dexjoco_x/`、`mind2act/`、`urai/`、`franka/` | 其他设置的系统提示词 |
 | `prompts/ladders/` | RoboDojo 的任务描述和官方评分表，来自 RoboProbe（见 NOTICE；按智能体赛道的规则关闭） |
 | `skills/` | 技能：`robocasa/`（50）、`liberopro2/`（8）、`libero/`（71）、`robotwin/`（50）、`robocoliseum1/`（12）、`robocoliseum/`（81）、`simple/`（5）、`dexjoco_x/`（3）；见 [skills/README.md](skills/README.md) |
 | `services/sam3_server.py` | 本机共享的 SAM3 服务 |
@@ -899,13 +937,13 @@ python -m hexashell.real.franka --url http://127.0.0.1:7861 --task 'Put the red 
 | `third_party/` | 子模块：RoboCasa 和 robosuite |
 | `tests/` | pytest，不需要仿真器 |
 
+<a id="citation"></a>
+
 ## 📚 引用
 
-arXiv 论文即将更新为本版本。
-
 ```bibtex
-@misc{gao2026hexashellharnessexploringlimits,
-      title={HexaShell: A Thin Harness for Exploring the Limits of VLM Agents as Robot Coding Agents},
+@misc{gao2026hexashelluniversalharnessrobot,
+      title={HexaShell: A Universal Harness for Robot Coding Agents in Simulation and the Real World},
       author={Hongcheng Gao and Jianshu Zeng and Alex Zhou and Shijia Ge and Xuan Shangguan and Yazhe Wang and Yexing Wan and Zelin Zheng and Jay Zhu and Xiping Li and Di Wu and Yongli Wang and Lingyu He and Zhiqi Jia and Sihang Wu and Xiao He},
       year={2026},
       eprint={2610.23479},
@@ -919,7 +957,7 @@ arXiv 论文即将更新为本版本。
 
 Apache License 2.0，见 [LICENSE](LICENSE)。[NOTICE](NOTICE) 列出了取自其他项目的文件、事实和思路（RoboDojo、RoboProbe、
 PyRUA-Lean、HexaShell-Preview、RoboCasa365 与 robosuite、LIBERO 与 LIBERO-PRO、LIBERO-Pro 2.0、RoboTwin、RPent、RoboColiseum 与
-Genie Sim、SIMPLE、HITCH、DexJoCo-X、URAI、franka_description、SAM3）。
+Genie Sim、SIMPLE、HITCH、DexJoCo-X、Mind2Act World、URAI、franka_description、SAM3）。
 
 RoboCasa 和 robosuite 仅以 git 子模块的形式包含，并附有一个针对 RoboCasa 的补丁。本仓库不包含任何仿真器、基准资产
 （场景、物体）或模型权重；它们各有自己的许可证。

@@ -140,11 +140,19 @@ class Camera:
         t = np.where((t > 0) & np.isfinite(t), t, np.nan)
         return o + d * t[:, None]
 
+    def matrix(self) -> np.ndarray:
+        """The intrinsic matrix: the reported one, else the one fx = fy = focal and the picture's middle make."""
+        if self.k is not None:
+            return self.k
+        return np.array([[self.fx, 0.0, self.cx], [0.0, self.fy, self.cy], [0.0, 0.0, 1.0]])
+
     def info(self) -> CameraInfo:
-        full = {} if self.k is None else {"fy_px": self.fy, "k": self.k.tolist()}
+        # fy_px and k are filled for every camera, so that a model that writes its own projections with them
+        # finds numbers on the simulated cameras as well
         return CameraInfo(name=self.name, width=self.width, height=self.height, focal_px=self.focal,
                           center_px=(self.cx, self.cy), position=tuple(float(v) for v in self.position),
-                          rotation=[[float(v) for v in row] for row in self.pose[:3, :3]], **full)
+                          rotation=[[float(v) for v in row] for row in self.pose[:3, :3]],
+                          fy_px=self.fy, k=self.matrix().tolist())
 
 
 def wrist_pose(flange: np.ndarray) -> np.ndarray:
@@ -154,7 +162,8 @@ def wrist_pose(flange: np.ndarray) -> np.ndarray:
 def cameras_for(snap: Snapshot) -> dict[str, Camera]:
     """The cameras as they were when the snapshot's pictures were taken."""
     arms = snap.arms_in_pictures
-    cams = {"head": Camera("head", HEAD_FOCAL, HEAD_POSE.copy())}
+    head = getattr(snap, "head_pose", None)
+    cams = {"head": Camera("head", HEAD_FOCAL, (HEAD_POSE if head is None else np.asarray(head, float)).copy())}
     for arm in ("left", "right"):
         cams[f"{arm}_wrist"] = Camera(f"{arm}_wrist", WRIST_FOCAL, wrist_pose(arms[arm].flange))
     return cams

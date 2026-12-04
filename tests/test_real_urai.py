@@ -195,7 +195,8 @@ def test_camera_from_cv_keeps_the_calibration():
     info = camera.info()
     assert info.focal_px == 420.0 and info.fy_px == 610.0 and np.array_equal(info.k, k)
     plain = Camera("head", 420.0, pose, 240, 160).info()
-    assert plain.fy_px is None and plain.k is None and plain.center_px == (119.5, 79.5)
+    assert plain.fy_px == 420.0 and plain.center_px == (119.5, 79.5)
+    assert plain.k == [[420.0, 0.0, 119.5], [0.0, 420.0, 79.5], [0.0, 0.0, 1.0]]
 
 
 def test_camera_with_its_own_matrix():

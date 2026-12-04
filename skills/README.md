@@ -45,4 +45,4 @@ Skills: about a page of plain advice per task, added to the task card when skill
   measured handle or camera.
 
 RoboDojo's agent track admits no skills; those of our earlier RoboDojo runs with skills are not included, and neither are
-the records behind the skills.
+the records behind the skills. Mind2Act World's official evaluation runs without skills, so there is no `mind2act/`.

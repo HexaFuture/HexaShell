@@ -41,6 +41,8 @@ class Snapshot:
     info: dict[str, Any] = field(default_factory=dict)
     #: arm readings the pictures show (the previous observation's when pictures run behind)
     pictured_arms: dict[str, ArmReading] | None = None
+    #: the head camera's 4x4 camera-to-world pose when a station's differs from the model's (None: the model's)
+    head_pose: np.ndarray | None = None
 
     @property
     def arms_in_pictures(self) -> dict[str, ArmReading]:
