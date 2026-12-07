@@ -8,6 +8,8 @@ import json
 import threading
 import time
 
+import pytest
+
 from hexashell.runtime import llm
 
 SSE, JSON = "text/event-stream; charset=utf-8", "application/json"
@@ -151,6 +153,52 @@ def test_stream_failures_are_retried():
     finally:
         llm.BILLING_PAUSE, llm.RETRY_PAUSE = saved
         gw.close()
+        fake.close()
+
+
+BUSY = json.dumps({"error": {"type": "api_error", "message": "Timed out waiting for an upstream connection",
+                             "code": "connection_pool_timeout"}}).encode()
+
+
+def test_a_long_run_of_busy_504s_is_waited_out(monkeypatch):
+    """A busy gateway's 504 comes in runs; 15 in a row are waited out (the earlier limit was 10)."""
+    monkeypatch.setattr(llm, "RETRY_PAUSE", (0.01, 1.0, 0.01))
+    fake = FakeGateway()
+    events = []
+    gw = llm.Gateway(fake.url, "k", "m", log=events.append)
+    try:
+        fake.script[:] = [(504, JSON, [BUSY])] * 15 + [(200, SSE, STREAM)]
+        reply = gw.ask([{"role": "user", "content": "hi"}], [], deadline=time.monotonic() + 60)
+        assert reply.text == TEXT and reply.attempts == 16
+        assert [e["status"] for e in events] == [504] * 15 + [200]
+        assert "upstream connection" in events[0]["error"]
+    finally:
+        gw.close()
+        fake.close()
+
+
+def test_transient_failures_end_at_the_retries_or_after_transient_wait(monkeypatch):
+    fake = FakeGateway()
+    try:
+        monkeypatch.setattr(llm, "RETRY_PAUSE", (0.01, 1.0, 0.01))
+        gw = llm.Gateway(fake.url, "k", "m", retries=3)
+        fake.script[:] = [(504, JSON, [BUSY])] * 4
+        with pytest.raises(llm.GatewayError) as err:
+            gw.ask([{"role": "user", "content": "hi"}], [], deadline=time.monotonic() + 60)
+        assert err.value.kind == "failing" and err.value.status == 504 and "failed 4 times in" in str(err.value)
+        assert fake.script == []
+        gw.close()
+        # the default retries (40) outlast TRANSIENT_WAIT: the run's time ends it
+        monkeypatch.setattr(llm, "RETRY_PAUSE", (0.2, 1.0, 0.2))
+        monkeypatch.setattr(llm, "TRANSIENT_WAIT", 0.5)
+        gw = llm.Gateway(fake.url, "k", "m")
+        assert gw.retries == 40
+        fake.script[:] = [(504, JSON, [BUSY])] * 10
+        with pytest.raises(llm.GatewayError) as err:
+            gw.ask([{"role": "user", "content": "hi"}], [], deadline=time.monotonic() + 60)
+        assert err.value.kind == "failing" and 2 <= 10 - len(fake.script) <= 5
+        gw.close()
+    finally:
         fake.close()
 
 

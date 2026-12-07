@@ -9,7 +9,8 @@ The client never reads proxy settings from the environment.  Failures are sorted
   is often topped up within minutes, and every episode running then would otherwise end at once.
   An account close to empty refuses a share of the requests while several are in flight, and the
   next try often passes, so the first pauses are short;
-* transient (no answer, 408, 409, 425, 5xx): retried a limited number of times;
+* transient (no answer, 408, 409, 425, 5xx): retried until ``retries`` failures, or ``TRANSIENT_WAIT``
+  seconds of failures in a row, whichever comes first - a busy gateway can answer 504 for many minutes on end;
 * anything else (other 4xx): our request is wrong and retrying will not help.
 
 Every attempt is reported through ``log`` so the episode record shows where the time went, and
@@ -38,6 +39,11 @@ import httpx
 RATE_PAUSE = (5.0, 2.0, 120.0)
 #: Pauses after a transient failure: start, factor, ceiling (seconds).
 RETRY_PAUSE = (2.0, 2.0, 60.0)
+#: The longest run of transient failures one reply waits out (seconds; ``Gateway.retries`` caps their number).
+#: In one day of RoboColiseum batches, 413 runs of failed requests (nearly all a 504 "Timed out waiting for an
+#: upstream connection", about 12 s each): the 388 that ended in an answer took up to 10 failures and 532 s (p90 7
+#: and 302 s); the other 25 ran into the earlier limit of 10 retries (about 8 minutes) and ended their episodes.
+TRANSIENT_WAIT = 1800.0
 #: Pauses while the account is out of credit: start, factor, ceiling (seconds); and the longest such
 #: wait for one reply before giving up (seconds).
 BILLING_PAUSE = (4.0, 1.5, 60.0)
@@ -86,7 +92,7 @@ class Gateway:
     pieces: Callable[[], Any] = None  # set below, after _Pieces
 
     def __init__(self, base_url: str, api_key: str, model: str, *, reasoning_effort: str | None = "high",
-                 max_tokens: int | None = 8192, request_timeout_s: float = 900.0, retries: int = 10,
+                 max_tokens: int | None = 8192, request_timeout_s: float = 900.0, retries: int = 40,
                  stream: bool = True, log: Callable[[dict], None] | None = None, ca_file: str | None = None):
         self.url = base_url.rstrip("/") + "/chat/completions"
         self.model = model
@@ -134,6 +140,7 @@ class Gateway:
         limited = 0
         broke = 0
         broke_since = None
+        failing_since = None
         attempts = 0
         t_first = time.monotonic()
         while True:
@@ -180,8 +187,10 @@ class Gateway:
                 pause = _pause(BILLING_PAUSE, broke)
             elif status in TRANSIENT or status >= 500:
                 failures += 1
-                if failures > self.retries:
-                    raise GatewayError(f"the gateway failed {failures} times; last: {status} {problem}", "failing",
+                failing_since = failing_since or t0
+                if failures > self.retries or time.monotonic() - failing_since > TRANSIENT_WAIT:
+                    raise GatewayError(f"the gateway failed {failures} times in "
+                                       f"{time.monotonic() - failing_since:.0f}s; last: {status} {problem}", "failing",
                                        status)
                 pause = _pause(RETRY_PAUSE, failures)
             else:

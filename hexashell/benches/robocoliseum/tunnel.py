@@ -38,7 +38,7 @@ unsolicited pong every 15 s.  An unclean close is redialled at once with the sam
 ``~/.hexashell/robocoliseum/agents/``, so a restarted process reattaches too): within 30 s the gateway restores
 the open case; a reply finished while we were away is sent on the new connection.
 
-Model guard: once an episode ends on a gateway error (the runtime's retries, a few minutes, ran out), the
+Model guard: once an episode ends on a gateway error (the runtime's retries, up to half an hour, ran out), the
 slot starts no model until one short request to it (:func:`model_probe`, a single attempt) answers, every
 ``MODEL_PROBE_S``; meanwhile the episode's requests get hold rows as while the model thinks (one dispatch each, about
 one a reply limit; depth not asked), for at most ``MODEL_WAIT_CAP_S`` an episode.  An episode that had sent nothing
