@@ -171,3 +171,71 @@ def test_a_drive_that_did_not_move_or_fell_short_says_so():
     d = motion.RobotDriver(_seeing_link(0.5), mobile=True)
     text = d.drive(forward=0.6)
     assert "note: the base ended 0.30 m" in text and d.moved_by[0, 3] == pytest.approx(0.3, abs=0.03)
+
+
+# -- readings a drive cannot have made, and what the hands hold --------------------------------------------
+@pytest.mark.parametrize("asked, read", [
+    ((0.0, 0.0, 90.0), (-1.16, -1.80, 0.5)),  # conveyor: a quarter turn read as a shelf unit's shift
+    ((0.0, 0.0, 90.0), (-0.04, 3.66, 0.2)),
+    ((0.0, 0.0, -90.0), (1.30, 0.40, -141.4)),  # deliver_tissues
+    ((0.0, 0.0, 90.0), (0.97, 0.32, 158.1)),
+    ((0.5, 0.0, 0.0), (0.90, 0.0, 0.0)),  # farther than asked
+    ((0.8, 0.0, 0.0), (1.37, 0.02, -0.3)),  # deliver_tissues: rows of like desks
+    ((-0.3, 0.0, 0.0), (-0.30, -0.37, -0.03)),  # conveyor: the belt and its boxes moving in the picture
+])
+def test_a_reading_the_drive_cannot_have_made_is_told(asked, read):
+    assert "off the way asked" in Od.implausible(asked, Od.BaseMove(*read, 40, 60))
+
+
+@pytest.mark.parametrize("asked, read", [
+    ((0.0, 0.0, -180.0), (0.01, 0.01, -36.1)),  # conveyor i02: the half turn that stopped at -36 degrees
+    ((0.0, 0.0, 180.0), (0.0, -0.01, -27.0)),  # a half turn may go either way
+    ((0.0, 0.0, -90.0), (0.10, 0.21, -61.6)),  # a probe: a chair stopped the turn
+    ((0.0, 0.0, 90.0), (0.13, -0.01, 42.2)),
+    ((0.0, 0.0, -90.0), (0.0, 0.0, -0.1)),  # held: it did not turn at all
+    ((0.0, 0.0, -90.0), (0.0, 0.0, 15.0)),
+    ((0.0, 0.0, 90.0), (0.0, 0.0, 115.0)),
+    ((0.5, 0.0, 0.0), (0.30, 0.02, 1.0)),  # stopped short
+    ((0.5, 0.0, 0.0), (-0.20, 0.0, 0.0)),  # within the slack
+    ((0.6, 0.0, 15.0), (0.6, 0.01, 15.2)),
+    # a base that meets something can be turned any way: open_the_door's drives into the door (the head pictures
+    # bear the turns out)
+    ((-0.5, 0.0, 0.0), (-0.33, -0.01, 25.9)),
+    ((1.2, 0.0, 0.0), (0.28, -0.17, 47.7)),
+    ((0.0, 0.5, 30.0), (0.04, 0.39, -28.0)),
+    ((0.0, -0.63, 0.0), (0.12, 0.39, -51.2)),  # swung about what it met
+    ((0.0, -0.73, 0.0), (0.40, -1.03, 36.8)),
+    ((0.0, 0.0, 90.0), (0.0, 0.0, 125.0)),
+])
+def test_a_reading_the_drive_can_have_made_stands(asked, read):
+    assert Od.implausible(asked, Od.BaseMove(*read, 40, 60)) is None
+
+
+def _with_held_box(grey, depth, cam):
+    """The picture with a box held in front of the camera (it rides along: the same pixels and depth whatever the
+    base does), fine-textured so its features outnumber the room's; and the box's middle in base_link."""
+    grey, depth = grey.copy(), depth.copy()
+    tex = np.random.default_rng(11).integers(0, 256, (30, 60)).astype(np.uint8)
+    y0, y1, x0, x1 = 230, 390, 140, 500
+    grey[y0:y1, x0:x1] = np.kron(tex, np.ones((6, 6), np.uint8))[: y1 - y0, : x1 - x0]
+    depth[y0:y1, x0:x1] = 0.8
+    u, v, z = (x0 + x1) / 2, (y0 + y1) / 2, 0.8
+    local = np.array([(u - cam.cx) / cam.fx * z, -(v - cam.cy) / cam.fy * z, -z])
+    return grey, depth, cam.pose[:3, :3] @ local + cam.pose[:3, 3]
+
+
+def test_what_a_hand_holds_is_left_out_of_the_reading():
+    """A tray in hand stood still in the head pictures while the room turned behind it, and the reading
+    said the base had not turned.  Left out around the holding hand, the room's points give the turn."""
+    cam = _Cam(_head_pose())
+    g0, d0 = _render(cam, _head_pose())
+    g1, d1 = _render(cam, _move(0.0, 0.0, 25.0) @ _head_pose())
+    g0, d0, box = _with_held_box(g0, d0, cam)
+    g1, d1, _ = _with_held_box(g1, d1, cam)
+    fooled = Od.estimate(Od._seen(g0, d0, cam, None), Od._seen(g1, d1, cam, None))
+    assert fooled is not None and abs(fooled.turn_deg) < 2.0  # the box's points win: "it did not turn"
+    info: dict = {}
+    move = Od.estimate(Od._seen(g0, d0, cam, None, info, held=[box]), Od._seen(g1, d1, cam, None, held=[box]))
+    assert info["off_held"] < info["off_body"]
+    assert move is not None and move.turn_deg == pytest.approx(25.0, abs=1.0)
+    assert math.hypot(move.forward, move.left) < 0.03

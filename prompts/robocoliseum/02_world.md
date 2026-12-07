@@ -11,8 +11,9 @@ tasks the base does not move; where it drives, see below):
   world frame does not turn with it.
 - Where the base drives on wheels (`robot.drive`; the task card says whether it does), the world
   frame moves with the base: after a drive, every point and Thing from before is off by the drive -
-  look, find and measure again before reaching. Nothing reads where the base got to: judge it from
-  the pictures. The arms ride along as they are, so a hand held out meets walls, door frames and
+  look, find and measure again before reaching. A drive's reply gives the move as the head pictures
+  before and after read it (section 3); check where the base got to in a picture before a precise
+  reach. The arms ride along as they are, so a hand held out meets walls, door frames and
   furniture first.
 - Where the task card lists the torso and the head (`robot.body`, `robot.head`), the torso leans
   forward and goes down or up, carrying both arms and the head camera: the hands move with it, down
@@ -47,7 +48,9 @@ The grasp point and the gripper's angles:
   left out, a move may arrive at yaw + 180 instead, the same grasp, when that way is shorter. Its
   result then says so and gives the new yaw; pass that yaw from then on (the wrist picture is then
   upside down). Once that gripper has closed, the yaw first asked is taken as the new one, so what
-  it holds is not turned half a turn. Otherwise the hand turns to exactly the angles asked.
+  it holds is not turned half a turn. Less steeply, it arrives half a turn round (roll + 180) only
+  when no path leads to the angles asked, and its result says so too; otherwise the hand turns to
+  exactly the angles asked.
 - Angles you leave out of a motion keep the ones you last asked for (after `home()`, the start
   pose's), not where a contact or a reach limit left the hand.
 
@@ -56,4 +59,5 @@ reaches less far. Pointing straight down it reaches less far out than tilted tow
 (`pitch` 45-60, `yaw` the point's heading from the shoulder), and tilted it does not reach in close.
 For things farther away, tilt the hand toward them or, where the torso turns, turn the waist.
 `robot.goto(..., dry_run=True)` says whether a pose is reachable and how many steps it takes,
-without moving anything (it is not a motion).
+without moving anything (it is not a motion); `robot.reach(arm, xyz)` lists, in one call, the angles
+the arm reaches a point with.

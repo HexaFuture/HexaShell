@@ -23,6 +23,8 @@ depth, so to_world takes a height or a second picture and measure() says that it
 
 from __future__ import annotations
 
+import dataclasses
+
 import math
 from typing import Any, Callable
 
@@ -36,15 +38,18 @@ from ...robot import results as R
 from ...vision import overlay
 from ...vision.rgbd import DepthView, spot
 from ..armhost import camera_checker
+from . import cloud
+from . import hidden as H
 from . import mask as M
 from . import obs as O
 from . import protocol as P
+from . import wuji
 from .footprint import SQUARE_ASPECT, even_extent, square_footprint
 from .link import NATIVE
 from .motion import RobotDriver
 
-PUBLIC = ("goto", "gripper", "hand", "home", "wait", "waist", "drive", "body", "head", "find", "measure",
-          "to_world", "to_pixel", "task", "state", "image", "look", "camera", "things")
+PUBLIC = ("goto", "gripper", "hand", "home", "wait", "waist", "drive", "body", "head", "reach", "tool", "find",
+          "measure", "to_world", "points", "to_pixel", "task", "state", "image", "look", "camera", "things")
 #: the calls that move the robot (each costs steps)
 MOTIONS = ("goto", "gripper", "hand", "home", "wait", "waist", "drive", "body", "head")
 check_cam = camera_checker(O.CAMERAS, {"left": "left_wrist", "right": "right_wrist", "hand_left": "left_wrist",
@@ -70,6 +75,18 @@ NO_DEPTH_MEASURE = ("measure() cannot work in this task: it reads sizes and plac
 NO_DEPTH_FIND = "find(cam, 'words') outlines a thing in a picture (its Mask's centroid and box are pixels); "
 
 
+@dataclasses.dataclass
+class Waited(R.Waited):
+    """A wait's result, with what the hands' readings showed meanwhile (a gripper's pads that close further or read
+    closed during a wait are told)."""
+
+    notes: list[str] = dataclasses.field(default_factory=list)
+
+    def __repr__(self) -> str:
+        return super().__repr__() + "".join(f"\n  note: {n}" for n in self.notes)
+
+    __str__ = __repr__
+
 def point_of(value) -> np.ndarray:
     """A world point from three numbers, a Spot, a Thing (its centre) or an ArmStatus (its grasp point)."""
     if isinstance(value, R.Thing):
@@ -87,6 +104,16 @@ def point_of(value) -> np.ndarray:
     if p.size != 3 or not np.all(np.isfinite(p)):
         raise Refused("a world point is three numbers (x, y, z) in metres")
     return p
+
+
+def points_or_point(value):
+    """goto's ``xyz``: one world point (:func:`point_of`), or a list of them (each three numbers, a Spot, a Thing or
+    an ArmStatus)."""
+    if isinstance(value, np.ndarray) and value.ndim == 2 or (
+            isinstance(value, (list, tuple)) and value
+            and isinstance(value[0], (list, tuple, np.ndarray, R.Thing, R.Spot, R.ArmStatus))):
+        return [point_of(v) for v in value]
+    return point_of(value)
 
 
 def _half_turn(deg: float) -> float:
@@ -349,20 +376,27 @@ class ColiseumHost:
 
     def _hands(self) -> dict:
         d = self.driver
-        return {arm: (d.grasp_pose(arm), d.squeezing(arm), d.holding(arm) is True, d.catches[arm])
+        return {arm: (d.grasp_pose(arm), d.squeezing(arm), d.carrying(arm), d.takes(arm))
                 for arm in self.driver.arms}
 
     def _carry(self, before: dict) -> None:
         """Tell the perception what a motion did with the hands (as RobotHost does): let go (the fingers
-        opened, what they held slipped out, or they closed anew) and closed on something."""
+        opened, what they carried slipped out, or they took something up anew) and took something up.  A
+        five-finger hand's catch is taken up at its first check with the hand raised, whether that check confirms it
+        or (tips', clamp's) withholds it, and carried from then on (RobotDriver.carrying, .takes, .squeezing): its
+        confirmation later takes up nothing more, and the same shape closed again on it lets nothing go while it
+        still catches, as a hold is kept (taken up only at the confirmation, a part measured again while withheld would
+        be taken up from where the measurement put it, and one set down unconfirmed left where the lift had left it;
+        let go at a close sent again, one carried on would be left where it closed again)."""
         d = self.driver
-        for arm, (start, squeezing, holding, caught) in before.items():
+        for arm, (start, squeezing, carrying, took) in before.items():
             opened = squeezing and not d.squeezing(arm)
-            anew = d.catches[arm] != caught
-            if opened or anew or (holding and d.holding(arm) is not True):
+            anew = d.takes(arm) != took
+            if opened or anew or (carrying and not d.carrying(arm)):
                 self.carry.released(start if opened else d.grasp_pose(arm), arm)
-            if anew and d.holding(arm) is True:
-                self.carry.grasped(d.grasp_pose(arm), arm, None)
+            if anew and d.carrying(arm):
+                # where the hand caught it: a catch taken up only after a lift is told after that lift
+                self.carry.grasped(d.catch_pose(arm), arm, None)
 
     # -- pictures ----------------------------------------------------------------------------------
     def _fresh(self, names) -> O.Frame:
@@ -421,13 +455,14 @@ class ColiseumHost:
 
     # -- motion ------------------------------------------------------------------------------------
     def _goto(self, arm, xyz=None, *, by=None, pitch=None, yaw=None, roll=None, grip=None, path="auto",
-              dry_run=False, contact=False, gentle=False, speed=None):
-        if isinstance(xyz, R.Thing) and self._before_drive(xyz):
-            raise Refused(f"{xyz!r} was measured before the robot drove, from where it stood then: measure it again")
-        moves = self._left(self.driver.goto(arm, None if xyz is None else point_of(xyz), by=by,
+              dry_run=False, contact=False, gentle=False, speed=None, tool=False):
+        for t in (xyz if isinstance(xyz, (list, tuple)) else [xyz]):
+            if isinstance(t, R.Thing) and self._before_drive(t):
+                raise Refused(f"{t!r} was measured before the robot drove, from where it stood then: measure it again")
+        moves = self._left(self.driver.goto(arm, None if xyz is None else points_or_point(xyz), by=by,
                                             pitch=_num(pitch, "pitch"), yaw=_num(yaw, "yaw"), roll=_num(roll, "roll"),
                                             grip=grip, path=path, dry_run=bool(dry_run), contact=bool(contact),
-                                            speed=speed))
+                                            speed=speed, tool=bool(tool)))
         many = isinstance(moves, list)
         listed = moves if many else [moves]
         text = "\n".join(str(m) for m in listed)
@@ -440,6 +475,17 @@ class ColiseumHost:
         if any(m.halt == "Blocked" for m in listed):
             raise CallFailed("Blocked", f"{text}\nthe move ran; the rest of the cell was skipped so you can look")
         return moves
+
+    def _reach(self, arm, xyz, *, pitch=None, yaw=None, roll=None):
+        if isinstance(xyz, R.Thing) and self._before_drive(xyz):
+            raise Refused(f"{xyz!r} was measured before the robot drove, from where it stood then: measure it again")
+        return self.driver.reach(arm, point_of(xyz), pitch=_num(pitch, "pitch"), yaw=_num(yaw, "yaw"),
+                                 roll=_num(roll, "roll"))
+
+    def _tool(self, arm, xyz=None, *, clear=False):
+        if isinstance(xyz, R.Thing) and self._before_drive(xyz):
+            raise Refused(f"{xyz!r} was measured before the robot drove, from where it stood then: measure it again")
+        return self.driver.tool(arm, None if xyz is None else point_of(xyz), clear=bool(clear))
 
     def _gripper(self, arm, opening):
         return self._dropped(self._left(self.driver.gripper(arm, opening)))
@@ -463,7 +509,7 @@ class ColiseumHost:
         steps = self.driver.wait(n)
         # a step's simulated time: the runtime's own on a native one (our rows are paced at row_s everywhere)
         step_s = P.STEP_S.get(getattr(self.link, "runtime", "isaac"), self.driver.row_s)
-        return self._left(R.Waited(steps=steps, step_s=round(step_s, 4)))
+        return self._left(Waited(steps=steps, step_s=round(step_s, 4), notes=self.driver.wait_notes()))
 
     def _waist(self, yaw=None, *, by=None):
         return self.driver.waist(yaw, by=by)
@@ -542,7 +588,77 @@ class ColiseumHost:
                 thing.notes.append(f"its footprint is about square: grip_yaw closes the fingers across a pair of its "
                                    f"faces (yaw {sq.grip_yaw - 90 if sq.grip_yaw > 0 else sq.grip_yaw + 90:.0f}: across "
                                    "the other pair), not across its corners")
+        if getattr(thing, "found", False):
+            self._partly_hidden(scene, thing)
         return thing
+
+    def _partly_hidden(self, scene, thing) -> None:
+        """The sides of a measured Thing that no camera saw past because the robot or the picture's edge was in the way
+        (:mod:`.hidden`, RoboDojo's check), as the switch says (:func:`.hidden.mode`): "show" adds the warning to the
+        Thing's, "log" (the default) only logs them, "off" does not look.  Not for a Thing a hand holds - one it
+        carries, or one the grasp point of a hand that holds is within hidden.HELD_GAP of, as RoboDojo's measurement
+        takes a held object: the fingers hide part of it anyway.  A side whose arm's hand is at the Thing (within
+        hidden.NEAR_HAND_M) is logged, not shown."""
+        how = H.mode()
+        if how == "off" or thing.id in getattr(scene, "carried", {}):
+            return
+        known = getattr(scene, "masks", {})
+        views = {cam: known[m.id][1] for cam, m in thing.masks.items() if getattr(m, "id", None) in known}
+        try:
+            if self._held_here(thing):
+                return
+            sides = H.hidden_sides(thing, views, arm_masks=self._arm_masks)
+            if sides:
+                H.near_hands(sides, thing, self._hand_points())
+        except Exception as exc:  # noqa: BLE001 - a warning, not worth the measurement
+            self.log({"kind": "partly_hidden_failed", "id": thing.id, "error": f"{type(exc).__name__}: {exc}"})
+            return
+        if not sides:
+            return
+        text = H.warning(sides)
+        if text is not None and how == "show":
+            thing.warning = text if not thing.warning else f"{thing.warning}; {text}"
+        self.log(H.event(thing, sides, text, how))
+
+    def _held_here(self, thing) -> bool:
+        """Whether a hand that holds something has its grasp point within hidden.HELD_GAP of the Thing's box
+        (:func:`.hidden.box_gap`): the Thing is in that hand (RoboDojo's Scene._support)."""
+        d = self.driver
+        for arm in d.arms:
+            if d.holding(arm) is True:
+                gap = H.box_gap(thing, d.grasp_pose(arm)[:3, 3])
+                if gap is not None and gap <= H.HELD_GAP:
+                    return True
+        return False
+
+    def _hand_points(self) -> dict[str, np.ndarray]:
+        """Per arm, its hand's points in base_link as the latest readings place them - the grasp point, and a
+        five-finger hand's fingertips, index finger's last link and palm (wuji.points), a gripper's tip: the hand
+        points of RobotDriver._arm_points - for the contact rule (hidden.NEAR_HAND_M)."""
+        d, frame = self.driver, self.frame
+        out = {}
+        for arm in d.arms:
+            end = frame.end_link(arm)
+            points = [np.asarray(d.grasp_pose(arm), float)[:3, 3]]
+            if d.dexterous:
+                points += [(end @ np.r_[v, 1.0])[:3] for v in wuji.points(arm, frame.effector(arm)).values()]
+            else:
+                hand = d.models[arm].hand
+                points.append(end[:3, 3] + end[:3, :3] @ (np.asarray(hand.approach_in_end, float) * hand.tip_reach))
+            out[arm] = np.array(points)
+        return out
+
+    def _arm_masks(self, view: DepthView, box: tuple[int, int, int, int]) -> dict[str, np.ndarray] | None:
+        """A picture's robot pixels by arm (:func:`.mask.robot_mask` of each arm alone) within the columns x0..x1 and
+        rows y0..y1 of ``box`` (x0, y0, x1, y1), when it is the latest request's picture (the arms are placed by that
+        request's readings); None for an older one."""
+        frame = self.frame
+        if view.frame_id != str(frame.seq):
+            return None
+        x0, y0, x1, y1 = box
+        depth = np.full(view.depth.shape, np.nan, np.float32)
+        depth[y0:y1, x0:x1] = view.depth[y0:y1, x0:x1]
+        return {arm: M.robot_mask(view.camera, depth, {arm: shape}) for arm, shape in M.frame_arms(frame).items()}
 
     @staticmethod
     def _even_out(scene, thing) -> None:
@@ -583,6 +699,20 @@ class ColiseumHost:
         if notes:
             note = "; ".join(notes)
             found.warning = note if found.warning is None else f"{found.warning}; {note}"
+        return found
+
+    def _points(self, cam, region, *, step=cloud.STEP_DEFAULT):
+        cam = check_cam(cam)
+        if self.native:
+            raise Refused("points(cam, region) reads the depth picture, and this task's cameras give no depth "
+                          "pictures: " + NO_DEPTH_PLACE)
+        views = self.views([cam])
+        if cam not in views:
+            raise Refused(f"no {cam} picture now")
+        found = cloud.points_of(views[cam], region, step=step)
+        moved = self._moved_since_shown(cam, views[cam])
+        if moved:
+            found.notes.append(moved)
         return found
 
     def _moved_since_shown(self, cam: str, view: DepthView | None) -> str | None:

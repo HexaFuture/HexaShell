@@ -12,17 +12,23 @@ request.
 Episodes: our runs play one episode each.  The benchmark ends it when every stage is met or a stage runs out
 of steps (it then drops the rest of our chunk and sends a request with ``episode_done``), or when a reply
 carries ``episode_done`` with its rows: it plays them, then ends the episode the normal way (verified:
-the result is a regular one, ``code`` 0).  So when our side is done, :meth:`EpisodeLink.conclude` sends one
-held chunk of ``CONCLUDE_ROWS`` rows with ``episode_done`` (one dispatch).  An episode is over at whichever
+the result is a regular one, ``code`` 0).  Our side does not end an Isaac episode itself (below: waiting for the
+simulator's end); where it does, :meth:`EpisodeLink.conclude` sends one held chunk of ``CONCLUDE_ROWS`` rows with
+``episode_done`` (one dispatch).  An episode is over at whichever
 comes first: a request with ``episode_done``; a request whose instruction or ``episode_idx`` differs from the
 episode's; the results file holding one more entry; the connection closing.  The agent2act no-action
 termination is never used: the runner then records the episode as invalid.
 
-Waiting for the simulator's end (``EpisodeLink.linger``, set for the tasks the online agent lists): when our
-side is done, the replies carry no ``episode_done``; each is one held chunk of ``LINGER_ROWS`` rows (one
-dispatch), so the simulator plays held rows until it ends the episode itself (every stage met, or a stage out of
-steps; it drops the rest of the chunk).  After ``LINGER_REPLIES`` such replies the normal conclusion goes.
-Isaac only (the native runtimes cap their rows).
+Waiting for the simulator's end (``EpisodeLink.linger``; every Isaac episode, ``HOLD_UNTIL_SIM_ENDS``; earlier
+versions only insert_straw_into_milk_tea_cup online): when our side is done (the model
+called finish, or its replies, time or gateway ran out), the replies carry no ``episode_done``; each is one held
+chunk of ``LINGER_ROWS`` rows (one dispatch), so the simulator plays held rows until it ends the episode itself
+(every stage met, or a stage out of steps; it drops the rest of the chunk) - as a policy that never sends
+``episode_done`` would.  After ``LINGER_REPLIES`` such replies, or ``LINGER_S`` after our side was done, the
+normal conclusion goes.  Isaac only (the native runtimes cap their rows and end by their own rules).  Why: a
+result left still is often credited hundreds of steps after the last motion (in a test run, bearing and keycap
+episodes that held 300-450 rows after it passed 18 of 18 with earlier notes; with 0-30 rows and then the 30 held
+rows of the conclusion, 0 of 18), so ending at once threw away results the model had reached.
 
 While the model thinks there is no action: the local simulator waits for the reply without a limit, and
 physics goes on with the last targets held.  The online platform may limit a reply's time (Season I: 120 s);
@@ -73,10 +79,24 @@ MIN_HOLD_S = 2.0
 UNKNOWN_ARRIVAL_S = 90.0
 #: rows of the chunk that ends an episode (with episode_done; the simulator plays them first)
 CONCLUDE_ROWS = 30
+#: our side never ends an Isaac episode itself: when it is done, held chunks until the simulator ends it
+#: (``EpisodeLink.linger``; see the module text)
+HOLD_UNTIL_SIM_ENDS = True
 #: waiting for the simulator's end: rows of one held chunk without episode_done (more than a stage's steps), and
-#: how many such replies go before the normal conclusion
+#: how many such replies go, at most, and for how long after our side was done, before the normal conclusion
+#: (a slow scene plays 1000 rows in 1-10 minutes)
 LINGER_ROWS = 1000
 LINGER_REPLIES = 3
+LINGER_S = 600.0
+#: online, depth after every motion unless it comes slowly (tunnel ``--depth adaptive``, ``EpisodeLink.watch_depth``):
+#: a request with depth that came more than DEPTH_SLOW_S later than its rows explain, DEPTH_SLOW_TIMES times in a
+#: row, switches the episode to depth only when the perception needs it (``depth_slow``).  Rows explain a request's
+#: time at the episode's lowest seconds per row over chunks of at least DEPTH_RATE_ROWS rows.  In a full online run
+#: (depth only when needed) a request with depth came 1.6-5.9 s after a one-row hold (median by board; p99 8-17 s,
+#: 57 s with the five-finger hands' 13 MB), one without in 0.4-1.0 s
+DEPTH_SLOW_S = 20.0
+DEPTH_SLOW_TIMES = 2
+DEPTH_RATE_ROWS = 20
 #: seconds to wait for an ended episode's entry in evaluate_ret
 VERDICT_S = 300.0
 #: ... by runtime: a libuipc episode is scored by a stream scorer that may still be catching up when the
@@ -296,9 +316,18 @@ class EpisodeLink:
         self.ended = False
         self.abandoned: str | None = None
         self.concluding = False
+        #: when our side was done (time.monotonic())
+        self.concluding_t: float | None = None
         self.concluded = False
         #: when our side is done, hold until the simulator ends the episode instead of sending episode_done
-        self.linger = False
+        self.linger = HOLD_UNTIL_SIM_ENDS and runtime not in NATIVE
+        #: online (``--depth adaptive``): watch how late requests with depth come (DEPTH_SLOW_S); ``depth_slow``
+        #: once they came slowly, after which motions ask for no depth (the perception holds for it when needed)
+        self.watch_depth = False
+        self.depth_slow = False
+        self._rate: float | None = None
+        self._slow_run = 0
+        self._last_rows: int | None = None
         self._verdict: dict | None = None
         #: the k-th episode this run's benchmark ended (its entry in evaluate_ret), once it ended
         self.result_index: int | None = None
@@ -317,6 +346,8 @@ class EpisodeLink:
                 self._seq = frame.seq
                 self.stats["requests"] += 1
                 self.stats["depth_requests"] += int(bool(frame.depth))
+                if self.watch_depth and not self.depth_slow and self._last_rows:
+                    self._watch_depth(spent_s, self._last_rows, bool(frame.depth))
                 self._cv.notify_all()
             deadline = None if self.hold_s is None else t0 + hold_after(self.hold_s, spent_s, self.reply_limit_s)
             while True:
@@ -328,7 +359,8 @@ class EpisodeLink:
                     kind = "action"
                     break
                 if (self.concluding and self.linger and self.runtime not in NATIVE and not (self.ended or self.abandoned)
-                        and self.stats["linger_replies"] < LINGER_REPLIES):
+                        and self.stats["linger_replies"] < LINGER_REPLIES
+                        and time.monotonic() - (self.concluding_t or time.monotonic()) < LINGER_S):
                     rows, need, kind = [copy_row(self.command)] * LINGER_ROWS, False, "linger"
                     self.stats["linger_replies"] += 1
                     self._sent(rows)
@@ -365,6 +397,22 @@ class EpisodeLink:
         self.command = copy_row(rows[-1])
         self.stats["dispatches"] += 1
         self.stats["rows"] += len(rows)
+        self._last_rows = len(rows)
+
+    def _watch_depth(self, took_s: float, rows: int, depth: bool) -> None:
+        """A request came ``took_s`` after our reply of ``rows`` rows (``depth``: with the depth pictures): the
+        episode's seconds per row, and whether requests with depth come slowly (DEPTH_SLOW_S)."""
+        if rows >= DEPTH_RATE_ROWS:
+            rate = took_s / rows
+            self._rate = rate if self._rate is None else min(self._rate, rate)
+        if not depth:
+            return
+        late = took_s - rows * (self._rate or 0.0)
+        self._slow_run = self._slow_run + 1 if late > DEPTH_SLOW_S else 0
+        if self._slow_run >= DEPTH_SLOW_TIMES:
+            self.depth_slow = True
+            self.hold_depth = False
+            self.stats["depth_slow_at_rows"] = self.stats["rows"]
 
     def end(self, frame: O.Frame | None, result_index: int) -> None:
         """The benchmark ended the episode (``frame``: its request with episode_done; None: the episode
@@ -447,6 +495,8 @@ class EpisodeLink:
         """Nothing more to send: the next reply is the held chunk with episode_done (with ``linger``: held chunks
         without it, until the simulator ends the episode)."""
         with self._cv:
+            if self.concluding_t is None:
+                self.concluding_t = time.monotonic()
             self.concluding = True
             self._pending = None
             self._cv.notify_all()

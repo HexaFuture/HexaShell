@@ -43,6 +43,27 @@ SKILLS = ROOT / "skills" / "robocoliseum"
 #: chunk, then judges the episode and writes its verdict
 VERDICT_CAP_S = 900.0
 
+#: the finish tool of this bench (runtime.episode.TOOLS has the shared one): what finish does here - the robot holds
+#: still until the benchmark ends the episode (link.HOLD_UNTIL_SIM_ENDS) - and a status for a task that looks done.
+#: The shared text ("the episode ends by itself the moment the task is complete") had the model read an episode
+#: still running a little after its last motion as a sign that the task was not done (in a test run: rework, or
+#: finish(keep_partial) at once)
+FINISH_TOOL = {"type": "function", "function": {
+    "name": "finish",
+    "description": ("End your part of the episode: from then on the robot holds its last pose, still, until the "
+                    "benchmark ends the episode, and the scene is judged as it stands. Call it when the task is done "
+                    "as far as you can see, or when nothing you can still do would raise the score."),
+    "parameters": {"type": "object", "properties": {
+        "status": {"type": "string", "enum": ["done", "no_budget", "stuck", "keep_partial"],
+                   "description": ("done: the task is done as far as you can see; no_budget: what is left cannot "
+                                   "cover another attempt; stuck: no way forward; keep_partial: more attempts would "
+                                   "risk the partial result.")},
+        "summary": {"type": "string", "description": "What was achieved and what is missing."}},
+        "required": ["status", "summary"]}}}
+NUDGE = ("The episode is still running. Continue with the python tool, or call finish when the task is done as far "
+         "as you can see or nothing you can still do would raise the score.")
+FINISHED = "Finishing: the robot holds its last pose, still, until the benchmark ends the episode."
+
 CAMERA_WORDS = {"head": "on the head, looking down at the work area in front of the robot",
                 "left_wrist": "on the left gripper, looking along its fingers",
                 "right_wrist": "on the right gripper, looking along its fingers"}
@@ -158,6 +179,31 @@ def native_time_line(runtime: str) -> str:
             f"each cell say {left}. {pause}")
 
 
+#: the card's typical motions (motion.RobotDriver.typical_steps), in this order
+TYPICAL_WORDS = (("line", "a 10 cm straight move"), ("close", "a full close of the gripper"), ("open", "a full open"),
+                 ("waist", "a 20-degree waist turn"), ("drive", "a 0.3 m drive"), ("turn", "a 45-degree turn of the base"),
+                 ("lean", "leaning the torso 20 degrees further"), ("head", "a 20-degree turn of the head"))
+
+
+def steps_line(driver) -> str | None:
+    """The card's line on the steps of typical motions in this scene (fixed numbers in the prompt would be one
+    robot's at 120 Hz), or None when none can be worked out."""
+    try:
+        steps = driver.typical_steps()
+    except Exception:  # noqa: BLE001 - a card line, not worth the episode
+        return None
+    parts = []
+    for key, words in TYPICAL_WORDS:
+        if not steps.get(key):
+            continue
+        held = steps.get(key + "_held")
+        parts.append(f"{words} {steps[key]}" + (f" ({held} with something held)" if held and held != steps[key] else ""))
+    if not parts:
+        return None
+    return ("- Steps of a few motions in this scene (every result prints its own; a move that also turns the hand "
+            "far takes more): " + ", ".join(parts) + "; wait(n) n.")
+
+
 def robot_lines(frame, driver) -> list[str]:
     """The card's facts of this robot: the grippers, the wrist cameras, the shoulders and reach, the head
     camera, and the floor when the base frame is not on it."""
@@ -208,14 +254,17 @@ def robot_lines(frame, driver) -> list[str]:
                      f"{head.width} x {head.height}.")
     if driver.mobile:
         lines.append("- Base: wheels that drive it any way on the floor and turn it on the spot (robot.drive). The "
-                     "world of the robot calls is the base's own and moves with it; nothing reads where the base "
-                     "got to - judge it from the pictures.")
+                     "world of the robot calls is the base's own and moves with it; a drive's reply gives the move "
+                     "as the head pictures before and after read it - check it in a picture before a precise reach.")
         lines += body_lines(frame, driver)
     if native:
         lines.append(native_time_line(runtime))
     else:
         lines.append(f"- Time: one step (one command row) is about {1000 * driver.row_s:.0f} ms of simulated time "
                      f"in this scene (its physics runs at {driver.physics_hz} Hz).")
+    steps = steps_line(driver)
+    if steps:
+        lines.append(steps)
     if words.base_z:
         lines.append(f"- Heights: z 0 is this robot's base, {words.base_z:.2f} m above the floor (the floor is at "
                      f"z {-words.base_z:.2f}); measure the table's height, do not assume it.")
@@ -453,6 +502,18 @@ class ColiseumSession(Session):
                 "score": v.get("score"), "progress": v.get("progress"), "valid": v.get("valid"),
                 "dispatches": v.get("dispatches")}
 
+    # -- what the model is told about finishing (FINISH_TOOL) ------------------------------------
+    def tools(self) -> list[dict]:
+        from ...runtime.episode import TOOLS
+
+        return [t for t in TOOLS if t["function"]["name"] != "finish"] + [FINISH_TOOL]
+
+    def nudge_text(self) -> str:
+        return NUDGE
+
+    def finished_text(self) -> str:
+        return FINISHED
+
     def report(self, finish: dict | None) -> dict[str, Any]:
         host = self.host
         out: dict[str, Any] = {"link": dict(self.link.stats)}
@@ -489,4 +550,6 @@ class ColiseumSession(Session):
         if n == self._noted:
             return None
         self._noted = n
+        if self.step is None and self.host is not None:  # Isaac: the steps sent too (native: the status line's)
+            return f"robot motions so far in this episode: {n} ({self.host.driver.rows} steps)"
         return f"robot motions so far in this episode: {n}"

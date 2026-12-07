@@ -364,6 +364,19 @@ def test_gateway_waits_out_billing():
             raise AssertionError("expected a GatewayError")
         except llm.GatewayError as exc:
             assert exc.kind == "refused"
+        # a gateway's empty account answered with 402 "insufficient credits": waited out as well
+        llm.BILLING_WAIT = 900.0
+        poor = (402, None, '{"error": {"message": "Your account or API key has insufficient credits. Add more '
+                           'credits and retry the request.", "type": "upstream_error", "param": "", "code": "402"}}')
+        answers[:] = [poor, poor, ok]
+        reply = gw.ask([], [], deadline=time.monotonic() + 30)
+        assert reply.text == "hi" and reply.attempts == 3
+        answers[:] = [(402, None, '{"error": {"message": "payment required"}}')]
+        try:
+            gw.ask([], [], deadline=time.monotonic() + 30)
+            raise AssertionError("expected a GatewayError")
+        except llm.GatewayError as exc:
+            assert exc.kind == "refused" and exc.status == 402
     finally:
         llm.BILLING_PAUSE, llm.BILLING_WAIT = saved
         gw.close()

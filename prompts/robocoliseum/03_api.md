@@ -10,11 +10,15 @@ motion is done:
 |---|---|---|
 | `robot.goto(arm, xyz, pitch=, yaw=, roll=, grip=, path='auto')` | moves the grasp point to `xyz` with those angles (`path`: 'auto' a straight line, else a joint swing close to it; 'line'; 'swing' any curve); `grip` ('open', 'close' or 0..1) starts as the move starts: open on the approach with it, but let go of a held object with `gripper` once there | Move |
 | `robot.goto(arm, by=(dx, dy, dz))` | moves relative to where it is (with `xyz` too: relative to `xyz`) | Move |
+| `robot.goto(arm, [p1, p2, ...], pitch=, yaw=, roll=)` | one motion through the points (up to 40): to `p1` as above, then a straight line on to each next point, the hand keeping its angles, slowing near each point (a stroke, a wipe, a way round); no `by=` or `grip=`; not executed if any leg cannot be | Move |
 | `robot.goto('both', by=(dx, dy, dz))` | both hands together by the same offset, along straight lines, keeping their angles (a load held in both hands); nothing else is given with 'both' | [Move, Move] |
 | `robot.goto(..., dry_run=True)` | only checks: reachable or not, path, steps (not whether something is in the way); nothing moves, not a motion | Move |
+| `robot.reach(arm, xyz, pitch=, yaw=)` | which angles the arm reaches a point with: per pitch the yaws (at roll 0) and the steepest - the arm alone, not the line there nor what is in the way; nothing moves, not a motion | Reach |
 | `robot.goto(..., contact=True)` | for a press, push or pull meant to meet resistance: it raises no `Blocked` | Move |
-| `robot.gripper(arm, opening)` | 'open', 'close' or 0..1 (1 = fully open; the task card gives the gap at each opening); on five-finger hands the opening of a pinch or a wrap | Grip (Hand) |
-| `robot.hand(arm, shape, opening, fingers=)` | where the task card lists five-finger hands: sets a hand's shape - 'flat', 'pinch', 'wrap' or 'point' -, a pinch's or a wrap's opening (as `gripper`), and single fingers (`fingers={'thumb': 0..1 curl, or its four joint angles in degrees}`); the arm stays, and the grasp point `goto` places becomes the shape's working point (the task card gives each) | Hand |
+| `robot.goto(..., speed=0.05)` | the grasp point at most that fast (m/s, 0.01 to 1.2), for an even pace along a stroke, a pour or a slide; a slower move takes more steps (the result gives them) | Move |
+| `robot.tool(arm, xyz)` | makes a point on what the hand holds (a pen's tip, a jug's lip, measured now) the hand's tool point; cleared once the hand lets go or loses it; not a motion | text |
+| `robot.goto(arm, xyz, ..., tool=True)` | puts the tool point at `xyz` (or moves it `by=`, or through a list of points) along straight lines, the hand at the angles asked turning about it | Move |
+| `robot.gripper(arm, opening)` | 'open', 'close' or 0..1 (1 = fully open; the task card gives the gap at each opening) | Grip |
 | `robot.home(arm='both')` | lifts (if low) and swings back to the start pose; grippers unchanged; with 'both' the waist (where the torso turns) turns back to the start too, and the torso's posture (`robot.body`) returns to the start's; the head stays | Homing |
 | `robot.wait(n)` | holds everything still for n steps (n <= 150) | Waited |
 | `robot.waist(yaw=)`, `robot.waist(by=)` | where the torso turns (the task card says): turns it to that heading (0 = the start's) or by that much, + to the left; both arms and the head camera turn with it, keeping their joints | text |
@@ -33,6 +37,7 @@ new one):
 | `robot.find(cam, points=[(x, y), ...], labels=[1, 0, ...])`, `box=(x0, y0, x1, y1)` | outline from several points (1 = on the object, 0 = not on it) or a box | list of Mask |
 | `robot.measure(target)` | 3-D position, top, size and grasp angle of one object from the depth pictures; `target` is words, a Mask, `(cam, (x, y))`, a list of Masks of the same object in different cameras, or a Thing measured before | Thing |
 | `robot.to_world(cam, (x, y))` | the point seen at a pixel, from the depth picture; `z=` or `pair=(cam2, (x2, y2))` (section 4) | Spot |
+| `robot.points(cam, region, step=4)` | the world points of a region of the depth picture in one call: a box (x0, y0, x1, y1), a Mask, a Thing or a bool array; every `step`-th pixel, those without depth and the robot's own left out | Points (.xyz, .px) |
 | `robot.to_pixel(xyz, cam)` | where a world point appears in a camera's picture now, or None | (x, y) |
 
 Reading - no steps used:
@@ -42,7 +47,7 @@ Reading - no steps used:
 | `robot.task` | the instruction, the start poses and the benchmark's own description of the task, step by step |
 | `robot.state()` | both arms: grasp point, angles, gripper, holding, distance from the start pose. One arm: `robot.state().left` - `.at`, `.angles`, `.gripper`, `.holding` |
 | `robot.image(cam)` | the latest picture as an RGB numpy array (height, width, 3) |
-| `robot.camera(cam)` | a camera's focal length, centre and pose now |
+| `robot.camera(cam)` | a camera's focal length, centre and pose now: `.width`, `.height`, `.focal_px`, `.center_px`, `.position`, `.rotation` (camera to world; it looks along its -z) |
 | `robot.things` | every object measured so far (the latest measurement of each) |
 
 Results print as one line or a few, with problems first. Their fields can be used in code:
@@ -58,28 +63,22 @@ runs to its end; one that ends 2 cm or more behind its command raises `Blocked`
 (`Move left: BLOCKED — at ...`): it is pressing on something - an object, the table, the other arm
 or the robot's own body - and keeps pressing until the next motion; the rest of the cell does not
 run, so you can look.
-What the gripper held slipping out on the way raises `Dropped`. `short of target`: it ended off the
-target by the distance the line gives (no error raised); a note says when something stopped it short
-(after `contact=True` a push that met what it pushes on ends so, and keeps pressing on it).
+What the gripper held slipping out on the way raises `Dropped` (its pads then read closed); pads that
+closed further but stay apart get a note instead: it still holds, but what it holds may have moved in
+the fingers. `short of target`: it ended off the target by the distance the line gives (no error
+raised); a note says when something stopped it short (after `contact=True` a push that met what it
+pushes on ends so, and keeps pressing on it).
 
 ```
-Grip right: closed on something ~3.0 cm wide (holding)  40 steps
+Grip right: closed on something ~3.0 cm wide (holding)  55 steps
 ```
 `.holding` (True: the fingers stopped on something; False: closed fully - nothing between them, or
 something very thin; None after an open), `.width_m` (the gap between the pads; on something held it
 reads lower than the object's own size, by up to about 1.5 cm), `.opening`.
 
 ```
-Hand right: pinch, opening 0.00 (it was flat)  24 steps
-```
-Five-finger hands: `.holding` (True: the holding fingers stopped on something - a pinch's thumb and
-index, at least two of a wrap's four; False: they closed on nothing; None for flat and point),
-`.touching` (fingers stopped short of where they were sent), `.shape`, `.opening`, `.at` and
-`.angles` (the grasp point now).
-
-```
 Home: left home, right home  45 steps
-Waited 30 steps (1.00 s)
+Waited 30 steps (0.50 s)
 Waist: yaw 20° from the start's (+20°), 32 steps; the arms turned with it: left grasp point now (...); right grasp point now (...)
 Drove: asked forward 0.30 m, left 0.00 m, turned +0°; the head pictures before and after read forward 0.29 m, left 0.01 m, turned +0° (212 of 380 matched points agree), 60 steps. The world of the robot calls moved with the base (...)
 ```
@@ -104,6 +103,8 @@ object is not found it prints `NOT FOUND` with the reason, and `.center` raises 
 Mask#7 head 'red block' score 0.91  centroid (412, 233)  box (391, 210)-(433, 258)  1520 px
 Spot (0.604, 0.031, 0.731) from head (320, 300) on the depth picture  (~2.1 mm per pixel)
 ```
+When no point can be read at that pixel, a Spot prints `NONE` with the reason, its `.xyz` is None and
+unpacking it raises NotFound.
 A Spot is a point: `.xyz` (also `spot[0]`, `x, y, z = spot`, or pass the Spot itself as a target),
 `.mm_per_px`, `.gap_mm` (with `pair=`).
 

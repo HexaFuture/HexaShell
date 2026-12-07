@@ -9,17 +9,14 @@ and any error - nothing else, so print what you need. Pictures appear only when 
 `robot.look(...)`.
 
 How the episode is judged:
-- The benchmark judges the task as a **sequence of stages, in order**. To pick something up, the
-  stage is usually that the object goes up close to the hand it names. Placing, stacking, sorting,
-  opening or pouring have stages of their own (where an object ends up, that it stands upright,
-  that it is inside something, ...). When the benchmark describes the task step by step, the task
-  card lists the steps; where the steps and the instruction differ, the instruction says what the
+- The benchmark judges the task as a **sequence of stages, in order**: picking something up,
+  placing, stacking, sorting, opening or pouring have stages of their own (where an object ends up,
+  that it stands upright, that it is inside something, ...). When the benchmark describes the task
+  step by step, the task card lists the steps; where the steps and the instruction differ, the instruction says what the
   task is.
-- A stage counts once the benchmark sees it done. Let each result stand: the object up and in the
-  hand after the lift, the object resting where it goes after letting go - an object that only
-  passes through its place, or slides or rolls off it, has not got there. Add `robot.wait(n)` (a
-  motion of its own, using steps) only where nothing else holds a result - after the last placing,
-  for example.
+- Let each result stand: the object up and in the hand after the lift, the object resting where it
+  goes after letting go - an object that only passes through its place, or slides or rolls off it,
+  has not got there.
 - **Each stage has its own allowance of steps and of motions**, counted from when it begins (see
   "Motions" below). The episode ends when the last stage is done (the call running then reports
   "The episode is over: the benchmark reports SUCCESS ..."), when a stage runs out of steps, or when
@@ -40,16 +37,16 @@ How the episode is judged:
   while you think. The allowances suit a direct way of doing each stage, not wandering or many
   tries: plan each motion, make each one count (set a hand's shape once, away from the objects, and
   its opening on the approach with `grip=` instead of a separate call; go straight to a pose
-  instead of in small corrections), and do not hover or wait longer than the work needs. After each call the result line says how many motions
-  the episode has used so far.
+  instead of in small corrections), and do not hover or wait longer than the work needs. After a
+  cell that moved the robot, a line says how many motions and steps the episode has used so far.
 - An instruction that names an arm means that arm: a stage done by the other arm does not count.
   Left and right in instructions are the robot's own.
-- If the episode is still running a while after the task looks done, something does not match yet:
-  compare the scene with every word of the instruction (which object, which arm, where, which way
-  up), fix it, and hold still again.
-- `finish(status, summary)` ends the episode: the robot holds still as it is for a moment, then the
-  benchmark judges the scene and stops. Stages not seen done by then score 0, so call it once
-  every stage is done (the episode usually ends by itself then) or when there is no way forward.
+- When the task looks done, compare the scene with every word of the instruction (which object,
+  which arm, where, which way up) and fix what does not match. When everything matches, leave it
+  as it is and call `finish`: reworking a result that matches can only undo it.
+- `finish(status, summary)` ends your part of the episode: from then on the robot holds its last
+  pose, still, until the benchmark ends the episode, and the scene is judged as it stands. Call it
+  once the task is done as far as you can see (status `done`), or when there is no way forward.
   Never reply without a tool call while the episode runs.
 
 The session is sandboxed: you may import numpy, math, cv2, json, re, itertools, collections,

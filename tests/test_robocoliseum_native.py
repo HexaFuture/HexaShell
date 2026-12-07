@@ -163,6 +163,8 @@ def test_pack_per_runtime():
 def test_conclusion_per_runtime():
     for rt, n in (("isaac", L.CONCLUDE_ROWS), ("newton", 0), ("mujoco", 0)):
         ep = L.EpisodeLink(0, _frame(), runtime=rt)
+        assert ep.linger == (rt == "isaac")  # our side never ends an Isaac episode (link.HOLD_UNTIL_SIM_ENDS)
+        ep.linger = False
         ep.conclude()
         rows, _, kind = ep.serve(None)
         assert kind == "conclude" and len(rows) == n and ep.stats["dispatches"] == (1 if n else 0)
@@ -171,6 +173,29 @@ def test_conclusion_per_runtime():
     ep.conclude()
     rows, _, kind = ep.serve(None)
     assert kind == "conclude" and len(rows) == P.EPISODE_ROWS["libuipc"] - 900 and ep.stats["dispatches"] == 1
+
+
+def test_isaac_holds_until_the_simulator_ends_the_episode(monkeypatch):
+    """When our side is done, an Isaac episode gets held chunks without episode_done (one dispatch each), at most
+    LINGER_REPLIES of them and only within LINGER_S of the end of our side; then the normal conclusion."""
+    ep = L.EpisodeLink(0, _frame(), runtime="isaac")
+    ep.conclude()
+    for i in range(L.LINGER_REPLIES):
+        rows, need, kind = ep.serve(None)
+        assert kind == "linger" and len(rows) == L.LINGER_ROWS and not need and ep.stats["dispatches"] == i + 1
+    rows, _, kind = ep.serve(None)
+    assert kind == "conclude" and len(rows) == L.CONCLUDE_ROWS
+    # past LINGER_S (a slow scene): the conclusion at once
+    ep = L.EpisodeLink(0, _frame(), runtime="isaac")
+    ep.conclude()
+    assert ep.serve(None)[2] == "linger"
+    ep.concluding_t -= L.LINGER_S + 1.0
+    assert ep.serve(None)[2] == "conclude" and ep.stats["linger_replies"] == 1
+    # switched off: the conclusion at once
+    monkeypatch.setattr(L, "HOLD_UNTIL_SIM_ENDS", False)
+    ep = L.EpisodeLink(0, _frame(), runtime="isaac")
+    ep.conclude()
+    assert not ep.linger and ep.serve(None)[2] == "conclude"
 
 
 def test_hold_before_the_native_limit():
@@ -447,6 +472,10 @@ def test_to_world_on_a_native_runtime_takes_a_height_or_a_second_picture(runtime
     assert no_depth.value.kind == "ValueError"
     assert "no depth" in no_depth.value.text and "z=h" in no_depth.value.text and "pair=" in no_depth.value.text
     assert "picture now" not in no_depth.value.text
+    # robot.points reads the depth picture too
+    with pytest.raises(CallFailed) as no_points:
+        host.dispatch("points", ("head", (300, 280, 340, 320)), {})
+    assert "points(cam, region) reads the depth picture" in no_points.value.text and "z=h" in no_points.value.text
 
 
 def test_measure_on_a_native_runtime_says_why_it_cannot_and_what_works():
@@ -724,14 +753,24 @@ def test_parse_reads_the_simulated_time():
 
 # -- the hands' messages (E4) ----------------------------------------------------------------------------------
 @pytest.mark.parametrize("runtime", ["isaac", "mujoco"])
-def test_the_note_on_fingers_held_apart_is_isaac_s(runtime):
+def test_fingers_held_apart_are_not_a_grasp_on_isaac_only(runtime):
     # native finger drives lag: an empty close reads its pads 1.0-1.2 cm apart there, so a wide gap tells nothing
     link, host = _moving_host(runtime)
     link.pinch = {"right": 0.02}
     host.dispatch("hand", ("right", "pinch"), {})
     res = host.dispatch("hand", ("right",), {"opening": 0.0})
+    # 2 cm between pads closed to 0 holds (the bound is the widest pinch, 3.0 cm, not the opening's gap)
     assert res.holding is True and abs(res.gap_m - 0.02) < 0.002 and "holding: the thumb and index" in str(res)
-    assert ("something holds the fingers apart" in str(res)) == (runtime == "isaac")
+    assert "not a grasp" not in str(res) and "apart" not in str(res).replace("cm apart)", "")
+    # the pads held 13 cm apart (as in a flat hand): not a grasp on Isaac, where the gap tells
+    host.dispatch("hand", ("right",), {"opening": 1.0})
+    flat = wuji.FLAT.joints("right", 1.0)
+    link.pinch = {}
+    link.stuck = {"right": {f: flat[wuji.FIRST[f]:wuji.FIRST[f] + 4] for f in ("thumb", "index")}}
+    res = host.dispatch("hand", ("right",), {"opening": 0.0})
+    isaac = runtime == "isaac"
+    assert ("not a grasp: the thumb and index stopped with their pads" in str(res)) == isaac
+    assert res.holding is (None if isaac else True)
 
 
 @pytest.mark.parametrize("runtime", ["libuipc", "newton"])
@@ -920,17 +959,19 @@ def _right_line_rises_at_most(d, most: float) -> None:
     d._line = planned
 
 
-def test_an_isaac_two_hand_move_refused_for_one_hand_keeps_its_words():
+def test_an_isaac_two_hand_move_refused_for_one_hand_says_which_can_go_too():
+    """On Isaac too (without it, 23 of 42 next two-hand moves were refused again with the bare words)."""
     from hexashell.kernel.host import CallFailed
 
     link, host = _moving_host("isaac")
     _right_line_rises_at_most(host.driver, 0.04)
     with pytest.raises(CallFailed) as refused:
         host.dispatch("goto", ("both",), {"by": (0.0, 0.0, 0.10)})
-    lines = refused.value.text.splitlines()
-    assert refused.value.kind == "NotExecuted" and len(lines) == 3 and not link.chunks
-    assert lines[0].startswith("Move left: NOT executed") and lines[1].startswith("Move right: NOT executed")
-    assert lines[2] == "  note: the right hand cannot move along that straight line from here"
+    text = refused.value.text
+    assert refused.value.kind == "NotExecuted" and not link.chunks
+    assert "  note: the right hand cannot move along that straight line from here" in text
+    assert "the left hand's own line is free: goto('left', by=(0.000, 0.000, 0.100)) moves it alone" in text
+    assert re.search(r"together both hands can go \d+ of the 10 cm: goto\('both', by=\(", text)
 
 
 @pytest.mark.parametrize("runtime", ["libuipc", "newton", "mujoco"])

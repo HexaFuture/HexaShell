@@ -10,7 +10,8 @@ How motions run:
 - A pose that cannot be reached is not executed: the result says why and what the arm reaches
   instead (the fingers a quarter turn round, the hand tilted toward the point or from the other
   side, another yaw that a straight line leads to, a point on the way there). Take one of those
-  rather than resending the same numbers or trying angles one by one. A pose the arm misses by at
+  rather than resending the same numbers or trying angles one by one: `robot.reach(arm, xyz)`
+  gives every angle the arm reaches a point with in one call. A pose the arm misses by at
   most about 1 cm and 3 degrees is accepted: it goes to the closest pose it reaches, and the
   result says so.
 - A motion is sent whole and runs to its end; nothing stops it halfway. `BLOCKED` means the arm
@@ -19,12 +20,11 @@ How motions run:
   means what the hand held slipped out on the way: look where it went.
 - Only one arm moves at a time (except `goto('both', by=...)`); the other holds its pose, and a
   closed gripper keeps squeezing.
-- Motions are brisk and slow down over their last few centimetres: a 10 cm straight move takes about
-  15 steps, from the start pose to above an object 20-60, a full close or open of the gripper 40,
-  `home` 40-55, a 20-degree waist turn (where the torso turns) about 30. Every result prints the
-  steps it used. What counts is the benchmark's allowance per stage, of steps and of motions
-  (section 1): a direct approach leaves plenty; tries, detours, small corrections and long waits use
-  them up.
+- Motions are brisk and slow down over their last few centimetres. How many steps one takes differs
+  between robots and scenes: the task card gives this scene's steps for a few typical motions, and
+  every result prints the steps it used. What counts is the benchmark's allowance per stage, of
+  steps and of motions (section 1): a direct approach leaves plenty; tries, detours, small
+  corrections and long waits use them up.
 - `goto(..., grip=...)` moves the gripper along with the arm in the same motion: open on the
   approach that way. Close and let go with `gripper()` once there.
 
@@ -37,12 +37,16 @@ The gripper:
   grasp; its width reads lower than the object's own size (up to about 1.5 cm), so compare the two
   only roughly. False (`closed fully`): a miss, or something very thin - look at a wrist picture to
   tell. A Move that raises `Dropped`, or a Homing that says what it held slipped out, means it fell
-  on the way.
-- Letting go: `robot.gripper(arm, 'open')` opens fully.
+  on the way; a note that the pads closed further means it may have moved in the fingers - look
+  before relying on where it is.
+- Letting go: `robot.gripper(arm, 'open')` opens fully; the Grip line says how far apart the pads
+  got.
 
 Picking something up from above:
 1. Go about 10 cm above it pointing straight down (`pitch=90`) with `yaw=thing.grip_yaw` (when it
-   is None any yaw holds it; 0 is the easiest), opening the gripper on the way (`grip=1`), and
+   is None any yaw holds it; 0 is the easiest) - where the arm reaches the grasp that way: on some
+   robots it does not, near or far, and `robot.reach(arm, xyz)` gives the steepest pitch it does -,
+   opening the gripper on the way (`grip=1`), and
    measure it again from there: `t = robot.measure(thing)`. The wrist camera now looks down at its
    top. If the new center or `grip_yaw` differs from the first measurement (more than about 1 cm,
    or 10 degrees), move over the new center with the new yaw before going down: fingers closing
@@ -51,7 +55,7 @@ Picking something up from above:
    about half its height for a taller one, but with the fingertips clear of the surface it stands
    on (the task card says how far they reach past the grasp point, open and closed, and where
    grippers that swing forward close on a low object).
-3. Close the gripper there and check the Grip line; no wait is needed before lifting.
+3. Close the gripper there and check the Grip line.
 4. Lift straight up 8-10 cm and confirm with a picture (or `robot.state()`: holding) that the object
    came up. Carry it on at that height.
 
@@ -95,6 +99,10 @@ Pushing, pulling, pressing, turning:
 - To turn a held object, change yaw (or roll) with the arm high above everything; to pour, hold
   the container above the target and tilt it with `roll` (or `pitch`) in a few steps, then turn it
   back. `dry_run=True` shows whether a turn is possible before you commit.
+- A tool in the hand (a pen, a scraper, a spoon, a jug's lip): measure the point that does the work
+  once it is in the hand and make it the tool point (`robot.tool`), then move that point
+  (`tool=True`; the hand turns about it, so a jug tilts about its lip): a stroke or a wipe through
+  several points is one `goto` with a list of points, at an even pace with `speed=`.
 
 The two arms:
 - Each arm reaches its own side best. For something in the middle, check both with `dry_run`.

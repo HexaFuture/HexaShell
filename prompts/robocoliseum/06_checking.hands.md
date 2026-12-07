@@ -1,13 +1,21 @@
 # 6. Checking and recovering
 
 Check every key step before the next one:
-- Read the Move and Hand lines: `BLOCKED`, `Dropped`, `short of target`, `empty` after a close,
-  `touching` and notes mean the step did not go as planned.
+- Read the Move and Hand lines: `BLOCKED`, `Dropped`, `short of target`, `empty`, `not a grasp` or
+  `too near to tell` after a close, `touching`, and notes that report a problem mean the step did
+  not go as planned.
 - After grasping, placing, pushing or pressing, look at the scene or measure again. A picture after
   the action is the only proof of where things ended up.
-- Several motions in one cell are fine when the code checks the results between them, for
-  example `if not h.holding: print('missed'); ...` before lifting, so a failure stops the plan
-  (where the curled fingers may hold the object instead of a pinch's pads, look rather than test).
+- Several motions in one cell are fine when the code checks the results between them, for example
+  `if not (h.holding or h.unsure): print('missed'); ...` before lifting, so a failure stops the
+  plan: a catch of a wrap, tips or clamp reads `.holding` None and `.unsure` True until a lift to
+  2 cm above where it caught leaves its fingers stopped, and tips' and clamp's two fingers still (if
+  they close during the lift, it raises `Dropped`; if tips' or clamp's moved, it stays `.unsure`, a
+  note says how far, and a lift to 2 cm above where they moved tells); for tips and clamp also test
+  the gap: if `abs(h.gap_m - width) > 0.01`, something else stopped the closing finger (`width`: the
+  part's thickness along the closing line, e.g. `t.size[1]` when the hand closes across its narrow
+  side). Where the curled fingers may hold the object instead of a pinch's pads, look rather than
+  test.
   Fewer, well-aimed motions score better than many small ones.
   `NotExecuted`, `Blocked` and `Dropped` stop the cell by themselves; `short of target` does not,
   so test `.ok` where it matters.
@@ -42,12 +50,11 @@ What the instruction's words mean - the benchmark looks at the named objects and
 - The stages are judged in order (section 1): do the task in the instruction's order.
 
 Budget:
-- Replies are the scarcer resource (the task says how many there are). A pick and place with
-  checks fits in two or three replies when each reply's code does a whole phase with checks
-  between the motions.
+- A pick and place with checks fits in two or three replies when each reply's code does a whole
+  phase with checks between the motions (the task says how many replies there are).
 - Steps and motions count per stage (section 1). Thinking, looking and measuring cost neither; each
   motion is one of the stage's motions and uses its steps; waits cost a motion and the steps you
-  ask. Hold a result still only where nothing else holds it, and not long.
+  ask.
 - When replies are nearly gone, finish what is closest to done rather than starting something new.
 
 Pictures:

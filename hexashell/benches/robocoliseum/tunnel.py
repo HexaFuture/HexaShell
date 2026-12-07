@@ -48,9 +48,9 @@ waits the same way before its first episode.  So a long outage holds a slot on i
 An episode's own end does not conclude an episode that has sent only hold rows (:meth:`OnlineSession.conclude`):
 the guard decides first, and the episode thread concludes it when no replay follows.
 
-Episodes that wait for the simulator's end (``WAIT_FOR_SIMULATOR_END_TASKS``; the platform's simulator can hang in
-the setup of the episode after one our reply has ended, seen on insert_straw_into_milk_tea_cup): when the model is done, our replies hold the robot without ``episode_done`` until
-the simulator ends the episode (:attr:`.link.EpisodeLink.linger`).
+Every Isaac episode waits for the simulator's end (:attr:`.link.EpisodeLink.linger`; the platform's simulator
+can hang in the setup of the episode after one our reply has ended): when the model is done, our replies hold the
+robot without ``episode_done`` until the simulator ends the episode.
 
 Exit codes as the official tunnel.sh: 0 drain; 1 setup failure or no connection for 180 s; 2 the gateway
 refused the dial (401/403/404: bad token, or the job is not active); 3 closed right after the upgrade three
@@ -105,7 +105,10 @@ CAPACITY_TRIES = 3
 #: how long a finished reply waits for a connection to send it on (the gateway's reconnect window is 30 s)
 SEND_WAIT_S = 30.0
 EMPTY_REPLY = msgpack.packb({"result": {}}, use_bin_type=True)
-DEPTH_MODES = ("when_needed", "every_motion")
+#: Isaac: depth after every motion as locally unless requests with depth come slowly (link.DEPTH_SLOW_S, the
+#: default), after every motion always, or only when the perception needs it (the earlier default: online each depth
+#: hold was a dispatch more, 7-20 an episode in a full run)
+DEPTH_MODES = ("adaptive", "every_motion", "when_needed")
 #: the model guard (see the module's docstring): a probe this often while the model is down, at most this long a wait
 #: an episode, at most this many replays of an episode that sent only hold rows, a line on the console this often
 MODEL_PROBE_S = 60.0
@@ -113,8 +116,6 @@ MODEL_WAIT_CAP_S = 10800.0
 MODEL_REPLAYS = 2
 MODEL_SAY_S = 600.0
 PROBE_TIMEOUT_S = 120.0
-#: tasks whose episodes our replies never end: held rows until the simulator ends them (link.EpisodeLink.linger)
-WAIT_FOR_SIMULATOR_END_TASKS = frozenset({"insert_straw_into_milk_tea_cup"})
 
 
 # -- credentials and ids -----------------------------------------------------------------------------
@@ -446,6 +447,9 @@ class OnlineSession(ColiseumSession):
             # depth only when the perception needs it (hold_for_depth): a request with depth arrives slowly online
             self.host.driver.motion_depth = False
             self.link.hold_depth = False
+        elif self.depth_mode == "adaptive" and not native:
+            # depth after every motion until requests with depth come slowly (link.EpisodeLink.depth_slow)
+            self.link.watch_depth = True
         if not self.facts["known"]:
             self.errors.append(f"unknown online task {self.facts['sub_task']!r} for robot {self.facts['robot']}: "
                                f"played as {self.facts['stand_in']} without a task note")
@@ -656,8 +660,7 @@ class Agent:
                 "job": self.tag, "depth_mode": self.args.depth}
         entry = {"case": n, "episode": link.index, "task_name": link.task_name,
                  **{k: facts.get(k) for k in ("config", "board", "runtime", "match", "known")}}
-        if {facts.get("task"), facts.get("sub_task")} & WAIT_FOR_SIMULATOR_END_TASKS and link.runtime not in NATIVE:
-            link.linger = True
+        if link.linger:  # every Isaac episode (link.HOLD_UNTIL_SIM_ENDS)
             entry["waits_for_simulator_end"] = True
         self.log({"kind": "episode_begin", **entry, "prompt": link.prompt, "depth": sorted(link.first.depth)})
         if link.runtime not in NATIVE and not link.first.depth:
@@ -1041,7 +1044,8 @@ def parser() -> argparse.ArgumentParser:
                     help="the platform's limit on one reply, download included (a native runtime's own limit "
                          "when shorter)")
     ap.add_argument("--depth", choices=DEPTH_MODES, default=DEPTH_MODES[0],
-                    help="Isaac: ask for depth only when the perception needs it, or after every motion as locally")
+                    help="Isaac: ask for depth after every motion as locally unless it comes slowly (adaptive), "
+                         "after every motion always, or only when the perception needs it")
     return ap
 
 

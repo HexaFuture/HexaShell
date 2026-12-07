@@ -40,12 +40,11 @@ What the instruction's words mean - the benchmark looks at the named objects and
 - The stages are judged in order (section 1): do the task in the instruction's order.
 
 Budget:
-- Replies are the scarcer resource (the task says how many there are). A pick and place with
-  checks fits in two or three replies when each reply's code does a whole phase with checks
-  between the motions.
+- A pick and place with checks fits in two or three replies when each reply's code does a whole
+  phase with checks between the motions (the task says how many replies there are).
 - Steps and motions count per stage (section 1). Thinking, looking and measuring cost neither; each
   motion is one of the stage's motions and uses its steps; waits cost a motion and the steps you
-  ask. Hold a result still only where nothing else holds it, and not long.
+  ask.
 - When replies are nearly gone, finish what is closest to done rather than starting something new.
 
 Pictures:

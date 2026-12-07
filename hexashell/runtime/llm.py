@@ -4,7 +4,8 @@ Anthropic Messages endpoint for Claude (``AnthropicGateway``, at the end of this
 The client never reads proxy settings from the environment.  Failures are sorted three ways:
 
 * rate limited (429): waited out with a growing pause; does not count as a failed attempt;
-* out of credit (403 billing error): waited out too, for at most BILLING_WAIT seconds - the account
+* out of credit (a 402 or 403 billing error; some gateways answer 402 "insufficient credits"): waited out too,
+  for at most BILLING_WAIT seconds - the account
   is often topped up within minutes, and every episode running then would otherwise end at once.
   An account close to empty refuses a share of the requests while several are in flight, and the
   next try often passes, so the first pauses are short;
@@ -42,6 +43,9 @@ RETRY_PAUSE = (2.0, 2.0, 60.0)
 BILLING_PAUSE = (4.0, 1.5, 60.0)
 BILLING_WAIT = 900.0
 TRANSIENT = {0, 408, 409, 425}
+#: the statuses of an empty account (with billing words in the message): 402 "insufficient credits" from some
+#: gateways, 403 from others
+OUT_OF_CREDIT = {402, 403}
 
 
 class GatewayError(Exception):
@@ -167,7 +171,7 @@ class Gateway:
             if status == 429:
                 limited += 1
                 pause = _pause(RATE_PAUSE, limited)
-            elif status == 403 and self._out_of_credit(problem):
+            elif status in OUT_OF_CREDIT and self._out_of_credit(problem):
                 broke += 1
                 broke_since = broke_since or t0
                 if time.monotonic() - broke_since > BILLING_WAIT:

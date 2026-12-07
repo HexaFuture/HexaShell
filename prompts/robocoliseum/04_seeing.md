@@ -38,7 +38,8 @@ Good to know:
   it turns too. At the start the wrist cameras look forward or inward over the table.
 - The robot's own pixels are left out of measurements. An object under or behind an arm is partly
   hidden from the head camera: lift the arm and move it aside before measuring there. A held object
-  measures badly; work out where it is from the gripper. What a gripper holds hides what lies under
+  measures badly; work out where it is from the gripper: a point on it seen once in the hand (a tip,
+  a lip, an edge) set with `robot.tool` keeps to the hand. What a gripper holds hides what lies under
   it from that arm's wrist camera: measure where a held object will go before the grasp, or with
   the other arm's wrist camera.
 - Read the ⚠ and notes of every Thing before using it: few depth points, one view, other matches.
@@ -57,6 +58,9 @@ Good to know:
   height). With `pair=(cam2, (x2, y2))` - the same point seen in a second camera - it triangulates
   and reports how far apart the two rays pass: more than about 5 mm means the two pixels are not
   the same point.
+- Many points at once (the surface around an object, a rim, the top of a stack): `robot.points(cam,
+  region)` gives the world points of a box, a Mask or a Thing's outline in one call; work out heights
+  and edges from those with numpy rather than calling `to_world` pixel by pixel.
 - Some episodes are harder to see: blurred, noisy, smudged, dark or over-bright pictures, unusual
   lighting or backgrounds, a camera mounted a little differently, an instruction worded in another
   way. Check what a mask found with a picture, compare two cameras where they disagree, and trust a

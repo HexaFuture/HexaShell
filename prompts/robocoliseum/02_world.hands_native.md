@@ -15,7 +15,8 @@ does not move in these tasks):
 - Each hand carries a wrist camera at the heel of its palm, looking along the fingers: it shows what
   lies ahead of the fingertips, and under them when the hand points down, the hand's own fingers
   filling one side of the picture (the card says which). It turns with the hand's roll, so the
-  scene can appear tilted in it.
+  scene can appear tilted in it. In tips and clamp the hand hides part of what lies between and
+  under its fingers (the task card says what).
 - Picture sizes differ between robots and cameras: the task card gives them, and `robot.image` gives
   a picture's size. Pixels are (x, y) = (column, row) from the top-left corner; every tool that
   takes or gives pixels uses this order. The cameras give no depth pictures in these tasks: a pixel
@@ -23,19 +24,24 @@ does not move in these tasks):
 
 The grasp point and the hand's angles:
 - Motions drive an arm's **grasp point**: the working point of the hand's shape - the middle of the
-  palm, where a pinch's pads meet, the middle of a wrap's curled fingers, the index fingertip (the
-  task card gives each). The fingers reach beyond it (the task card says how far), so pointing
-  straight down the grasp point cannot go lower than that above the surface under it.
+  palm, where a pinch's pads meet, the middle of the widest opening of tips and clamp, the middle of
+  a wrap's curled fingers, the index fingertip (the task card gives each). The fingers reach beyond
+  it (the task card says how far), so pointing straight down the grasp point cannot go lower than
+  that above the surface under it.
 - Orientation is three angles. `pitch`: 0 points level, 90 straight down. `yaw`: the heading of the
   pointing direction, 0 forward (+x), +90 to the robot's left (+y). `roll` turns the fingers about
   the pointing direction. The hands start a little in front of the shoulders, pointing forward,
   inward or sideways (the task card gives the start poses).
 - Pointing straight down, `yaw` alone sets how the fingers lie: at yaw 0 every shape closes along
-  y (left and right) - the left palm facing the robot's right, the right palm its left -, at yaw 90
-  along x (forward and back); in general across the heading. Within 10 degrees of straight down,
-  results print the angles this way: heading as `yaw`, `roll` 0.
+  y (left and right), at yaw 90 along x (forward and back); in general across the heading. At yaw
+  0 the left palm of flat, wrap and point faces the robot's right and the right palm its left; a
+  pinch's is turned about halfway toward forward, tips' faces down, and clamp's faces forward,
+  tilted up (the task card gives the angles). Within 10 degrees of straight down, results print
+  the angles this way: heading as `yaw`, `roll` 0.
 - A hand is not symmetric (the thumb on one side, the curled fingers on the palm's side): it turns
-  to exactly the angles asked, and yaw + 180 is the other grasp, the palm facing the other way.
+  to exactly the angles asked, and yaw + 180 is the other grasp, the palm facing the other way
+  (tips' and clamp's palms do not face sideways: for them yaw + 180 turns the wrist round - the
+  task card says where the wrist points).
 - Angles you leave out of a motion keep the ones you last asked for (after `home()`, the start
   pose's), not where a contact or a reach limit left the hand.
 
@@ -44,4 +50,5 @@ reaches less far. Pointing straight down it reaches less far out than tilted tow
 (`pitch` 45-60, `yaw` the point's heading from the shoulder), and tilted it does not reach in close.
 For things farther away, tilt the hand toward them.
 `robot.goto(..., dry_run=True)` says whether a pose is reachable and how many steps it takes,
-without moving anything (it is not a motion).
+without moving anything (it is not a motion); `robot.reach(arm, xyz)` lists, in one call, the angles
+the arm reaches a point with.

@@ -326,6 +326,9 @@ LIMIT_MARGIN = 0.02
 #: joint samples for an arm's reach (the farthest its grasp point gets from the shoulder), and the margin added
 REACH_SAMPLES = 20000
 REACH_MARGIN_M = 0.01
+#: Arm.solve(stall=n): the gain (metres of position error, a degree counting as a millimetre) that counts as
+#: getting nearer
+STALL_GAIN_M = 0.0005
 
 
 def _compose(pieces) -> np.ndarray:
@@ -439,12 +442,13 @@ class Arm:
     # -- inverse -------------------------------------------------------------------------------
     def solve(self, target: np.ndarray, seed, *, iterations: int = 200, pos_tol: float = 5e-4,
               rot_tol_deg: float = 0.3, rot_weight: float = 0.3, null_gain: float = 0.05,
-              rest=None) -> Solution:
+              rest=None, stall: int | None = None) -> Solution:
         """Joints that put the grasp point at ``target`` (4x4 in arm_base_link), from ``seed``; a redundant
         freedom leans toward ``rest`` (default: the seed).
 
         A joint at a limit that the step would push further is left out of that step (the others take
-        over its share); the best joints met are returned when none reaches."""
+        over its share); the best joints met are returned when none reaches.  ``stall``: give up once that
+        many iterations in a row came no STALL_GAIN_M nearer (a seed that cannot get there; None: never)."""
         n = self.n
         q = np.clip(np.asarray(seed, float).reshape(n), self.lower, self.upper)
         rest = q.copy() if rest is None else np.clip(np.asarray(rest, float).reshape(n), self.lower, self.upper)
@@ -454,6 +458,7 @@ class Arm:
         span = self.upper - self.lower
         best = None
         err_pos = err_rot = float("inf")
+        mark, mark_it = float("inf"), 0  # the score STALL_GAIN_M was last gained on, and when
         for it in range(1, iterations + 1):
             jac, tip = self.jacobian(q)
             dp = target[:3, 3] - tip[:3, 3]
@@ -464,6 +469,12 @@ class Arm:
             score = err_pos + 0.001 * err_rot
             if best is None or score < best[0]:
                 best = (score, q.copy(), err_pos, err_rot)
+            if stall is not None:
+                if score < mark - STALL_GAIN_M:
+                    mark, mark_it = score, it
+                elif it - mark_it >= stall:
+                    iterations = it
+                    break
             # cap the step so the linearisation holds
             scale = min(1.0, 0.05 / max(err_pos, 1e-9))
             e = np.r_[dp * scale, rot_weight * dr * min(1.0, 0.3 / max(np.linalg.norm(dr), 1e-9))]

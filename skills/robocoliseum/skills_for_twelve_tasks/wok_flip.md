@@ -7,7 +7,12 @@
    the top of the dark bar's end at the pan; redo a pair that warns (L0, L1 r1-r3; V1, V2 and r3).
 2. Use the right hand: hand('right', 'wrap', 1), then 18 cm straight above the grasp point, level
    and pointing across the bar's measured line (pitch 0, roll -90; yaw 90 for a bar pointing at the
-   robot), one line (L0-V2 r3; probe L0, L1).
+   robot), one line (L0-V2 r3; probe L0, L1). Where the line gives more than 90 but not more
+   than 92, use 90; above 92, pair both ends again and follow the line. Above 91 the handle slid out
+   of the curled fingers before the toss in 3 of 3 runs (the other run of each scene, at 89.0-90.1,
+   held); from 88.4 to 90.8 the pan stayed in the hand through the toss 17 of 17 (T0-T9, two runs
+   each). On 24 own layouts without the cap it slid out 4 of 4 times above 91, 4 of 19 at 90-91 and
+   0 of 25 below 90; with the cap 3 of 48.
 3. The grasp point, from the two pairs' tip and top: along the bar toward the pan until the outer
    finger is 2.5 cm in from the tip (the wrap's outer fingers reach about 4 cm either side of its
    grasp point along the bar: hand model), i.e. 6.5 cm; height: the palm 0.4 cm over the bar's top

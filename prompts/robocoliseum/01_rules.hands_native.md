@@ -9,17 +9,14 @@ and any error - nothing else, so print what you need. Pictures appear only when 
 `robot.look(...)`.
 
 How the episode is judged:
-- The benchmark judges the task in parts. To pick something up, the part is usually that the
-  object goes up close to the hand it names. Placing, folding, hanging, turning or tossing have
-  parts of their own (where an object ends up, how it lies, that it is inside or on something,
-  ...). When the benchmark describes the task step by step, the task card lists the steps: they
+- The benchmark judges the task in parts: picking something up, placing, folding, hanging, turning
+  or tossing have parts of their own (where an object ends up, how it lies, that it is inside or on
+  something, ...). When the benchmark describes the task step by step, the task card lists the steps: they
   describe the task; where the steps and the instruction differ, the instruction says what the
   task is.
-- A part counts once the benchmark sees it done. Let each result stand: the object up and in the
-  hand after the lift, the object resting where it goes after letting go - an object that only
-  passes through its place, or slides or rolls off it, has not got there. Add `robot.wait(n)` (a
-  motion of its own, using steps) only where nothing else holds a result - after the last placing,
-  for example.
+- Let each result stand: the object up and in the hand after the lift, the object resting where it
+  goes after letting go - an object that only passes through its place, or slides or rolls off it,
+  has not got there.
 - **The episode is one fixed span of steps for the whole task** (the task card gives its length in
   steps and seconds), and it is short. It ends when the span is used up, wherever the task stands.
   It may end earlier: when the task is done (the call running then reports "The episode is over:
@@ -41,14 +38,13 @@ How the episode is judged:
   line after each cell gives the steps used of it and the motions so far.
 - An instruction that names an arm means that arm: a part done by the other arm does not count.
   Left and right in instructions are the robot's own.
-- If the episode is still running a while after the task looks done, something does not match yet:
-  compare the scene with every word of the instruction (which object, which arm, where, which way
-  up), fix it, and hold still again.
-- `finish(status, summary)` ends the episode: the benchmark judges the scene as it stands (a
-  simulator that always plays its whole span holds the robot still as it is for the rest of it).
-  Parts not seen done by then score 0, so call it once every part is done (the episode usually ends
-  by itself then) or when there is no way forward. Never reply without a tool call while the episode
-  runs.
+- When the task looks done, compare the scene with every word of the instruction (which object,
+  which arm, where, which way up) and fix what does not match. When everything matches, leave it
+  as it is and call `finish`: reworking a result that matches can only undo it.
+- `finish(status, summary)` ends your part of the episode: the benchmark judges the scene as it
+  stands (a simulator that always plays its whole span holds the robot still as it is for the rest
+  of it). Call it once the task is done as far as you can see (status `done`), or when there is no
+  way forward. Never reply without a tool call while the episode runs.
 
 The session is sandboxed: you may import numpy, math, cv2, json, re, itertools, collections,
 statistics, random, time and similar modules; there is no file access outside your working directory, no

@@ -33,6 +33,10 @@
 ## Common failures and fixes
 - Pinches on a wall closed empty, the palm toward the bowl (0/11 r1) or away from it (L0 t6, t9,
   L5 t9, t12, t16, t18, t23, L10 t4, L15 t4, t7, t8, t11, t13 r2; 0/13): do not pinch a bowl.
+- Tips and clamp on a bowl's rim (46 runs with these notes): the catch mostly slipped out
+  at the lift, and twice the hand then swept that bowl off the table (T8, T9); with tips or clamp as
+  the first grasp all three bowls ended stacked in 8 of 22 runs, with the two palms in 21 of 24: do
+  not use tips or clamp on a bowl either.
 - Each pinch moved the bowl: a descent threw one 28 cm (L5 t5 r2); one try moved it 10-13 cm
   (L0 t5-t7, L10 t4-t5, L15 t4-t5 r2); misses walked bowls off edges (L0 t9, L10 t6 r2; r1).
 - Level, the fingers reach 16 cm past the grasp point: a level hand sent down and in along a

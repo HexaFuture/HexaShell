@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 import math
+import re
 
 import msgpack
 import numpy as np
@@ -370,9 +371,52 @@ def test_a_pose_without_a_line_is_offered_yaws_that_have_one(monkeypatch):
     monkeypatch.setattr(d, "_off_line", lambda *a, **kw: (1.0, 0.0))  # and no swing near the line either
     m = d.goto("right", (0.60, -0.20, 0.95), pitch=90, yaw=0, dry_run=True)
     assert not m.reached and fake.dispatches == 0
-    assert m.alternatives and all(a.endswith("at the same point (a straight line leads there)") for a in m.alternatives)
+    yaws = [a for a in m.alternatives if a.startswith("yaw ")]
+    assert yaws and all(a.endswith("at the same point (a straight line leads there)") for a in yaws)
     assert m.alternatives[0].startswith(("yaw 30 ", "yaw -30 "))
-    assert len(m.alternatives) <= motion.LINE_ALTERNATIVES
+    assert len(yaws) <= motion.LINE_ALTERNATIVES
+    # then the ways that worked most often after such refusals, each only when a line leads there so
+    others = m.alternatives[len(yaws):]
+    assert others and all(a.endswith("(the angles the hand has now: a straight line leads there)")
+                          or a.startswith("home('right') first: from the start pose a straight line leads")
+                          for a in others)
+
+
+def test_a_pose_without_a_line_from_here_is_offered_the_hands_angles_now_or_home_first(monkeypatch):
+    """Of 148 such refusals the next moves that worked were most often the hand's present angles straight
+    to the point (68) and home first (44); the words offered a point in between (5-6)."""
+    fake = FakeLink("g2_omnipicker")
+    d = motion.RobotDriver(fake)
+    d.goto("right", by=(0.05, 0.05, -0.05))  # off the start pose
+    line = d._line
+    cur0 = d.grasp_pose("right")
+
+    def only_from_the_start_or_keeping_the_angles(arm, cur, target, q0, arm_base, **kw):
+        keeps = np.allclose(target[:3, :3], cur0[:3, :3], atol=1e-6)
+        from_start = np.allclose(q0, d.start_q[arm], atol=1e-6)
+        if not (keeps or from_start):
+            return None
+        return line(arm, cur, target, q0, arm_base, **kw)
+
+    monkeypatch.setattr(d, "_line", only_from_the_start_or_keeping_the_angles)
+    monkeypatch.setattr(d, "_off_line", lambda *a, **kw: (1.0, 0.0))
+    m = d.goto("right", (0.60, -0.20, 0.90), pitch=90, yaw=0, dry_run=True)
+    assert not m.reached and fake.dispatches == 1
+    assert any(a.endswith("(the angles the hand has now: a straight line leads there)") for a in m.alternatives)
+    assert any(a.startswith("home('right') first") for a in m.alternatives)
+
+
+def test_a_pose_the_arm_cannot_reach_names_the_nearest_it_gets_and_reach():
+    fake = FakeLink("g1")
+    d = motion.RobotDriver(fake)
+    m = d.goto("right", (0.60, -0.16, 0.75), pitch=90, yaw=0, dry_run=True)
+    if m.reached:
+        pytest.skip("reachable in this model")
+    text = str(m)
+    assert re.search(r"cannot reach that pose \(at best \d+ mm / \d+° off: \([-\d., ]+\) pitch -?\d+ yaw -?\d+ "
+                     r"roll -?\d+\); robot.reach\('right', xyz\) lists", text)
+    far = d.goto("right", (1.60, -0.16, 0.75), dry_run=True)
+    assert re.search(r"beyond the arm's reach \(the farthest it reaches toward it is about \([-\d., ]+\)\)", str(far))
 
 
 def test_yaws_offered_to_a_holding_hand_warn_of_the_turn(monkeypatch):
@@ -395,8 +439,12 @@ def test_yaws_offered_to_a_holding_hand_warn_of_the_turn(monkeypatch):
     monkeypatch.setattr(d, "_off_line", lambda *a, **kw: (1.0, 0.0))
     m = d.goto("right", (0.60, -0.20, 0.95), pitch=90, yaw=0, dry_run=True)
     assert not m.reached and m.alternatives
-    for a in m.alternatives:
+    yaws = [a for a in m.alternatives if a.startswith("yaw ")]
+    assert yaws
+    for a in yaws:
         assert "a straight line leads there; the hand turns" in a and "shake out what the gripper holds" in a
+    for a in m.alternatives[len(yaws):]:  # the hand's angles now (no turn), or home first (a warned turn)
+        assert a.endswith("(the angles the hand has now: a straight line leads there)") or "shake out" in a
 
 
 def test_dry_run_sends_nothing():
@@ -428,7 +476,9 @@ def test_gripper_close_on_an_object_holds_it():
     d = motion.RobotDriver(fake)
     g = d.gripper("right", "close")
     assert g.holding is True and g.width_m == pytest.approx(0.03, abs=2e-3)
-    assert g.steps == motion.rows_of_time(motion.GRIP_S, d.row_s) == 40 and fake.dispatches == 1
+    # the stroke's time and GRIP_SETTLE_S more, for the pads to stop before they are read
+    assert g.steps == motion.rows_of_time(motion.GRIP_S, d.row_s) + motion.rows_of_time(motion.GRIP_SETTLE_S, d.row_s)
+    assert g.steps == 55 and fake.dispatches == 1
     empty = d.gripper("left", "close")
     assert empty.holding is False
 
@@ -485,6 +535,124 @@ def test_dropped_when_the_fingers_close_further():
     fake.held = {}
     m = d.goto("left", by=(0.0, 0.0, 0.05))
     assert m.dropped and m.halt == "Dropped" and d.holding("left") is False
+
+
+def _value_at_gap(hand, gap: float) -> float:
+    lo, hi = hand.open_value, hand.closed_value
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if hand.gap_m(mid) > gap else (lo, mid)
+    return lo
+
+
+class FingerLink(FakeLink):
+    """FakeLink whose gripper pads take time (a full stroke in ``motion.GRIP_S`` simulated seconds at ``speed`` 1: a
+    chunk too short leaves them on the way) and whose reading of an arm in ``late`` comes one chunk late once (the
+    pads read where they were before it, as the ARX's and Agilex's did in 10-19 % of their closes in a test run)."""
+
+    def __init__(self, robot: str, *, held=None, late=(), speed: float = 1.0):
+        super().__init__(robot, held=held)
+        self.late = set(late)
+        self.speed = speed
+        self.row_s = 2.0 / 120.0
+        models = kinematics.arm_models(robot)
+        self.pads = {arm: models[arm].hand.gap_m(self.first.effectors[k]) for k, arm in enumerate(kinematics.ARMS)}
+
+    def act(self, rows, need_depth):
+        f = super().act(rows, need_depth)  # the arms; the pads where they would end without taking time
+        models = kinematics.arm_models(self.robot)
+        eff = f.effectors.copy()
+        for k, arm in enumerate(kinematics.ARMS):
+            hand = models[arm].hand
+            goal, was = hand.gap_m(eff[k]), self.pads[arm]
+            reach = self.speed * hand.open_gap / motion.GRIP_S * len(rows) * self.row_s
+            now = goal if abs(goal - was) <= reach else was + math.copysign(reach, goal - was)
+            shown = was if arm in self.late else now
+            self.late.discard(arm)
+            self.pads[arm] = now
+            eff[k] = _value_at_gap(hand, shown)
+        self._frame = dataclasses.replace(f, effectors=eff)
+        return self._frame
+
+
+def test_pads_that_close_further_but_stay_apart_still_hold_with_a_note():
+    """Only pads that read (nearly) together are Dropped; closing DROP_GAP_M further is a note and the new gap
+    to compare with (else, in a full test run, 145 of 622 Dropped were on pads that stayed apart and held)."""
+    events = []
+    fake = FakeLink("g2_omnipicker", held={"left": 0.04})
+    d = motion.RobotDriver(fake, log=events.append)
+    assert d.gripper("left", "close").holding
+    fake.held = {"left": 0.031}  # it shifted in the fingers, or they settled on it
+    m = d.goto("left", by=(0.0, 0.0, 0.05))
+    assert not m.dropped and m.halt == "" and d.holding("left") is True
+    assert any("closed 9 mm further" in n and "still holding" in n for n in m.notes), m.notes
+    assert d.held_gap["left"] == pytest.approx(0.031, abs=1e-3)
+    assert "(pads ~3.1 cm apart)" in str(d.arm_status("left"))
+    assert [e["kind"] for e in events if e["kind"] in ("tightened", "dropped")] == ["tightened"]
+    fake.held = {"left": 0.028}  # 3 mm more: below DROP_GAP_M, nothing to say
+    m = d.goto("left", by=(0.0, 0.0, 0.02))
+    assert not m.notes and m.halt == ""
+    fake.held = {}  # gone: the pads close
+    m = d.goto("left", by=(0.0, 0.0, 0.02))
+    assert m.dropped and m.halt == "Dropped" and d.holding("left") is False
+    assert "(the pads read closed)" in m.notes[0]
+    assert "closed fully" in str(d.arm_status("left")) and "(pads ~0.0 cm apart)" in str(d.arm_status("left"))
+
+
+def test_a_wait_tells_what_the_grippers_did_meanwhile():
+    fake = FakeLink("g2_90d", held={"right": 0.03})
+    d = motion.RobotDriver(fake)
+    assert d.gripper("right", "close").holding
+    fake.held = {"right": 0.02}
+    assert d.wait(10) == 10
+    notes = d.wait_notes()
+    assert len(notes) == 1 and notes[0].startswith("the right hand: the pads closed 10 mm further")
+    fake.held = {}
+    d.wait(10)
+    notes = d.wait_notes()
+    assert notes and "slipped out" in notes[0] and d.holding("right") is False
+
+
+def test_a_close_read_before_its_pads_moved_is_read_again():
+    """The ARX's and Agilex's readings came late in 10-19 % of their closes in a test run: pads that read where
+    they were, from GRIP_WIDE_M apart or more, get GRIP_SETTLE_S held (one dispatch more) and are read again."""
+    events = []
+    fake = FingerLink("agilex", held={"left": 0.03}, late={"left"})
+    d = motion.RobotDriver(fake, log=events.append)
+    g = d.gripper("left", "close")
+    assert fake.dispatches == 2 and len(fake.chunks[-1]) == motion.rows_of_time(motion.GRIP_SETTLE_S, d.row_s)
+    assert g.holding is True and g.width_m == pytest.approx(0.03, abs=2e-3)
+    assert [e["kind"] for e in events].count("grip_reread") == 1
+    fake = FingerLink("agilex", held={"left": 0.03})  # read in time: one chunk
+    d = motion.RobotDriver(fake)
+    assert d.gripper("left", "close").holding and fake.dispatches == 1
+
+
+def test_an_open_says_let_go_only_once_the_pads_moved_apart():
+    fake = FingerLink("arx", held={"right": 0.03}, speed=0.05)  # pads that open slowly
+    d = motion.RobotDriver(fake)
+    fake.speed = 1.0
+    assert d.gripper("right", "close").holding
+    fake.held, fake.speed = {}, 0.05
+    g = d.gripper("right", "open")
+    assert any("only ~" in n and "may still be between them" in n for n in g.notes), g.notes
+    fake = FingerLink("arx", held={"right": 0.03})
+    d = motion.RobotDriver(fake)
+    assert d.gripper("right", "close").holding
+    fake.held = {}
+    assert d.gripper("right", "open").notes == ["let go of what it held"]
+
+
+def test_a_close_on_the_way_holds_the_arm_until_the_pads_can_have_stopped():
+    fake = FakeLink("g2_omnipicker")  # it starts half open
+    d = motion.RobotDriver(fake)
+    d.gripper("left", "open")
+    d.goto("left", by=(0.0, 0.0, -0.01), grip=0)
+    full = motion.rows_of_time(motion.GRIP_S, d.row_s) + motion.rows_of_time(motion.GRIP_SETTLE_S, d.row_s)
+    assert len(fake.chunks[-1]) >= full == 55
+    d.gripper("left", "open")
+    d.goto("left", by=(0.0, 0.0, 0.01), grip=0.5)  # an opening is read without settling
+    assert len(fake.chunks[-1]) < full
 
 
 def test_home_wait_and_waist_are_one_chunk_each():
@@ -611,6 +779,53 @@ def test_card_describes_each_robot(robot):
     assert any(line.startswith("- Heights") for line in lines) == (robot in ("arx", "agilex"))
     assert "- Time: one step (one command row) is about 17 ms of simulated time in this scene (its physics runs at " \
            "120 Hz)." in lines
+    steps = [line for line in lines if line.startswith("- Steps of a few motions in this scene")]
+    assert len(steps) == 1 and steps[0].endswith("; wait(n) n.") and "a 10 cm straight move " in steps[0]
+    assert "a full close of the gripper 55, a full open 40" in steps[0]
+    assert ("a 20-degree waist turn " in steps[0]) == d.turns_waist and fake.dispatches == 0
+
+
+def test_the_cards_steps_follow_the_scenes_physics_and_the_slow_waists():
+    """Fixed numbers in the prompt (a 10 cm move about 15, the gripper 40, a 20-degree waist turn about 30)
+    would be one robot's at 120 Hz; the card works them out per robot and scene, as the motions do, sending nothing."""
+    out = {}
+    for robot, hz in (("g2_omnipicker", 120), ("g2_omnipicker", 240), ("g2_90d", 120)):
+        fake = FakeLink(robot)
+        d = motion.RobotDriver(fake, physics_hz=hz, mobile=robot == "g2_90d")
+        d._dry["left"] = kept = {"question": "kept"}
+        out[robot, hz] = d.typical_steps()
+        assert fake.dispatches == 0 and d.rows == 0 and d._dry == {"left": kept}
+    fast, slow, wbc = out["g2_omnipicker", 120], out["g2_omnipicker", 240], out["g2_90d", 120]
+    assert fast["close"] == 55 and fast["open"] == 40 and slow["close"] == 110
+    assert 1.6 * fast["line"] <= slow["line"] <= 2.2 * fast["line"] and 15 <= fast["line"] <= 25
+    assert wbc["waist"] >= 2 * fast["waist"]  # the slow waist holds 0.9 s + 0.8 s a radian more
+    assert {"drive", "turn", "lean", "head"} <= set(wbc) and not {"drive", "lean"} & set(fast)
+    m = motion.RobotDriver(FakeLink("g2_omnipicker"))
+    g = m.gripper("left", "open")
+    assert g.steps <= fast["open"]
+    m.goto("left", by=(0.0, 0.0, 0.10), path="line")
+    assert len(m.link.chunks[-1]) == fast["line"]
+
+
+def test_the_line_after_a_cell_counts_motions_and_on_isaac_steps():
+    from types import SimpleNamespace
+
+    from hexashell.benches.robocoliseum import session
+
+    me = SimpleNamespace(link=SimpleNamespace(dispatches=12), _noted=0, step=None,
+                         host=SimpleNamespace(driver=SimpleNamespace(rows=480)))
+    assert session.ColiseumSession.cell_note(me) == "robot motions so far in this episode: 12 (480 steps)"
+    assert session.ColiseumSession.cell_note(me) is None
+    me.link.dispatches, me.step = 13, 500  # native: the status line gives the steps
+    assert session.ColiseumSession.cell_note(me) == "robot motions so far in this episode: 13"
+
+
+def test_help_on_the_errors_tells_this_benchmarks_motions():
+    import hexashell.benches.robocoliseum.proxy as proxy
+
+    assert "2 cm or more behind" in proxy.Blocked.__doc__ and "25 mm" not in proxy.Blocked.__doc__
+    assert "pads then read closed" in proxy.Dropped.__doc__ and "last 2 cm" not in proxy.Dropped.__doc__
+    assert "Nothing reads" not in proxy.Robot.drive.__doc__
 
 
 # -- the chassis (the WBC board) --------------------------------------------------------------------
@@ -621,7 +836,7 @@ def test_drive_is_one_chunk_with_the_pose_target_in_every_row():
     text = d.drive(forward=0.3)
     rows = fake.chunks[-1]
     assert fake.dispatches == 1 and "Drove: forward 0.30 m" in text and "stale" in text
-    assert len(rows) == motion.rows_of_time(0.3 / motion.DRIVE_M_S, motion.DRIVE_ROW_S) == 60
+    assert len(rows) == motion.rows_of_time(motion.DRIVE_MIN_S, motion.DRIVE_ROW_S) == 30  # 0.3 m at 0.3 m/s
     assert all(np.allclose(r["wheels"], [0.3, 0.0, 0.0]) for r in rows)
     assert all(np.allclose(r["left"], start["left"]) and np.allclose(r["right"], start["right"]) for r in rows)
     assert "wheels" not in fake.command  # never carried into the next chunk
@@ -630,6 +845,44 @@ def test_drive_is_one_chunk_with_the_pose_target_in_every_row():
     assert len(fake.chunks[-1]) == motion.rows_of_time(motion.DRIVE_MIN_S, motion.DRIVE_ROW_S)
     assert np.allclose(fake.chunks[-1][0]["wheels"], [0.0, 0.0, math.radians(-30.0)])
     assert math.degrees(math.atan2(d.moved_by[1, 0], d.moved_by[0, 0])) == pytest.approx(-30.0)
+
+
+def test_drive_and_body_keep_the_slower_paces_while_a_gripper_holds_something():
+    """A probe: empty-handed drives and leans ran as true at twice the earlier paces; holding was not probed
+    faster, so a drive or posture with something held keeps the old paces (and the card says both)."""
+    fake = FakeLink("g2_90d")
+    d = motion.RobotDriver(fake, mobile=True)
+    d.drive(forward=0.6)
+    empty = len(fake.chunks[-1])
+    d._holding["left"] = True
+    d.drive(forward=-0.6)
+    held = len(fake.chunks[-1])
+    assert empty == motion.rows_of_time(0.6 / motion.DRIVE_M_S, motion.DRIVE_ROW_S) == 60
+    assert held == motion.rows_of_time(0.6 / motion.DRIVE_HELD_M_S, motion.DRIVE_ROW_S) == 120
+    d.drive(turn=90)
+    assert len(fake.chunks[-1]) == motion.rows_of_time(math.pi / 2 / motion.DRIVE_HELD_RAD_S, motion.DRIVE_ROW_S)
+    d._holding["left"] = None
+    d.drive(turn=-90)
+    assert len(fake.chunks[-1]) == motion.rows_of_time(math.pi / 2 / motion.DRIVE_RAD_S, motion.DRIVE_ROW_S)
+    steps = d.typical_steps()
+    assert steps["drive"] == 30 and steps["drive_held"] == 60 and steps["turn_held"] > steps["turn"]
+    from hexashell.benches.robocoliseum import session
+
+    line = session.steps_line(d)
+    assert "a 0.3 m drive 30 (60 with something held)" in line
+    assert "a 45-degree turn of the base 30 (45 with something held)" in line
+
+
+def test_a_lean_with_something_held_keeps_the_slower_body_pace():
+    fake, d = _body_driver()
+    d.body(lean=45, height=0.8)
+    w = np.array([r["waist"] for r in fake.chunks[-1]])
+    fast = float(np.max(np.abs(np.diff(w[:, :3], axis=0))))
+    assert motion.BODY_HELD_RAD_S * d.row_s * 1.001 < fast <= motion.BODY_RAD_S * d.row_s * 1.001
+    d._holding["right"] = True
+    d.body(lean=19.2, height=1.245)
+    w = np.array([r["waist"] for r in fake.chunks[-1]])
+    assert float(np.max(np.abs(np.diff(w[:, :3], axis=0)))) <= motion.BODY_HELD_RAD_S * d.row_s * 1.001
 
 
 def test_drive_refuses_a_fixed_base_and_odd_targets():
@@ -950,7 +1203,7 @@ def test_both_hands_keep_a_speed_too():
     assert len(slow.chunks[0]) > 3 * len(fast.chunks[0])
 
 
-def test_the_host_hands_goto_speed_to_the_driver_and_help_does_not_show_it():
+def test_the_host_hands_goto_speed_to_the_driver_and_help_shows_it():
     import inspect
     from hexashell.benches.robocoliseum.host import ColiseumHost
     from hexashell.benches.robocoliseum.proxy import Robot
@@ -960,4 +1213,251 @@ def test_the_host_hands_goto_speed_to_the_driver_and_help_does_not_show_it():
         "goto", ("right",), dict(by=(0.0, 0.06, 0.0), dry_run=True, speed=0.05))
     assert slow.steps > 3 * fast.steps
     assert "speed" in inspect.signature(Robot.goto).parameters
-    assert "speed" not in (Robot.goto.__doc__ or "")
+    # shown (kept out of the help, strokes, pours and slides without notes would have no even pace)
+    assert "speed=0.05: the grasp point at most that fast" in (Robot.goto.__doc__ or "")
+
+
+# -- robot.reach (not dry runs used as a scanner of the angles that reach a point) ------------------------------
+def test_reach_lists_the_angles_that_reach_a_point_and_moves_nothing():
+    fake = FakeLink("g2_omnipicker")
+    d = motion.RobotDriver(fake)
+    p = d.grasp_pose("right")[:3, 3] + np.array([0.0, 0.0, -0.20])
+    r = d.reach("right", p)
+    assert fake.dispatches == 0 and d.rows == 0 and r.ok
+    assert [row[0] for row in r.rows] == list(motion.REACH_PITCHES)
+    text = str(r)
+    assert text.startswith("Reach right (") and "pitch 90 (pointing down): the fingers' yaw " in text
+    assert "an open gripper at yaw + 180 is the same grasp" in text and "goto(..., dry_run=True) checks the line" in text
+    best = r.steepest
+    assert best is not None and best[0] == 90.0 and best in r.reaches
+    # what it says is reached, goto reaches (a dry run, which also plans the line)
+    for a in (best, r.reaches[-1]):
+        m = d.goto("right", p, pitch=a[0], yaw=a[1], roll=a[2], dry_run=True)
+        assert "cannot reach" not in str(m)
+    only = d.reach("right", p, pitch=90, yaw=30)
+    assert [row[0] for row in only.rows] == [90.0] and only.rows[0][1] == [30.0]
+
+
+def test_reach_says_how_far_beyond_the_arm_a_point_lies():
+    d = motion.RobotDriver(FakeLink("agilex"))
+    r = d.reach("left", (1.8, 0.3, 0.8))
+    assert not r.ok and r.beyond_m > 0.5 and not r.rows
+    assert re.search(r"lies \d+ cm beyond the arm's reach, at no angle; the farthest it reaches toward it is about",
+                     str(r))
+
+
+def test_reach_on_g1_tells_to_pass_roll_0_when_the_roll_asked_last_is_not():
+    """g1 starts at roll +-21: a tilted pose with roll left out keeps it (21 reached of 80 tried)."""
+    d = motion.RobotDriver(FakeLink("g1"))
+    assert abs(d.asked["right"][2]) > 5
+    p = d.grasp_pose("right")[:3, 3] + np.array([0.30, 0.05, -0.20])
+    r = d.reach("right", p)
+    assert any(abs(pt) < motion.FOLD_PITCH and ok for pt, _, ok in r.rows)
+    assert "tilted, these are at roll 0: pass roll=0 too" in str(r)
+    assert all(a[2] == 0.0 for a in r.reaches)
+
+
+def test_reach_is_a_free_call_of_the_host_that_takes_a_point_or_a_spot():
+    from hexashell.benches.robocoliseum.host import MOTIONS, PUBLIC
+
+    assert "reach" in PUBLIC and "reach" not in MOTIONS
+    fake = FakeLink("g2_omnipicker")
+    d = motion.RobotDriver(fake)
+    p = tuple(d.grasp_pose("left")[:3, 3] + np.array([0.05, 0.0, -0.15]))
+    r = d.reach("left", p, pitch=90)
+    assert r.ok and fake.dispatches == 0
+
+
+# -- robot.tool (a pen tip, a jug's lip, a scraper's edge 6-12 cm from the grasp point) -------------------------
+def _holding_driver():
+    fake = FakeLink("g2_90d", held={"right": 0.03})
+    d = motion.RobotDriver(fake)
+    assert d.gripper("right", "close").holding is True
+    return fake, d
+
+
+def _tool_point(d, arm, off, q=None):
+    g = d.grasp_pose(arm) if q is None else d.frame.arm_base @ d.models[arm].grasp_pose(q)
+    return g[:3, 3] + g[:3, :3] @ off
+
+
+def test_a_tool_point_on_what_the_hand_holds_is_placed_by_goto_with_the_hand_turning_about_it():
+    fake, d = _holding_driver()
+    g = d.grasp_pose("right")
+    tip = g[:3, 3] + d.models["right"].tool_rotation(g[:3, :3])[:, 0] * 0.08  # 8 cm ahead of the grasp point
+    text = d.tool("right", tip)
+    assert text.startswith(f"Tool right: {motion._xyz(tip)} is the right hand's tool point now - 8.0 cm ahead")
+    off = d.tools["right"]
+    target = tip + np.array([0.0, 0.0, -0.03])
+    n = len(fake.chunks)
+    q_before = d.frame.arm_joints("right")
+    m = d.goto("right", target, pitch=70, tool=True)
+    assert len(fake.chunks) == n + 1 and m.reached
+    assert np.linalg.norm(_tool_point(d, "right", off) - target) < 0.004
+    assert any(s.startswith("the tool point is at") for s in m.notes)
+    # the joints, following the rows (which lead them), keep the tool point on the straight line to its target
+    # all the way (the hand turned about it: pitch 2 -> 70, the grasp point on a 9 cm arc)
+    along = target - tip
+    for q in _follow(d, "right", fake.chunks[-1], q_before):
+        p = _tool_point(d, "right", off, q)
+        t = float(np.clip((p - tip) @ along / (along @ along), 0.0, 1.0))
+        assert np.linalg.norm(p - (tip + t * along)) < 0.003
+    moved = d.goto("right", by=(0.02, 0.0, 0.0), tool=True)
+    assert moved.reached and np.linalg.norm(_tool_point(d, "right", off) - (target + [0.02, 0.0, 0.0])) < 0.004
+
+
+def test_a_tool_point_needs_a_held_object_and_goes_when_the_hand_lets_go():
+    fake = FakeLink("g2_omnipicker")
+    d = motion.RobotDriver(fake)
+    with pytest.raises(Refused, match="holds nothing now"):
+        d.tool("right", d.grasp_pose("right")[:3, 3] + [0.0, 0.0, -0.05])
+    with pytest.raises(Refused, match="has no tool point"):
+        d.goto("right", by=(0.0, 0.0, 0.01), tool=True)
+    fake, d = _holding_driver()
+    with pytest.raises(Refused, match="more than 40"):
+        d.tool("right", d.grasp_pose("right")[:3, 3] + [0.0, 0.0, -0.5])
+    d.tool("right", d.grasp_pose("right")[:3, 3] + [0.0, 0.0, -0.05])
+    assert d.tool("right").startswith("Tool right: at (")
+    d.gripper("right", "open")
+    with pytest.raises(Refused, match="has no tool point"):
+        d.goto("right", by=(0.0, 0.0, 0.01), tool=True)
+    assert "right" not in d.tools
+    with pytest.raises(Refused, match="no tool="):
+        d.goto("both", by=(0.0, 0.0, 0.01), tool=True)
+
+
+# -- goto(arm, [points]) (strokes, wipes and ways round sent as one motion) -------------------------------------
+def _polyline_distance(p, corners):
+    best = float("inf")
+    for a, b in zip(corners[:-1], corners[1:]):
+        ab = b - a
+        t = float(np.clip((p - a) @ ab / max(ab @ ab, 1e-12), 0.0, 1.0))
+        best = min(best, float(np.linalg.norm(p - (a + t * ab))))
+    return best
+
+
+def test_goto_through_points_is_one_motion_of_straight_legs_that_slows_at_each_point():
+    fake = FakeLink("g2_omnipicker")
+    d = motion.RobotDriver(fake)
+    d.goto("right", by=(0.0, 0.0, -0.05), pitch=90, yaw=0)
+    g0 = d.grasp_pose("right")[:3, 3]
+    pts = [g0 + [0.06, 0.0, 0.0], g0 + [0.06, 0.06, 0.0], g0 + [0.0, 0.06, -0.02]]
+    n, q_before = fake.dispatches, d.frame.arm_joints("right")
+    m = d.goto("right", pts)
+    assert m.reached and fake.dispatches == n + 1
+    assert np.linalg.norm(d.grasp_pose("right")[:3, 3] - pts[-1]) < 0.004
+    assert "through 3 points in one motion, slowing near each" in m.notes
+    # the joints, following the rows, keep the grasp point on the legs and turn each corner within a few mm
+    model = d.models["right"]
+    seen = [(d.frame.arm_base @ model.grasp_pose(q))[:3, 3] for q in _follow(d, "right", fake.chunks[-1], q_before)]
+    corners = [g0] + pts
+    assert max(_polyline_distance(p, corners) for p in seen) < 0.003
+    for c in pts[:-1]:
+        assert min(float(np.linalg.norm(p - c)) for p in seen) < 0.003
+    # slower near a corner than mid-leg
+    speed = [float(np.linalg.norm(b - a)) for a, b in zip(seen[:-1], seen[1:])]
+    near = [s for p, s in zip(seen[1:], speed) if np.linalg.norm(p - pts[0]) < 0.01]
+    mid = [s for p, s in zip(seen[1:], speed) if np.linalg.norm(p - 0.5 * (pts[0] + pts[1])) < 0.01]
+    assert near and mid and max(near) < 0.8 * max(mid)
+
+
+def test_goto_through_points_sends_nothing_when_a_leg_cannot_be_gone():
+    fake = FakeLink("g2_omnipicker")
+    d = motion.RobotDriver(fake)
+    g0 = d.grasp_pose("right")[:3, 3]
+    m = d.goto("right", [g0 + [0.0, 0.0, -0.05], g0 + [1.5, 0.0, -0.05]], dry_run=True)
+    assert not m.reached and fake.dispatches == 0
+    assert any(s.startswith("point 2 (") and "cannot reach it" in s for s in m.notes)
+    with pytest.raises(Refused, match="no by= or grip="):
+        d.goto("right", [g0, g0 + [0.0, 0.0, -0.05]], by=(0.0, 0.0, 0.01))
+    with pytest.raises(Refused, match="no by= or grip="):
+        d.goto("right", [g0, g0 + [0.0, 0.0, -0.05]], grip=1)
+    with pytest.raises(Refused, match="takes one point"):
+        d.goto("both", [g0, g0 + [0.0, 0.0, -0.05]])
+    with pytest.raises(Refused, match=r"each point is three numbers \(x, y, z\)"):
+        d.goto("right", [g0, (0.1, 0.2)])
+    # one point in a list is a point
+    assert d.goto("right", [tuple(g0 + [0.0, 0.0, -0.02])], dry_run=True).reached
+
+
+def test_goto_through_points_with_the_tool_point_and_from_the_host():
+    from hexashell.benches.robocoliseum.host import ColiseumHost
+    fake, d = _holding_driver()
+    g = d.grasp_pose("right")
+    tip = g[:3, 3] + d.models["right"].tool_rotation(g[:3, :3])[:, 0] * 0.08
+    d.tool("right", tip)
+    off = d.tools["right"]
+    pts = [tip + [0.0, 0.0, -0.02], tip + [0.0, 0.04, -0.02], tip + [0.03, 0.04, -0.02]]
+    q_before = d.frame.arm_joints("right")
+    m = d.goto("right", pts, tool=True)
+    assert m.reached
+    seen = [_tool_point(d, "right", off, q) for q in _follow(d, "right", fake.chunks[-1], q_before)]
+    assert max(_polyline_distance(p, [tip] + pts) for p in seen) < 0.003
+    assert np.linalg.norm(_tool_point(d, "right", off) - pts[-1]) < 0.004
+    host = ColiseumHost(FakeLink("g2_90d"), scene=_FakeScene())
+    at = host.driver.grasp_pose("right")[:3, 3]
+    moved = host.dispatch("goto", ("right", [tuple(at + [0.0, 0.0, -0.03]), tuple(at + [0.0, 0.03, -0.03])]),
+                          dict(dry_run=True))
+    assert moved.reached and moved.steps > 0
+
+
+# -- half turns in one chunk, readings set aside, what the hands hold -------------------------------------
+from hexashell.benches.robocoliseum import odometry  # noqa: E402
+from hexashell.geometry import homogeneous, rot_z  # noqa: E402
+
+
+def _composed(chunks):
+    pose = np.eye(4)
+    for rows in chunks:
+        w = rows[-1]["wheels"]
+        pose = pose @ homogeneous(rot_z(w[2]), (w[0], w[1], 0.0))
+    return pose
+
+
+def test_a_half_turn_goes_as_one_chunk():
+    """31 half turns sent as one chunk went round in full in the probes; two halves were not kept."""
+    fake = FakeLink("g2_90d")
+    d = motion.RobotDriver(fake, mobile=True, log=lambda e: None)
+    text = d.drive(forward=0.4, left=-0.2, turn=-180)
+    assert fake.dispatches == 1 and "halves" not in text
+    assert all(np.allclose(r["wheels"], [0.4, -0.2, -math.pi]) for r in fake.chunks[0])
+    want = homogeneous(rot_z(-math.pi), (0.4, -0.2, 0.0))
+    assert np.allclose(_composed(fake.chunks), want, atol=1e-9) and np.allclose(d.moved_by, want, atol=1e-9)
+
+
+def test_a_reading_the_drive_cannot_have_made_is_set_aside(monkeypatch):
+    """In the conveyor scenes a quarter turn read as a 2.1 m shift and no turn (one shelf unit matched to
+    the next): that reading neither stands for the move nor brings a note that the base met something."""
+    fake = FakeLink("g2_90d")
+    events = []
+    d = motion.RobotDriver(fake, mobile=True, log=events.append)
+    monkeypatch.setattr(motion.odometry, "base_move",
+                        lambda before, after, info=None, held=((), ()): odometry.BaseMove(-1.16, -1.80, 0.5, 42, 69))
+    text = d.drive(turn=90)
+    assert "could not tell" in text and "note: the base ended" not in text
+    assert np.allclose(d.moved_by, homogeneous(rot_z(math.pi / 2), (0.0, 0.0, 0.0)), atol=1e-9)
+    odo = events[-1]["odometry"]
+    assert odo["set_aside"][:3] == [-1.16, -1.8, 0.5] and "off the way asked" in odo["why"]
+    assert events[-1]["seen"] is None
+    # one it can have made stands, and its shortfall gets the note
+    monkeypatch.setattr(motion.odometry, "base_move",
+                        lambda before, after, info=None, held=((), ()): odometry.BaseMove(0.01, 0.01, -36.0, 163, 223))
+    text = d.drive(turn=-90)
+    assert "read forward 0.01 m, left 0.01 m, turned -36°" in text and "note: the base ended" in text
+    assert math.degrees(math.atan2(d.moved_by[1, 0], d.moved_by[0, 0])) == pytest.approx(-36.0)
+
+
+def test_the_reading_leaves_out_what_a_holding_hand_holds(monkeypatch):
+    fake = FakeLink("g2_90d")
+    events = []
+    d = motion.RobotDriver(fake, mobile=True, log=events.append)
+    seen = []
+    monkeypatch.setattr(motion.odometry, "base_move",
+                        lambda before, after, info=None, held=((), ()): seen.append(held))
+    d.drive(forward=0.3)
+    assert seen[-1] == ([], [])
+    d._holding["left"] = True
+    d.drive(forward=-0.3)
+    before, after = seen[-1]
+    assert len(before) == 1 and len(after) == 1
+    assert np.allclose(before[0], d.grasp_of(fake.latest(), "left")[:3, 3], atol=1e-6)

@@ -17,7 +17,9 @@ matched the simulator's own chassis tracking within 5 mm and 0.15 degrees on ope
 moved" for a drive against a wall.
 
 A turn that leaves the head camera too little of what it saw before (beyond about 60 degrees with this
-camera), a bare wall filling the picture or a scene that moves as a whole gives no estimate (None).
+camera), a bare wall filling the picture or a scene that moves as a whole gives no estimate (None).  What a hand
+holds rides along and is left out; where the scene repeats (rows of like shelf units) a big turn can still match
+one unit to another, and :func:`implausible` tells a reading the drive cannot have made.
 """
 
 from __future__ import annotations
@@ -46,6 +48,11 @@ WINDOW_PX = 7
 EDGE_SHARE = 0.1
 #: points nearer than this to the base's vertical axis (m, in base_link) belong to the robot
 BODY_RADIUS_M = 0.45
+#: what a hand holds rides with the base and stands still in the picture: points nearer than this (m) to the grasp
+#: point of a hand that holds something are left out.  In deliver_tissues (both grippers on the tray of tissues) a
+#: 70-degree turn read "+0°, 64 of 70 matched points agree" and a 0.8 m drive "-0.00 m, -11°" while the room behind
+#: the tray had turned and passed
+HELD_M = 0.35
 #: a match agrees with a move when it lands within AGREE_M + AGREE_PER_M per metre of depth
 AGREE_M = 0.03
 AGREE_PER_M = 0.02
@@ -55,6 +62,18 @@ SPREAD_M = 0.25
 #: matches that must agree for an estimate, and their least share of all matches
 MIN_AGREE = 15
 MIN_SHARE = 0.2
+#: a reading the drive cannot have made: the base more than OFF_WAY_M (and OFF_WAY_PER_M of the way asked) off the
+#: straight way from where it stood to where it was sent, and more than a turn about something SWING_M from its middle
+#: swings it (2 SWING_M sin(half the turn it read beyond or short of the one asked)).  A base that meets something
+#: stops short, or is turned about what it met (in open_the_door straight drives into the door read turns of 21-51
+#: degrees that the head pictures bear out), but is not carried on.  In our WBC runs: in the conveyor scenes, whose
+#: shelf units repeat, 45 quarter turns read as shifts of 2.1 m or 3.7 m and no turn (35-58 matched points agreeing)
+#: where the head pictures show the turn made, and drives 0.3 m back as 0.37 m to the right besides (the belt and its
+#: boxes moving in the picture); in deliver_tissues quarter turns read as turns of 125-155 degrees with a metre
+#: forward, drives of 0.8-1.35 m as 0.5-0.8 m longer (rows of like desks).  Of the 3230 readings, these set aside 145:
+#: 92 of the conveyor's 205, 50 of deliver_tissues' 647, 3 elsewhere
+OFF_WAY_M, OFF_WAY_PER_M = 0.25, 0.25
+SWING_M = 0.6
 #: a directory to keep the frames before and after each drive in, for replaying them offline (a probe's
 #: setting; unset or empty: none kept)
 DUMP_ENV = "HEXASHELL_DRIVE_DUMP"
@@ -78,9 +97,10 @@ class _Seen(NamedTuple):
     depth: np.ndarray  # (N,) m from the camera
 
 
-def _seen(image, depth, camera, robot, info: dict | None = None) -> _Seen | None:
-    """The head picture's features that lie on still, solid things, with their 3-D points in base_link
-    (``info``, when given, gets the counts on the way)."""
+def _seen(image, depth, camera, robot, info: dict | None = None, held=()) -> _Seen | None:
+    """The head picture's features that lie on still, solid things, with their 3-D points in base_link, away from
+    the ``held`` points (base_link: the grasp points of hands that hold something) by HELD_M (``info``, when given,
+    gets the counts on the way)."""
     info = {} if info is None else info
     if image is None or depth is None or camera is None:
         info["missing"] = [n for n, v in (("image", image), ("depth", depth), ("camera", camera)) if v is None]
@@ -109,6 +129,10 @@ def _seen(image, depth, camera, robot, info: dict | None = None) -> _Seen | None
     pts = local @ np.asarray(camera.pose, float)[:3, :3].T + np.asarray(camera.pose, float)[:3, 3]
     good &= np.hypot(pts[:, 0], pts[:, 1]) > BODY_RADIUS_M
     info["off_body"] = int(good.sum())
+    if len(held):
+        for c in held:
+            good &= np.linalg.norm(pts - np.asarray(c, float)[:3], axis=1) > HELD_M
+        info["off_held"] = int(good.sum())
     if good.sum() < MIN_AGREE:
         return None
     return _Seen(desc[good], pts[good], z[good])
@@ -191,8 +215,23 @@ def estimate(before: _Seen | None, after: _Seen | None, *, seed: int = 0, info: 
     return BaseMove(float(shift[0]), float(shift[1]), math.degrees(angle), int(best.sum()), n)
 
 
-def seen_by_head(frame, cam: str = "head", info: dict | None = None) -> _Seen | None:
-    """The features of a frame's head picture (None without its picture, depth or calibration)."""
+def implausible(asked, move: BaseMove) -> str | None:
+    """Why ``move`` (the head pictures' reading) cannot be what a drive asked ``asked`` = (forward m, left m, turn
+    degrees) did; None when it can be (a base may stop short anywhere on the way, or be turned)."""
+    f, l, t = (float(v) for v in asked)
+    way, at = np.array([f, l]), np.array([move.forward, move.left])
+    length = float(np.hypot(f, l))
+    s = 0.0 if length < 1e-9 else float(np.clip(at @ way / (length * length), 0.0, 1.0))
+    off = float(np.linalg.norm(at - s * way))
+    turned = math.radians(abs((move.turn_deg - t + 180.0) % 360.0 - 180.0))
+    if off > OFF_WAY_M + OFF_WAY_PER_M * length + 2.0 * SWING_M * math.sin(turned / 2.0):
+        return f"{off:.2f} m off the way asked"
+    return None
+
+
+def seen_by_head(frame, cam: str = "head", info: dict | None = None, held=()) -> _Seen | None:
+    """The features of a frame's head picture (None without its picture, depth or calibration), away from the
+    ``held`` points."""
     info = {} if info is None else info
     image, depth, camera = frame.images.get(cam), frame.depth.get(cam), frame.camera(cam)
     if cam in frame.dropped:
@@ -205,15 +244,17 @@ def seen_by_head(frame, cam: str = "head", info: dict | None = None) -> _Seen | 
             info["robot_px"] = int(np.count_nonzero(robot))
         except Exception as exc:  # noqa: BLE001 - without the arms' readings, the body radius keeps the robot out
             info["robot_mask"] = f"{type(exc).__name__}: {exc}"[:200]
-    return _seen(image, depth, camera, robot, info)
+    return _seen(image, depth, camera, robot, info, held)
 
 
-def base_move(before, after, info: dict | None = None) -> BaseMove | None:
+def base_move(before, after, info: dict | None = None, held=((), ())) -> BaseMove | None:
     """The base's move between two frames, from their head pictures (``info``, when given, gets the counts
-    on the way: ``before``, ``after`` and the matching's)."""
+    on the way: ``before``, ``after`` and the matching's); ``held``: the grasp points of the hands that hold
+    something in each, whose surroundings are left out."""
     info = {} if info is None else info
     info["before"], info["after"] = {}, {}
-    return estimate(seen_by_head(before, info=info["before"]), seen_by_head(after, info=info["after"]), info=info)
+    return estimate(seen_by_head(before, info=info["before"], held=held[0]),
+                    seen_by_head(after, info=info["after"], held=held[1]), info=info)
 
 
 def dump(before, after, n: int, info: dict) -> None:

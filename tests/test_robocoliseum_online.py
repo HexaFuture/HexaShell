@@ -328,6 +328,36 @@ def test_online_session_depth_modes_and_native_runtimes():
     assert wok.host.driver.motion_depth is True and not wok.errors  # native: no depth ever, nothing to change
 
 
+def test_adaptive_depth_after_every_motion_until_it_comes_slowly():
+    """--depth adaptive (the default): depth after every motion as locally; two requests with depth in a
+    row that came more than DEPTH_SLOW_S later than their rows explain switch the episode to depth when needed."""
+    sess, link = _session("g2_omnipicker", "hang_cups_on_cup_tree_g2_omnipicker", "isaac", depth_mode="adaptive")
+    sess.open(SETTINGS, _Rec(), lambda *a: None)
+    assert sess.host.driver.motion_depth is True and link.hold_depth is True and link.watch_depth
+    with_depth = SimpleNamespace(depth={"head": object()}, seq=0)
+    without = SimpleNamespace(depth={}, seq=0)
+
+    def answer(rows, took_s, frame):  # our reply of `rows` rows, then a request `took_s` later
+        link._last_rows = rows
+        link._watch_depth(took_s, rows, bool(frame.depth))
+
+    answer(100, 10.0, with_depth)  # 0.1 s a row
+    answer(40, 4.5, with_depth)  # 0.5 s late
+    answer(1, 25.0, with_depth)  # 24.9 s late: once
+    answer(30, 3.5, without)  # without depth: does not break the run
+    assert not link.depth_slow
+    answer(30, 3.2, with_depth)  # in time: the run starts again
+    answer(1, 22.0, with_depth)
+    assert not link.depth_slow
+    answer(60, 27.0, with_depth)  # 21 s late: the second in a row
+    assert link.depth_slow and not link.hold_depth and link.stats["depth_slow_at_rows"] == 0
+    sent = []
+    link.act = lambda rows, need: sent.append(need) or link.latest()
+    sess.host.driver.hold(2, need_depth=None)  # a motion's chunk: no depth now
+    sess.host.driver.hold_for_depth()  # the perception's hold still asks for it
+    assert sent == [False, True]
+
+
 def test_online_session_of_an_unknown_task_gives_no_task_note():
     sess, _ = _session("g2_90d", "juggle_balls", "isaac")
     assert not sess.facts["known"] and sess.task == "juggle_balls" and sess.config == "online_finemanip_juggle_balls"
@@ -418,14 +448,15 @@ def test_cases_through_the_fake_gateway(tmp_path, monkeypatch):
 
     asyncio.run(asyncio.wait_for(scenario(), 120))
     r = out["replies"]
-    # case 0, episode 0: a hold row (one row, depth asked as locally), the motion, the conclusion (30 held rows and
-    # episode_done), the answer to the simulator's episode_done (no dispatch)
+    # case 0, episode 0: a hold row (one row, depth asked as locally), the motion, a held chunk without episode_done
+    # (our side never ends an Isaac episode: link.HOLD_UNTIL_SIM_ENDS), the answer to the simulator's episode_done
+    # (no dispatch)
     assert _rows(r[0]) == 1 and r[0]["need_depth"] and "episode_done" not in r[0]
     assert _rows(r[1]) == 2 and not r[1]["need_depth"]
-    assert _rows(r[2]) == L.CONCLUDE_ROWS and r[2]["episode_done"]
+    assert _rows(r[2]) == L.LINGER_ROWS and "episode_done" not in r[2]
     assert _rows(r[3]) == 1 and "episode_done" not in r[3]
     # episode 1 after the end; episode 2 begins with a new instruction, which ends episode 1
-    assert _rows(r[4]) == 1 and _rows(r[5]) == 1 and _rows(r[6]) == L.CONCLUDE_ROWS and r[6]["episode_done"]
+    assert _rows(r[4]) == 1 and _rows(r[5]) == 1 and _rows(r[6]) == L.LINGER_ROWS and "episode_done" not in r[6]
     # MuJoCo: the conclusion is episode_done without rows
     assert r[7] == {"episode_done": True}
     assert _rows(r[8]) == 1
@@ -524,8 +555,8 @@ def test_a_model_outage_holds_the_case_and_replays_an_episode_that_had_not_moved
     asyncio.run(asyncio.wait_for(scenario(), 120))
     r, agent = out["replies"], out["agent"]
     assert _rows(r[0]) == 1 and not r[0]["need_depth"] and "episode_done" not in r[0]  # a hold row, no depth asked
-    assert _rows(r[1]) == 2 and _rows(r[2]) == L.CONCLUDE_ROWS and r[2]["episode_done"]
-    assert _rows(r[4]) == 1 and _rows(r[5]) == L.CONCLUDE_ROWS and r[5]["episode_done"]
+    assert _rows(r[1]) == 2 and _rows(r[2]) == L.LINGER_ROWS and "episode_done" not in r[2]
+    assert _rows(r[4]) == 1 and _rows(r[5]) == L.LINGER_ROWS and "episode_done" not in r[5]
     assert _rows(r[7]) == 1 and not r[7]["need_depth"] and "episode_done" not in r[7]
     assert len(script.infos) == 3 and "replay" not in script.infos[0] and script.infos[1]["replay"] == 1
     assert "replay" not in script.infos[2] and False in probes and probes[-1] is False
@@ -584,7 +615,7 @@ def test_an_online_conclusion_waits_while_only_hold_rows_were_sent():
 
 class StrawScript:
     """The player of the straw case: episode 0 moves, then is done; episode 1 is done at once; then a hang case's
-    episode, done at once."""
+    episode, done at once (every Isaac episode waits for the simulator's end, not the straw task's alone)."""
 
     def __init__(self):
         self.links = []
@@ -596,7 +627,7 @@ class StrawScript:
         return {"end": "finish", "turns": 1}
 
 
-def test_the_straw_task_waits_for_the_simulator_to_end_its_episodes(tmp_path, monkeypatch):
+def test_isaac_episodes_wait_for_the_simulator_to_end_them(tmp_path, monkeypatch):
     monkeypatch.setattr(T, "AGENTS", tmp_path / "agents")
     script = StrawScript()
     straw = ("g2_90d", "insert_straw_into_milk_tea_cup")
@@ -622,7 +653,7 @@ def test_the_straw_task_waits_for_the_simulator_to_end_its_episodes(tmp_path, mo
         replies.append(_result(await ask("Put the straw in again", 1, done=True)))
         await a.close()
         b = await gate.open_case()
-        replies.append(_result(await b.ask(packed(request(*hang, "Hang the cups", idx=0)))))  # concluded as before
+        replies.append(_result(await b.ask(packed(request(*hang, "Hang the cups", idx=0)))))  # held as well
         await b.close()
         assert await gate.drain(20)
         code = await asyncio.wait_for(run, 20)
@@ -638,15 +669,15 @@ def test_the_straw_task_waits_for_the_simulator_to_end_its_episodes(tmp_path, mo
         assert _rows(res) == L.LINGER_ROWS and "episode_done" not in res and not res["need_depth"]
     assert _rows(r[3]) == 1 and "episode_done" not in r[3]  # the answer to the simulator's end (no dispatch)
     assert _rows(r[4 + n]) == L.CONCLUDE_ROWS and r[4 + n]["episode_done"]  # the cap: the normal conclusion
-    assert _rows(r[-1]) == L.CONCLUDE_ROWS and r[-1]["episode_done"]
+    assert _rows(r[-1]) == L.LINGER_ROWS and "episode_done" not in r[-1]  # the hang task waits too
     first, second, third = script.links
-    assert first.linger and second.linger and not third.linger
+    assert first.linger and second.linger and third.linger
     assert first.stats["linger_replies"] == 2 and first.dispatches == 3 and first.stats["conclude_replies"] == 0
     assert second.stats["linger_replies"] == n and second.dispatches == n + 1
-    assert third.stats["linger_replies"] == 0 and third.dispatches == 1
+    assert third.stats["linger_replies"] == 1 and third.dispatches == 1
     summary = json.loads((agent.dir / "agent.json").read_text())
     played = sorted(summary["played"], key=lambda e: (e["case"], e["episode"]))
-    assert [e.get("waits_for_simulator_end") for e in played] == [True, True, None] and out["code"] == 0
+    assert [e.get("waits_for_simulator_end") for e in played] == [True, True, True] and out["code"] == 0
     kinds = [json.loads(line).get("reply") for f in sorted((agent.dir / "cases").glob("c000_*/link.jsonl"))
              for line in f.read_text().splitlines() if '"request"' in line]
     assert kinds == ["action", "linger", "linger", "done", *["linger"] * n, "conclude", "done"]
