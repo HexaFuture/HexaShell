@@ -10,21 +10,30 @@
    toward the middle; of those the spine standing furthest forward, then the shorter (probe L5
    r13, 6/6; a tall book did not turn: probe L0).
 3. Named hand 'point', the other 'wrap' at 0. First the named hand, pitch 30, yaw, roll 0: swing
-   to 21 cm in front of the spine, 17 cm aside, 7 cm over the top (probe L0, L5 r13: 19/19; after
-   the fist, it stopped 34 cm short where the fist had crossed: probe L5 r13, 2/2).
-4. The fist, pitch, yaw, roll 0: swing to 27 cm in front of the spines, 10 cm over the board, 20 cm
-   from the middle on its side; line to 3 cm on the book's named side (stops short: go on); down to
-   the board; line in to 15 cm before the spine, 3.5 cm under the board (probe L0, L5 r13: 23/23).
+   to a clear point off the chosen book, from step 1's readings: its index tip (the point's grasp
+   point) 21 cm in front of the spine's front, 17 cm to the named side of its middle, 7 cm over its
+   top (probe L0, L5 r13: 19/19; after the fist, it stopped 34 cm short where the fist had crossed:
+   probe L5 r13, 2/2).
+4. The fist, pitch, yaw, roll 0: swing to a clear point 27 cm in front of the measured fronts, 10
+   cm over the measured board, 20 cm from the robot's middle on its side; line to 3 cm from the
+   book's middle on its named side (stops short: go on); down to the board; line in to 15 cm before
+   the spine's front - less than the book's measured height (top - board) - aimed 3.5 cm under the
+   board (the fist's grasp point sits that far from what it presses: Verified parameters) (probe
+   L0, L5 r13: 23/23).
 5. Point: line to 4.4 cm behind the spine, 4.5 cm over it; contact down to 1.5 cm under its top.
-   Tilt: contact lines to the top edge's path about the spine's bottom edge at 20, 40 and 55
-   degrees from upright, 2, 3 and 3 cm under it (probe L0-L15: 31/35; probe L0, L5 r13: 19/22).
+   Tilt: contact lines along the path of that top point as the book turns about its bottom front
+   edge (radius: its measured height, top - board) to 20, 40 and 55 degrees from upright, each
+   aimed 2, 3 and 3 cm below the path (a press: it stops on the book) (probe L0-L15: 31/35; probe
+   L0, L5 r13: 19/22).
 6. At once release: goto(by=(-0.06, 0, 0.10)), then 12 cm to its own side, by lines (probe L0, L5
    r13: 18/21). From the head measure the lying book: front end, top, faces at three points.
 7. Up 8 cm by line, then hand(arm, 'flat', fingers={'thumb': [91.3, 26.5, -18.8, 9.6]}, the other
    four 0) (probe L0, L5 r13: 3/3; done 8 cm lower it threw the book off once: L5 r13).
 8. Palm middle (the flat grasp point), pitch 60, yaw, roll 0 (90 never reached, 75 once: probe L0,
-   L5 r13): on the faces' middle line at the palm's x, 0.6 cm to the thumb's side; at most 7 cm in
-   from the front end, the index tip (11 cm ahead) 0.8 cm short of the row front.
+   L5 r13): on the middle line of the lying book's two measured faces at the palm's x, moved 0.6 cm
+   to the thumb's side (the hand's own offset: palm middle to the thumb-finger gap); at most 7 cm in
+   from its measured front end, and the index tip (11 cm ahead at pitch 60: hand) 0.8 cm short of
+   the measured row front.
 9. One line to 11 cm over the top (if it ends short, the same line again), then contact down to
    2.5 cm over it (probe L0 r13: 1/1 held). The straight fingers hang 9 cm under the palm.
 10. Close: fingers={'thumb': [91.3, 45.3, -11.7, 9.6]}, then each finger [20, 0, 0, 0]: all five

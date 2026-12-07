@@ -16,9 +16,13 @@
 4. Stance: the deck's centre 0.97-0.99 m ahead, 0.06 m to your left, its long side facing you;
    else drive sideways, then straight, to that, and measure again (L0-L15; 18/18). head(pitch=0).
 5. body(lean=65, height=0.72): the head looks down at the deck; to_world on the deck's middle: its
-   top. Place each at pitch 80, yaw 0, 8.5 cm above that top, 0.18 m to its side; the first pair
-   6 cm beyond the deck's centre, the second 10 cm short of it. Open only with the hand there;
-   raise it 15 cm; from the near places 10 cm (or 5) ahead and 12 up (probe L0-L15; 67/67).
+   top, and on its far and near edges. Place each at pitch 80, yaw 0, its bottom a little above
+   that top (the grasp point above it by the parcel's measured height less the 1.4 cm grasp depth,
+   plus a little); a pair side by side, one on each half of the deck, centres apart by more than
+   the parcels' measured width; the first pair beyond the deck's centre, the second short of it,
+   rows apart by more than the parcels' measured size along the reach, all inside the edges. Open
+   only with the hand there; raise it 15 cm; from the near places 10 cm (or 5) ahead and 12 up
+   (probe L0-L15; 67/67; places from the measured parcels untested as written).
 6. Second trip: raise a low hand, body(lean=19, height=1.24); to the shelf by the drives you made
    (as the replies read them) in reverse, measure the parcels again; pick; steps 3-5 (untested).
 7. Cart: face its handle end, the top bar's top (to_world) 0.55 m ahead, hands home. Grasp the bar

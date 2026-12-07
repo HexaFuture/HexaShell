@@ -10,11 +10,15 @@
 2. Fit its rim, not grip_yaw: to_world ~700 head-mask pixels, keep 1.2 cm or more above on_z and
    not above top; smallest rectangle: long side's angle, middle, size (probe L0, L5 r13; 29/30).
 3. Take it as it lies, no squaring turn or slide: drive straight to put the fitted middle 0.70 m
-   ahead, fit again; head outline lost: use the earlier fit moved by that drive (probe L0, L5 r13).
-4. Hands on the two long walls: middle +- (half the fitted width - 0.5 cm) across the long side,
-   each then moved along its wall, opposite ways, up to 8 cm toward the same distance ahead; 1.2 cm
-   above the measured top; BOTH yaws = the long side's angle, pitch 75. Dry-run both; while the
-   farther is out of reach, drive forward 4 cm. Open (grip=1), close both (probe L0, L5 r13; 4/4).
+   ahead, fit again (probe L0, L5 r13). Head outline lost: tip the head further down or back off a
+   little, look and fit again; place the hands only by a fit from the latest picture (untested).
+4. Hands on the two long walls: each on its wall's top edge - middle +- half the fitted width
+   across the long side, moved in to the middle of the wall there (to_world on its outer and inner
+   edge) - then along its wall, opposite ways, toward the same distance ahead, staying in the
+   wall's middle half (at most a quarter of the fitted length from the middle); 1.2 cm above the
+   measured top; BOTH yaws = the long side's angle, pitch 75. Dry-run both; while the farther is
+   out of reach, drive forward 4 cm. Open (grip=1), close both (probe L0, L5 r13; 4/4; the places
+   on the walls untested as written).
 5. goto('both', by=(0, 0, 0.11)), measure: 11 cm up, as thin as before (level); drive(forward=-0.3);
    body(lean=0, height=1.30); turn right a quarter turn; head(pitch=25) (probe L0, L5 r13; 4/4).
 6. The aisle: look; to_world down picture columns every 16 px: floor = points within 12 cm of it,

@@ -1,10 +1,11 @@
 # g1_crsemb_hang_cups_on_cup_tree
 - Grasp at pitch 80 with the yaw half a turn from grip_yaw; if refused 10 cm above the handle,
   swing there at pitch 70 (it ended at roll -21: probe L0, L10; 3/3) and go down at pitch 80 (L10,
-  V1, V6, V16; probe L5). Close 1.2 cm below the wrist-measured top: the model's grasps held 12
-  of 15 at 0.8-1.2 cm (L0-L15, V1-V16), and read 0.8-1.1 in all twelve runs (L0-L15, V1-V16 r4);
-  the slip pinched at one pad's edge (V11 t4): the band must sit mid-pad in the wrist picture.
-- Scripted grasps the same way, the yaw from the cup-to-handle line, read 1.0-1.1 and dropped on
+  V1, V6, V16; probe L5). Close with the band mid-pad, measured from the wrist (task note, step 2):
+  the model's grasps held 12 of 15 (L0-L15, V1-V16) and read about the band's thickness or less in
+  all twelve runs (L0-L15, V1-V16 r4); the slip pinched at one pad's edge (V11 t4): the band must
+  sit mid-pad in the wrist picture.
+- Scripted grasps the same way, the yaw from the cup-to-handle line, read the same and dropped on
   the lift, also after the swing at pitch 80 that held in L0 r2 (probe L0, L10; 3/3): after the
   lift check in the wrist picture that the cup came up.
 - A refused straight lift went as 10 cm up with 4 cm forward (V1 t8, V6 t7; keycap L5, L15); at

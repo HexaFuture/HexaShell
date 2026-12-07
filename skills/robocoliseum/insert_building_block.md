@@ -10,7 +10,8 @@
 2. Pick up: `pitch=90`, open, 10 cm above it. Lying star: in that wrist picture its ridges run
    between its two star-shaped ends; set the yaw so the pads close across the ridges, on its
    points (V1, V6; untested in L). Lower until the grasp point is 0.5-1.7 cm above its top;
-   close (3.6-4.2 cm); lift 14-16 cm (L0-L15, V1-V16; 16/16).
+   close: it should read about the star's measured size across the pads, or a little less (near
+   0: empty; untested as written); lift 14-16 cm (L0-L15, V1-V16; 16/16).
 3. Lying star: one line to a level hand, `pitch=0, roll=0`, left `yaw=-90`, right `yaw=90`, near
    the hole (V1 t6, V6 t6, V16 t6, L0, L10). In a zoomed head picture a face must be up: pads on
    its points did that (V1, V6; 2/2), pads on its ends left a side up (V6 ns, V11, V16, V16 ns;
@@ -38,7 +39,9 @@
   untested in L): measure again at its middle or from a wrist camera.
 - Tilted releases stayed on the mouth (L5 twice, L0 t41, L10 t28, V16 ns roll -43; 0/5).
 ## Final checks
-- Before opening pointing down: the star's tips over the hole's within about 2 mm and 2° in the
-  wrist picture (L10, L15, V6 t20); 5-12 mm or 13° off, it stuck (L5, L15).
+- Before opening pointing down, from the tips of 5a-b: the star's centre off the hole's, plus its
+  tip radius times the turn still left (radians), under the room the hole leaves (hole tip radius
+  minus star tip radius), so every tip is inside the outline (untested as written; aligned tips
+  went in: L10, L15, V6 t20). Tips off by more than that room stuck (L5, L15).
 - After the release, zoom the head picture on the hole: standing on the mouth, its whole height over
   the box top: step 5 (L0 t18, L10 t14, V6 t10); lying on the box: step 3 (V16 t22).

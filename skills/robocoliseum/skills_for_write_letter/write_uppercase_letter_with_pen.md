@@ -21,8 +21,11 @@
 6. Points: every end and corner; straight pieces as this robot's note says. Each bowl is a
    half-ellipse, its ends on the two bars' lines, its depth fitted to the band points; trace it
    as 5 chords at equal angles, the 4 inner points set 0.7 mm outward (probe V1 r9).
-7. Tip: this robot's offset and tip mark, made at the first point from 12 mm above it, then back
-   down at the first point (this robot's note) and trace from there (probe L0, V1, L5 r9).
+7. Tip: its first offset from the grasp point is measured after each grasp, at the hover over the
+   sheet: to_world on the 3 points farthest down the pen in the parked wrist's picture (and the
+   holding wrist's, if it sees the tip); offset = that tip minus the hand's .at (untested as
+   written). Then this robot's tip mark, made at the first point from 12 mm above it, then back down
+   at the first point (this robot's note) and trace from there (probe L0, V1, L5 r9).
 8. Trace: one goto per point, path='line', contact=True, same angles and height, each target aimed
    back by the mean miss so far; speed= (m/s, the grasp point's pace, one move) on moves along the
    paper as this robot's note says, not down, up or in the air. Last point: robot.wait(35), keep

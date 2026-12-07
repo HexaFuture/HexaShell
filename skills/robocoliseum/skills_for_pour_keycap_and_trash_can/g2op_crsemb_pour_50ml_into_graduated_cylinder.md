@@ -2,8 +2,9 @@
 ## Flow
 - Grasp the handle's top bar from straight above: pitch 90, yaw = the heading from the handle to
   the jug's centre, 10 cm above (100 steps); straight down to the bar by the jug's body where the
-  ring points put it, 3 cm below the jug's top (40); close: read 1.3-1.6 and held (probe L0,
-  L5 r6; 8/8; L0, V1, L5, V6 r6). Lift 24 cm straight up (81-89 steps).
+  ring points put it, the grasp point at the bar's measured middle (pour note, step 2) (40); close:
+  read 1.3-1.6 and held (probe L0, L5 r6; 8/8; L0, V1, L5, V6 r6). Lift 24 cm straight up (81-89
+  steps).
 - Side view: the other wrist about 18-19 cm from the tube, level with its mouth or up to 2 cm
   below, pitch 25, yaw -90 (left wrist) or 90 (right), 131-151 steps by a swing (probe L0, L5 r6).
 - Carry upright in one line over the mouth, turning the yaw 45 degrees toward straight ahead
@@ -12,8 +13,9 @@
 - Tilt t, Y = that upright yaw: right arm pitch 90-t, yaw Y+90, roll 90; left arm pitch 90-t,
   yaw Y-90, roll -90. One line to 30 (32-33 steps), 60 (33-34), the tip (12-30) (probe L0, L5
   r6; 8/8).
-- Lip above the mouth's centre, 1 cm toward the jug's body: 5.3 cm at tilt 30, 2.8 at 60, 2.4 at
-  70, 2.2 at 79-87: the stream went in (probe L0, L5 r6; 6 runs, nothing outside in 5).
+- Lip (measured as in the pour note, step 4) over the mouth's measured centre, a little toward the
+  jug's body, lower as the tilt grows, the jug's lowest point above the rim in the side picture: the
+  stream went in (probe L0, L5 r6; 6 runs, nothing outside in 5; untested as written).
 - Right arm (L0): tip to 79 and hold still: the first liquid came 1.7-2 s later, then 0.4-0.9 cm of
   column a second (probe L0 r6; 2/2). Read the column in the side picture after each wait of 30
   steps; start back when two reads in a row put its top at the 50 ml level of the pour note;

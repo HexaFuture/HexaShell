@@ -9,16 +9,18 @@
    ball on the floor, the bin red (L0-L15): find each by sight, measure it in the episode.
 2. Drive so the piece is 0.94-0.99 m ahead of the base's centre, 0.20-0.24 m to the side of the
    hand that takes it; body(lean=70, height=0.58) (L0-L15; 7/7). Nearer ones: back up (L5 t37).
-3. pitch 90, grip 1, grasp point ~12 cm above the piece; measure again; down to 0.2-0.9 cm under
-   its measured top; close; lift 18 cm (L0-L15; 7/7 at the first try).
+3. pitch 90, grip 1, grasp point ~12 cm above the piece; measure again; down to just under its
+   measured top, a shallow grasp of its upper part, the fingertips clear of the floor (this depth
+   untested as written); close; lift 18 cm (L0-L15; 7/7 at the first try).
 4. Left hand first, then the right, as the card says (order untested). Crouched, measure the other
    piece, drive or turn so it lies alike for the right hand, take it (L5, L10, L15 t6-t10; 3/3).
 5. Stand to lean 20, find the red bin, drive till its lid's middle is 0.90-0.95 m straight ahead,
    crouch, measure the lid, drive the rest.
 6. Find the pedal at the bin's foot, below the lid's edge, and measure it from a wrist picture
    (L5 t16, L10 t18, L15 t15; 3/3); on the bin's far side, drive round to it (untested).
-7. Press at once: closed right hand, piece in it, pitch 90, at the pedal's middle, 0-2 cm under
-   its top, contact=True; it stops on the pedal, the lid stands up; stay (L5, L10, L15; 3/3).
+7. Press at once: closed right hand, piece in it, pitch 90, at the pedal's middle, aimed under its
+   measured top but above its on_z (into the pedal, not the floor), contact=True; it stops on the
+   pedal, the lid stands up; stay (L5, L10, L15; 3/3; the aim untested as written).
 8. Left piece: raise it, then pitch 45-60, yaw -60 to -90, grasp point over the lid's middle,
    8-10 cm above the rim; open; move the hand out (L5 t26-t27, L10 t33-t34; 2/2).
 9. Hold the pedal with the empty left hand the same way; right piece over the middle at pitch 45

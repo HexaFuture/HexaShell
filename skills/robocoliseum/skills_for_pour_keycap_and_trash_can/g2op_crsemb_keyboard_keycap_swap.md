@@ -1,16 +1,17 @@
 # g2op_crsemb_keyboard_keycap_swap
-- Puller: handle from straight above (pitch 90, yaw -10 to 7), gripper 0.4, grasp point 2.0-2.5
-  cm below its top, close, lift 10-15 cm: read 1.0 and held 9 of 10 (L0, V1, L5, V6 r5; probe
-  L0, L5 r5); once it fell out on the lift, reading 0.05 (probe L5 r5). Where the line to above
-  it was refused, the offered swing (69 steps) went (probe L5 r5).
+- Puller: handle from straight above (pitch 90, yaw -10 to 7), gripper 0.4, grasp point at the
+  handle's middle (main note, Flow 3), close, lift 10-15 cm: read 1.0 and held 9 of 10 (L0, V1, L5,
+  V6 r5; probe L0, L5 r5); once it fell out on the lift, reading 0.05 (probe L5 r5). Where the line
+  to above it was refused, the offered swing (69 steps) went (probe L5 r5).
 - Carry it by line at the grasp angles, no turn: held 11 of 14, 7 of 8 on the way to the cap and
   4 of 6 away after a push (L0, V1, L5, V6 r5; probe L0 r5). A regrasp of the puller lying on
   the table lifted it again (L0 t7, L5 t16 r5).
 - Push, as the model did (V1 t4-t6, L5 t6-t9, V6 t5-t8 r5): carry until the grasp point is 13-14
   cm above the cap top; in that hand's wrist picture take both claw tips and the cap top with
   to_world (tips 6.5-6.9 cm below the grasp point, 1.7 cm apart); move the hand 6-10 mm to put
-  the tips' middle over the cap's middle; contact push to the grasp point 4.2-5.1 cm above the
-  cap top (tips 1.7-2.4 cm below it), wait 30, lift 13 cm straight.
+  the tips' middle over the cap's middle; contact push with the tips aimed past the cap's foot (its
+  top less its measured height; the hand that far plus the tips' measured offset; untested as
+  written), wait 30, lift 13 cm straight.
 - That push popped the cap off its post in V1 and V6 (V1 t5-t6, V6 t7 r5). Five pushes at pitch
   90 left it seated in L0 and L5: the model's (L5 t8 r5) and four aimed by one tip spot or by the
   grasp point alone (probe L0 r5). After the push look again: the empty post read below
@@ -35,10 +36,10 @@
   closed on nothing, the next closed 1.9 and slipped (V1 t18-t20 r5): measure before each try.
 - Key measures from the head came back as one blob of many keys, centre 2-4 cm off;
   its grip_yaw was 0.1-2.8 degrees off the keyboard turn (probe L0, L5 r5; 6/6).
-- Green cap: grasp point 0.8 cm below its head-measured top closed 0.9 and held through the lift
-  and the carry (probe L0 r5; 1/1); 0.3-0.4 cm below its wrist-measured top (about 1 cm below the
-  head measure) closed 0.8 and held to the post (V1 t26, V6 t22 r5). At 0.2-0.4 cm below the
-  head top, closes of 0.8-0.9 held 3 of 13 (probe L0, L5 r5). "Dropped" after a green close was
-  right each time (probe L0, L5 r5).
+- Green cap: grasp point about half the cap's measured height below its head-measured top held
+  through the lift and the carry (probe L0 r5; 1/1); just under its wrist-measured top (which read
+  lower than the head's) held to the post (V1 t26, V6 t22 r5). Shallower grasps, just under the head
+  top, held 3 of 13 (probe L0, L5 r5). "Dropped" after a green close was right each time (probe L0,
+  L5 r5).
 - Carries that turned the hand 20-35 degrees held the puller 3/4 (L5, L10, L15 earlier), 43
   dropped it (V6 without notes t9); a pitch change or swing dropped it (L10 t36, V1 t17 earlier).

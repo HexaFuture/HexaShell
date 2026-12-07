@@ -7,8 +7,9 @@
    hid it, after the phone lift it returned the phone: probe L0, L5 r13; 3/3). Readings much longer
    than the plug held the cable, the table or more (probe L0, L5 r13; 17 of 21): try px around it.
 2. Phone: level left hand, `pitch=0`, `yaw=grip_yaw`, rolled to the screen (`roll` -43 to -45);
-   grasp point 2-3 cm in from the near end at its measured centre height; stop about 6 cm short,
-   slide in, close (1.3-1.4 cm), lift 14-15 cm (V1, V6, L0, L5 r13; probe L0, L5 r13; 23/23).
+   grasp point just inside the near end, the pads wholly on the phone and the far end left free
+   (untested as written), at its measured centre height; stop about 6 cm short, slide in, close
+   (closed fully = empty), lift 14-15 cm (V1, V6, L0, L5 r13; probe L0, L5 r13; 23/23).
 3. One line to left `pitch=0, yaw=-90, roll=0`: the free end faces the robot's right; step 4 finds
    the port in it (V1, V6, L0, L5 r13; probe L0, L5 r13; all).
 4. Port: empty right hand level, `pitch=0, yaw=90, roll=0`, grasp point about 6 cm before the end
@@ -17,9 +18,10 @@
    middle at the face's depth (two looks within 2 mm: probe L0, L5 r13). Home the right hand.
    A face whose height changes with its depth: change the left pitch, look again (L5 r13 t13-t24).
 5. Plug: `to_world` on a pixel grid over it in the right wrist picture; the points above the table
-   give its body line, middle and top. Right hand pointing down, yaw along that line toward the
-   tip end, grasp point 4 mm behind the middle, 8 mm above the top; close; `robot.wait(30)` and
-   about 4 s more; lift 15 cm (probe L0 r13: held 5/5 so, 0/2 lifted at once).
+   give its body line, length, middle and top. Right hand pointing down, yaw along that line
+   toward the tip end, grasp point just behind the measured middle, away from the tip (untested
+   as written), 8 mm above the top; close; `robot.wait(30)` and about 4 s more; lift
+   15 cm (probe L0 r13: held 5/5 so, 0/2 lifted at once).
 6. Tip: right hand `pitch=90, yaw=90, roll=0`, tip about 3 cm before P; `to_world` on every pixel
    of the held plug in the right wrist picture; tip = the points nearest the face (probe L0, L5 r13)
 7. by= the side and height of P - tip; measure the tip again; by= to bring it 12 mm before P; one

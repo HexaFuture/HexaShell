@@ -1,9 +1,9 @@
 # g1_crsemb_pour_50ml_into_graduated_cylinder
 ## Flow
 - pitch 90 was refused (earlier run 4/4). Side grasp on the handle's outer grip bar where its ring
-  points put it, 4.3-4.6 cm below the jug's top: start 10 cm back along the approach at pitch 30,
-  else 45, yaw = the heading from the handle to the jug's centre, grip open; move on, close: read
-  1.0 and held (L0, V1, L5, V6 r6, 8/8; probe L0, L5 r6, 7 of 8).
+  points put it, at the bar's measured middle (pour note, step 2): start 10 cm back along the
+  approach at pitch 30, else 45, yaw = the heading from the handle to the jug's centre, grip open;
+  move on, close: read 1.0 and held (L0, V1, L5, V6 r6, 8/8; probe L0, L5 r6, 7 of 8).
 - Reach that start by a line: it went in 7 of 8 (probe L0, L5 r6); once it was refused and a
   291-step swing there knocked the jug over (probe L0 r6): go by a point 8 cm higher (untested).
 - In L5 the right arm hid the handle in the head picture (probe L5 r6; 2/2): find its heading in
@@ -16,9 +16,10 @@
 - One line to tilt 30 over the mouth (58-131 steps), tilt 60 (39-43), tip 86 (34-40): pitch 1,
   roll 86 (left arm) or -86 (right), the yaw about 15 degrees nearer the jug's start heading
   (probe L0, L5 r6; 6/6).
-- Lip: 3 cm from the mouth's centre toward the jug's body (away from the robot), 7.8 cm above the
-  mouth at 30, 5.3 at 60, 4.6 at 86. The jug's lowest point then read 4.3-4.4 cm above the
-  mouth in the side picture and all of the stream went in (probe L0, L5 r6; 5/5).
+- Lip (measured as in the pour note, step 4, read again after each pitch change): over the mouth,
+  set back from its measured centre toward the jug's body (away from the robot), lower as the tilt
+  grows, the jug's lowest point clear above the rim in the side picture: all of the stream went in
+  (probe L0, L5 r6; 5/5; untested as written).
 - Hold still. The first liquid came 0.9-1.4 s after the tip, a wave of 0.9-1.4 cm of column within
   0.25 s, then 0.6-1.7 cm a second (probe L0, L5 r6; 5/5).
 - From 1.5 s after the tip read the column after each wait of 15 steps and keep every read; start

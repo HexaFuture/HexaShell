@@ -10,7 +10,8 @@
 2. Reply 2 is ONE loop cell; track time from t0. Right hand open, pitch 90, yaw 90, 11 cm nearer
    than the belt's middle, 12 cm right of the robot's middle, 22 cm above the belt top (dry run).
    Every 8 s: wait(1); find 'box' in the head and right wrist pictures, measure each mask, keep
-   tops under 12 cm above the belt. Red share of a mask: pixels with R > 1.5 G and B > 0.8 G; a box
+   those lying on the belt: on_z above the belt's top by less than their own measured height (this
+   filter untested as written). Red share of a mask: pixels with R > 1.5 G and B > 0.8 G; a box
    with 2 % or more in any of its masks over two looks is red (probe L0, L5 r13; 13 reds 2-26 %, 27
    others 0 %).
 3. The spot is this episode's: the centre of the first box that lies in the same place (within
@@ -29,11 +30,18 @@
    'shelf' (head), to_world 3 points along each long, thin mask: a board's front edge. Goal: the
    shelf nearest where the red was taken; note its boards' heights (probe L0 r13; 5/5).
 7. Turn back the short way. Legs of at most 1.45 m: forward to 0.58 m short of its front, sideways
-   to its middle; after each, accept only a board within 30 cm of the last front minus the leg, else
-   keep that: near the shelf none is seen (probe L0 r13; 2 legs; 5/5 at the shelf).
+   to its middle (probe L0 r13; 2 legs; 5/5 at the shelf). After each leg find a board's front edge
+   again as in step 6 and drive the next leg by that reading only; none seen (near the shelf the
+   head may miss it), or one far off the leg just driven: tip the head down or turn it, look and
+   measure again before moving on (untested as written).
 8. body(lean=20, height=third board's top + 0.05); right hand pitch 45, yaw 90, 12 cm right of the
-   robot's middle (dry runs): 6 cm outside the front, 12 cm above; 16 (else 12) cm in, 10 cm above;
-   down to 4.5 cm above, contact=True; open; back 12 cm, up 6 cm (probe L0 r13; 2/2).
+   robot's middle (dry runs). The box hangs below the grasp point by h = the grasp point's height
+   at the close less the belt's top. Grasp point outside the board's front edge by a little more
+   than half the box's measured size along the reach, the box's bottom (grasp point - h) a few cm
+   above the board; in till the whole box is over the board (more than half its size past the
+   front, deeper if dry runs allow), its bottom still clear; down, contact=True, till the box meets
+   the board; open; back 12 cm, up 6 cm (probe L0 r13; 2/2; places from the box untested as
+   written).
 ## Verified parameters
 - Pointing down, the right hand reached 0.72 m ahead, not 0.75 m (probe L0, L5 r13); opened to 0.75
   (7.1 cm) instead of fully, it stopped 53-68 mm short (probe L0, L5 r13; 0/4).

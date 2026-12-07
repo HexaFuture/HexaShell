@@ -16,8 +16,10 @@
 5. Probe once at a written row: contact=True to 1 cm past where the pad meets the face; where the
    hand stops, 3.6-4 cm in front of the face, is the wiping depth (L0-L15 t8-t9; 4/4).
 6. A row is 3 motions, each contact=True: to the row's start 2-3 cm off the board at its height,
-   in to the wiping depth, one sideways stroke past the row's far end. Rows ~8 cm apart, only
-   where writing is (L10 t11-t22: all wiped in 30 motions; L0 t12-t26: most of it in 45).
+   in to the wiping depth, one sideways stroke past the row's far end. One row per line of writing
+   mapped in step 4, at that line's measured height; a line taller than the eraser's measured long
+   side (held long side up) takes rows half that side apart; only where writing is (L10 t11-t22:
+   all wiped in 30 motions; L0 t12-t26: most of it in 45; rows so placed untested as written).
 7. Once the stance's reach is clean: hand back to ~0.5 m ahead, drive left by 0.40 at most (to put
    the writing left within the reach), look with grid, to_world it, wipe it (L0 t19, L5, L10).
 8. Leftovers: to_world each mark and run one stroke through it (L10 t23-t24 finished).

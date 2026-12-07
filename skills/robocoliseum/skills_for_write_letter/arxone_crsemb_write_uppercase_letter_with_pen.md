@@ -12,9 +12,9 @@
   1.2-1.3 cm and the pen sat differently (L0, V1, L5, V6 r6); moved along the level line from the
   camera to the pen instead, which also shifts it about 2 mm sideways, 1.2 cm (L0, V1, L5, V6 r14
   8/8).
-- Write at pitch 20 yaw 0, the tip 2.5 mm above the surface: it is about 3.9 cm toward the robot
-  and 10.8 cm below the grasp point (probe L0, L5 r5, r6, r9). Moves on the paper ended 1.0-2.1 mm
-  below the command (probe L0, V1, L5 r6, r9); keep the 2.5 mm anyway.
+- Write at pitch 20 yaw 0, the tip 2.5 mm above the surface, its first offset from the grasp point
+  measured (task note, step 7) (probe L0, L5 r5, r6, r9). Moves on the paper ended 1.0-2.1 mm below
+  the command (probe L0, V1, L5 r6, r9); keep the 2.5 mm anyway.
 - Tip check, a 4 mm tick (5 moves): hover 12 mm over the first point, straight down to the
   writing height, 4 mm along the first stroke, lift straight up 6 cm, look; new offset = the
   tick's middle minus the mean .at of its two moves; go back down at the first point. It read

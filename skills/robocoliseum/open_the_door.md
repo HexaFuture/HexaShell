@@ -5,14 +5,18 @@
 ## Flow
 1. Measure 'door handle'; drive once: lever 0.7-0.8 m ahead, 0.15-0.3 m right (L0-L15; 7/8).
    With it 0.07 m right, level grasps were BLOCKED (L15 1st run).
-2. Right hand level on the lever 3-6 cm left of its centre: pitch 0, yaw 0, roll 90, grip=1;
-   close; press 6-8 cm down, 2-3 cm right, rolling to 40-55, contact=True (L0-L15; 7/8).
+2. Right hand level on the lever's left half, about halfway between its measured centre and its
+   left end (to_world on that end in the head picture; this spot untested as written): pitch 0,
+   yaw 0, roll 90, grip=1; close; press 6-8 cm down, 2-3 cm right, rolling to 40-55, contact=True
+   (L0-L15; 7/8).
 3. Keep it pressed; left fist (grip='close') on the door 0.25-0.35 m left of and 0.1 m above the
    lever, contact=True; open and draw back the right hand; push the fist 0.13-0.2 m on; drive
    0.3 m: 36-60 degrees open (L0-L15; 7/8). Still shut: press 8 cm down at roll 40 (L15 t12).
-4. Hands tucked 0.35-0.5 m ahead, 0.2-0.27 m out, about 1 m up, pitch -15 to -30; drive straight
-   in till the base is about 0.5 m past where the shut door stood (step 1's lever distance, less
-   the drives since; this form untested); turn 180 (L0-L15; 8/8). The door is then wide open.
+4. Hands tucked 0.35-0.5 m ahead, 0.2-0.27 m out, about 1 m up, pitch -15 to -30. Measure the
+   doorway now: to_world on the foot of the frame on each side in the head picture (head yaw up to
+   44 if needed); drive straight in by that distance plus about 0.5 m, in legs, measuring it again
+   before each while it is in view (this form untested); turn 180 (L0-L15; 8/8). The door is then
+   wide open.
 5. Inside, find the open leaf and its lever in the head picture and measure them before reaching;
    a leaf left alone stayed where it was (L0-L15). Pulled, the lever moves on a circle about the
    hinge: first straight off the leaf's side, then toward the doorway (L0-L15).

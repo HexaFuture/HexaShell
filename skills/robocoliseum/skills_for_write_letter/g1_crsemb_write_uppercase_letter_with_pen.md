@@ -10,8 +10,8 @@
   start 8 cm back along the fingers, straight in to 3.4 cm below the pen's top, close (0.7-0.8
   cm), lift 8.5 cm in one line move at pitch -30.
 - Write with the hand level at yaw 55: yaw 35 and 45 were refused at the near points (L0 t4-t6
-  r5). The tip is about 3.3 cm back toward the wrist and 10.7 cm below the grasp point; write
-  2.5 mm above the surface (probe L0, L5 r5, r6, r9).
+  r5). The tip's first offset from the grasp point: measure it (task note, step 7); write 2.5 mm
+  above the surface (probe L0, L5 r5, r6, r9).
 - Letter points from this view came out 0.4-1.3 mm off the band's middle, all the same way (probe
   L0, V1, L5 r6, r9); the tip mark, seen in the same view, takes that out with it.
 - Tip check, an 8 mm line (6 moves): from the hover go straight down to the writing height, draw

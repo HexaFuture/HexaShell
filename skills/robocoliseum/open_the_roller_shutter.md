@@ -11,8 +11,9 @@
 3. body(lean=45, height=0.80), the lock ahead (measure it): floor near -0.04 (probe L0-L15;
    17/18). Read low, measure again rather than back off: from 1.11 m pushes stopped (V11 r3).
 4. Key at most about 0.84 m ahead (probe L15). Left hand on the black bow, not the measured middle
-   (the blade; probe L5), pitch 90, yaw along the blade, contact=True to the floor, close: about
-   5.5 cm (probe L0-L15; 14/14). Lift 0.15 m, path='swing', then yaw 0 (probe L0-L15; 13/14).
+   (the blade; probe L5), pitch 90, yaw along the blade, contact=True to the floor, close: it reads
+   near the key's measured width, or up to ~1.5 cm less (probe L0-L15; 14/14). Lift 0.15 m,
+   path='swing', then yaw 0 (probe L0-L15; 13/14).
 5. Lock (steps 5-7 untested in this form): find the small round silver disc with a level slot in
    the head picture; to_world on the slot. Look with the left wrist: to_world on the held key's
    tip. Bring the tip 3 cm before the face, level with the slot; look again; to_world on the tip

@@ -14,16 +14,19 @@
 3. Lower toward a grasp point 1 cm above the coin's top; close. At `grip=0.2` the fingers went
    down between the cell walls to the target (V16 t7, V16 ns t11; untested on a first close); at
    0.35 they stopped about 1 cm short and closed on the coin's top edge (L0-L15, V1, V6, V16).
-4. Lift 12-15 cm only after a close of 0.4 cm or less, or "closed fully" with the coin between the
-   pads in the wrist picture: held 4/4 (L0, V11, V16, V16 ns). Closes of 0.8 cm or more slipped
-   out on the lift (L10, L15, V1, V6, V16, runs without notes; 0/14).
+4. Lift 12-15 cm only after a close about the coin's own thickness or less (the narrow side of its
+   measured size; "closed fully" with the coin between the pads in the wrist picture is one too):
+   held 4/4 (L0, V11, V16, V16 ns). Closes clearly wider than its thickness slipped out on the
+   lift (L10, L15, V1, V6, V16, runs without notes; 0/14; thickness as the bound untested).
 5. Carry pointing down, heading along the slot (the yaw along its line, either way, that the arm
    reaches: L0, L5, V11), about 10 cm above the box top over the slot. In the holding hand's wrist
    picture take the slot's two ends with `to_world('<hand>_wrist', px, z=<box top>)`; move over
    their middle (L0, L5, V11).
-6. Lower until the coin's lower edge is about 1 cm above the box top (V11: grasp point 5.7 cm
-   above it; L5: the coin hung about 6 cm below the grasp point); open; lift 10 cm; wait. In
-   3/3 when the coin was seen over the slot (L0 t15, L5 t18, V11 t12).
+6. Lower until the coin's lower edge is about 1 cm above the box top. It hangs below the grasp
+   point by the grasp point's height at the close minus the coin's bottom then: its measured top
+   less its diameter (the long side of its measured size; an upright disc is as tall as wide;
+   untested as written). Open; lift 10 cm; wait. In 3/3 when the coin was seen over the slot
+   (L0 t15, L5 t18, V11 t12).
 ## Verified parameters
 - With the box farther out, `pitch=90` reached about 9 cm above its top, not 13 (L0 t8-t9).
 - Left hand to the farther box: a direct move was refused, a waist turn did not help, a swing

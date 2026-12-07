@@ -7,11 +7,11 @@
   0 (V6 t14, L5 t3; L5 first round, V6 without notes); yaw -35 there stopped 2.4-3.3 cm
   short (V6 t7, t10). Elsewhere pitch 45 pushed the can back 2-5 cm and the lid shut or never
   rose (L0 t3, t11, L10 t3, L15 t4; V1 without notes).
-- Ball: pitch 90 at the offered yaw, grasp point 2-2.5 cm under the ball's top (about its
-  measured centre; fingertips about 2 cm above the table): every carry held, turning ones too
-  (L0, L5, L10 first round; V6, V11, V16 without notes; 6/6). At 0.8-1.7 cm under its top 5 of
-  10 turning carries shook it out (L15 t11, t21, V1 t9, V11 t10, V16 t10). Readings 6.0-8.0 cm
-  either way. Lift about 10 cm straight up; where refused, the offered point worked (L0 t7-t9).
+- Ball: pitch 90 at the offered yaw, grasp point at about the ball's measured centre, the fingertips
+  about 2 cm above the table (main note, Flow 5): every carry held, turning ones too (L0, L5, L10
+  first round; V6, V11, V16 without notes; 6/6). Higher grasps, nearer its top: 5 of 10 turning
+  carries shook it out (L15 t11, t21, V1 t9, V11 t10, V16 t10). Readings 6.0-8.0 cm either way. Lift
+  about 10 cm straight up; where refused, the offered point worked (L0 t7-t9).
 - Carry at roll 0, pitch 30-45 yaw 0, to grasp point 5.5-8 cm above the can's top over its
   middle: all 7 such opens fell in (L5, L10, L15, V6; V6, V16 without notes). Offered roll-90
   poses ("fingers close along about the same line") took 110-114 steps and lost the ball (V1

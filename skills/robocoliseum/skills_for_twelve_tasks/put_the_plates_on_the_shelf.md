@@ -6,14 +6,18 @@
 ## Flow
 1. measure('plate'): find both plates, one flat, one deeper; read each one's centre, width, top
    and depth (L0-L15; 4/4).
-2. Left hand, deeper plate: pitch 30, yaw 0, roll 90, grip 0.65, grasp point ~1.5 cm outside its
-   near rim, 2.5 cm above its top; close; lift 12 cm moving 4 cm back (L0-L15; 4/4 first try).
+2. Left hand, deeper plate: pitch 30, yaw 0, roll 90, grip 0.65; to_world on its near rim in the
+   head picture; grasp point just outside and just above that rim point, the rim inside the open
+   gap (the task card gives the gap at each opening); close; lift 12 cm moving 4 cm back (L0-L15;
+   4/4 first try; the place from the rim point untested as written).
 3. Right hand, flat plate: drive sideways till it lies ahead. pitch 45-60, grasp point ~2.5 cm past
-   its far rim, ~3 cm above its top; drag it straight back with contact=True till about a third
-   of it sticks out past the island's edge; look (L0 t20-t21, L15 t25; 2/2). Dragged further, it
-   tipped over the edge and was lost (L5 t25).
-4. Hand up, back up 0.15-0.25 m; pinch the overhang at pitch 30, roll ±90, grip 0.5-0.65, 1-3 cm
-   outside its near rim, ~1 cm above its top; close; lift (L0 t31, L15 t33; 2/2).
+   its far rim, ~3 cm above its top; drag it straight back with contact=True till about a third of
+   its measured width sticks out past the island's edge (to_world on the edge; its centre stays on
+   the island); look (L0 t20-t21, L15 t25; 2/2). Dragged further, it tipped over the edge and was
+   lost (L5 t25).
+4. Hand up, back up 0.15-0.25 m; pinch the overhang at pitch 30, roll ±90, grip 0.5-0.65: to_world
+   on its near rim, grasp point just outside and just above it, the rim inside the open gap, as in
+   step 2; close; lift (L0 t31, L15 t33; 2/2; the place from the rim point untested as written).
 5. Grasp points ~1.3 m up, then body(lean=5, height=1.30) (L0 t37, L15 t37; 2/2). The rack: a
    small dark wire dish rack; find it (head yaw up to 44, else turn by 90 and look), measure it.
 6. Drive to it in legs of at most 1.5 m, around what is in the way, measuring it after each (L0

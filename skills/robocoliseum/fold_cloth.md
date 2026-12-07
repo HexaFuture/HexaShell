@@ -9,21 +9,22 @@
    Shirt points: to_world('head', px, z=table top) (L0, L5 r2).
 2. Near side: both hands wrap, closed (opening 0), pointing down; the left on the near hem
    corner, the right on the near shoulder where the sleeve joins. Down with contact=True: they
-   stop on the cloth 3.5-4 cm above the table top (L0 t16, L5 t14 r2, V1 t3, V6 t3).
+   stop on the cloth (L0 t16, L5 t14 r2, V1 t3, V6 t3).
 3. Then the left wrist picture. Where the press folded the corner, a
    crease ran from the fist into the shirt (V6 t3). In V1 the corner lay flat under the fist
    and came back out in the slide (V1 t3-t4). If flat: lift 3 cm, press 2 cm farther in (untested).
 4. Slide the left straight away from the robot with contact=True, toward the shirt's measured
    middle, then the right a shorter way (L0 t17, L5 t14 r2, V6 t4).
-5. Far side: both fists tilted 25-35, pressed on the far edge with contact=True, dragged 11-14
-   cm toward the robot, then 8-9 cm more: the middle heaped (V1 t9-t10, V6 t8-t10). Untried:
-   one leg, the other hand pressing the middle flat (untested).
+5. Far side: both fists tilted 25-35, pressed on the far edge with contact=True, dragged toward
+   the robot in two legs: the middle heaped (V1 t9-t10, V6 t8-t10). Untried: legs toward the
+   shirt's measured middle line (to_world on head pixels, Flow 1), looking after each, the other
+   hand pressing the middle flat (untested).
 6. Hem onto collar, after both sides: a closed wrap pressed on the hem end and slid along the
    shirt toward the collar end in short legs, looking after each (untested).
 ## Verified parameters
 - Table top: pinch stops and pairs agreed within 5 mm (L0, L5 r1-r2); measure it in the episode.
-- A closed wrap pointing down stopped on the cloth 3.5-5 cm above the table top and carried
-  the cloth when slid (L0 t15-t17, L5 t11-t14 r2, V1 t3-t4, V6 t3-t4; 6/6).
+- A closed wrap pointing down stopped on the cloth and carried the cloth when slid (L0 t15-t17,
+  L5 t11-t14 r2, V1 t3-t4, V6 t3-t4; 6/6).
 - Pointing down at yaw 0 was refused over the shirt; the yaw the refusal offered ran (L0, L5
   r1; 2/2). Pointing down was refused 6-8 cm past the middle line (L0 t16, L5 t13 r2).
 ## Common failures and fixes

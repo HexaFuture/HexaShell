@@ -5,10 +5,14 @@
 ## Flow
 1. s = measure('scissors'); one view only: the other hand up 15 cm, measure again; keep s.top.
    Axis = grip_yaw; m = find('head', 'scissors')[0]; the blade end is the end third of m (along
-   the axis) with fewer pixels; P = s.center moved 3 cm toward it. (probe L0, L5 r13; 22/22)
-2. First hand, tweezer setting (middle, ring, pinky = 1): thumb target T, index target I 2.9 cm
-   either side of the axis at P, tips s.top - 3.7 cm, pose by the rule; dry-run 5 cm above and the
-   pose, T and I both ways, else steep tweezer; 'flat', path='line', open. (probe L0, L5 r13; 22/22)
+   the axis) with fewer pixels; P = on the axis where that third begins (probe L0, L5 r13; 22/22;
+   P from m's third: untested as written).
+2. First hand, tweezer setting (middle, ring, pinky = 1): thumb target T, index target I either
+   side of the axis at P, as far apart as the open setting's own tips (5.8 cm: hand model); tips
+   1.5 cm under the table top beside the scissors (to_world on a table pixel; contact stops them
+   on it); pose by the rule; dry-run 5 cm above and the pose, T and I both ways, else steep
+   tweezer; 'flat', path='line', open. (probe L0, L5 r13; 22/22; tips from the table: untested as
+   written)
 3. goto(pose, contact=True); closed fingers; goto(arm, by=(0, 0, 0.05)), no wait. This hand then
    stays still and closed to the end. (probe L0, L5 r13; lifted 22/22)
 4. Rings, head picture now: holes = parts of ~m.pixels that m encloses (cv2, connectivity=4,
@@ -17,13 +21,17 @@
 5. Per hole about 20 pixels of m within 5 px of it; z of to_world('head', px) without z on each;
    R = median of all; RX = the lower of the two rings' highest z; rings = to_world('head',
    centroid, z=R). (probe L0, L5 r13; over 11 runs each RX kept within 0.5 cm, R 1.6 cm)
-6. At once, the other hand: narrow setting if the rings are under 6.6 cm apart, else wide; thumb
-   target one ring, index the other; tips RX - 3.9 cm; 8 cm above, down, contact=True, wait(90);
-   twice: by=(0, 0, -0.01), contact=True, wait(90); wait(90); B = its 'at' (probe L0, L5 r13; 10/10)
+6. At once, the other hand: the setting whose own thread tips lie nearer the rings' measured
+   distance apart (hand model: narrow 5.2 cm, wide 7.3 cm); thumb target one ring, index the other;
+   tips 3.9 cm under RX, the fingers' depth through a ring (the presses then go on to what they
+   meet); 8 cm above, down, contact=True, wait(90); twice: by=(0, 0, -0.01), contact=True,
+   wait(90); wait(90); B = its 'at' (probe L0, L5 r13; 10/10)
 7. goto(arm, B raised 1.3 cm, same angles, path='line'), wait(30); only now the first spread,
    wait(60); half, wait(30); spread, wait(60) (probe L0, L5 r13; opened 9/14: L0 3/7, L5 6/7).
    Still shut: thread setting, the same at B + 0.9, then B + 1.7 cm (probe L0, L5 r13; 0/5).
 ## Verified parameters
+- along, left and up below are the hand's own geometry at the setting's joints (the grasp point from
+  the tips' midpoint, the hand model within 1 mm), not the scissors'.
 - Rule, right hand: h = heading I to T; yaw = h + dyaw; grasp point = middle of T, I + along on
   h + left to its left, z tips + up. Left: yaw = h - dyaw, roll, left negated. (probe L0, L5 r13)
 - Tweezer: pitch 25, roll -102, dyaw 168.5, along 5.1, left 1.6, up 8.9 cm; open thumb [79,-4,-8,-2]

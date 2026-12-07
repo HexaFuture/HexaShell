@@ -9,17 +9,26 @@
    0}) for each (probe L15; lifted 9/10). Shaping first gripped a nearby cup (V1, V6 r3; 4/4).
 3. Hands empty and high, turn the waist to face midway between the lid and the cup (heading seen
    from 25 cm in front of the robot's origin); a lid 25 cm or more to one side: face the lid
-   (probe L0; 3/3; V11 r3). Measure the cup right after the turn and use that (probe L0-L15; 17/17).
-4. Each hand above its side of the lid: pitch=90, left yaw=14, right yaw=-14 (pads face the lid),
-   path='swing', 23 cm above the table (if refused: 19, then 16 cm); index tip 1.8 cm farther
-   than the lid's centre and 6.5 cm to its side (probe L0-L15; 39/41 reached).
+   (probe L0; 3/3; V11 r3). Measure the cup right after the turn (probe L0-L15; 17/17); measure it
+   again before the carry (Flow 7).
+4. The lid's width D: its extent across the head's line of sight, the distance between to_world
+   on the two pixels just inside its outline where it is widest across that line, in the head
+   picture (measure's size reads it short). Each hand above its side of the lid: pitch=90, left
+   yaw=14, right yaw=-14 (pads face the lid), path='swing', 23 cm above the table (if refused: 19,
+   then 16 cm); index tip D/4 farther than the lid's centre (the squeeze line halfway from the
+   centre to the rim) and D/2 + 3 cm to its side, 3 cm clear of the rim (probe L0-L15; 39/41
+   reached; D from the outline: untested as written).
 5. Each hand straight down with contact=True to 0.5 cm below the table top (the lid's on_z), then
-   each in with contact=True to 3.1 cm from the lid's centre (probe L0-L15; 37/37 lifted).
+   each in with contact=True to D/2 - 0.4 cm from the lid's centre, 9-14 mm past first touch
+   (Verified parameters) (probe L0-L15; 37/37 lifted; aimed from D: untested as written).
 6. goto('both', by=(0, 0, 0.03)); the wrist pictures show the lid level between both index tips,
    else set it down, release (11) and squeeze again (V6, V11 r3). Its centre: the tips' midpoint
-   moved 1.8 cm toward the robot (probe L0-L15; within 2 mm); a wrist reading was 6 mm off (V11 r3).
-7. Dry-run, then lift until the index tips are 2.5 cm above the rim; dry-run, then one goto('both',
-   by=...) putting that centre over the cup's reading (probe L5-L15; 12/12).
+   moved toward the robot by Flow 4's D/4, the squeeze line's offset (probe L0-L15; within 2 mm);
+   a wrist reading was 6 mm off (V11 r3).
+7. Measure the cup again now, from a picture that shows it (head, else a wrist picture; a point on
+   it); a reading at the held lid is the lid (V1 r3); hidden in all: raise both 5 cm, look again
+   (untested as written). Dry-run, then lift until the index tips are 2.5 cm above its rim;
+   dry-run, then one goto('both', by=...) putting that centre over it (probe L5-L15; 12/12).
 8. One goto('both', by=(0, 0, -d), contact=True) to the index tips 0.5 cm above the rim; keep
    holding (probe L0-L15; 20/20; from 4 cm above it 4/4). Hand by hand tilted the lid on the rim
    (probe L15; 1/1; L15 r3). If the task goes on: release (11), raise both (untested).
@@ -36,7 +45,8 @@
 - A waist turn while holding tilted the lid 10-21 degrees: turn with empty hands (probe L5, V16 sk).
 - With the hands 8 cm up, turns and home() swept a hand over the cup (probe L0; 4/4): raise 15 cm.
 - measure missed the cup behind the arms (probe L0-L15; 16/18 before the carry) or read the lid as
-  the cup (V1 r3): keep the first reading after the turn. No lid found: measure(('head', (x, y))).
+  the cup (V1 r3): measure it from a picture that shows it (Flow 7). No lid found:
+  measure(('head', (x, y))).
 - Approach refused: the outer hand's yaw 10 degrees nearer 0 reached (V11 r3 t13); else the heading
   5 degrees at a time (L10: +3/+4). A swing descent hit the lid, other yaws held it tilted (V11 r3).
 - Cup caught in a hand: lower the whole raise, then flat (stood V6 r3 2/2; 1 cm short fell V1 r3).

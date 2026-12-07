@@ -17,9 +17,10 @@
 4. Look at the lid after the press and after each right-arm motion, the lift too. Upright: keep
    the left arm exactly there until the ball is in. Shut: measure the plate again and press once
    at its middle (agilex L10 t9, L15 t7; it shut in agilex L0 t3-t6, g1 L0 t24-t31, V1 t20-t30).
-5. Right hand above the ball, straight down, fingertips 4.5-6 cm under the ball's measured top
-   (its lower half), close, check "holding", lift 8-12 cm straight up. Such closes held 26 of
-   29, higher ones 11 of 41 (agilex, g1, g2op L0-L15, V1-V16). Grasp point, yaw: robot note.
+5. Right hand above the ball, straight down, fingertips in its lower half, just above the table:
+   below the middle of its measured top and the table (an object's on_z; untested as written),
+   close, check "holding", lift 8-12 cm straight up. Such closes held 26 of 29, higher ones 11 of 41
+   (agilex, g1, g2op L0-L15, V1-V16). Grasp point, yaw: robot note.
 6. Dry-run the drop pose: over the can's middle, grasp point 6-9 cm above its top. Carry in one
    line above can-top height, clear of the left arm. Opens at 5.7-13 cm fell in 16 of 17
    (V1-V16; 6/6 in L5, L10). Then open and move the hand straight up (BLOCKED else, agilex L5 t8).

@@ -7,25 +7,27 @@
 ## Flow
 1. Measure 'pen' and 'pen cap' by words (cap found 6/8 in V, not in V6): else a head pixel on it
    (L0-L15, V1-V16).
-2. Pen: from 11 cm above a point 2 cm behind its middle, `pitch=90`, `yaw=grip_yaw` (then pass the
-   yaw the result gives); grasp point 2.2-3 cm above its top; close (1.8 cm); lift 14 cm (L0-L15,
-   V1-V16; 16/16).
+2. Pen: from 11 cm above a point just behind its measured middle, toward its back end (untested
+   as written), `pitch=90`, `yaw=grip_yaw` (then pass the yaw the result gives); grasp
+   point 2.2-3 cm above its top; close: it reads about the pen's measured width; lift 14 cm
+   (L0-L15, V1-V16; 16/16).
 3. Cap: the other arm the same way over its centre; grasp point 1.5-2 cm above its top, head or
-   wrist measured; close (1.9 cm); lift to the pen hand's height (L0-L15, V; 12/12). At 3 cm above
-   the head-measured top it closed on nothing (V1-V16 sk; 4/4).
+   wrist measured; close: it reads about the cap's measured width; lift to the pen hand's height
+   (L0-L15, V; 12/12). At 3 cm above the head-measured top it closed on nothing (V1-V16 sk; 4/4).
 4. `to_world` on the nib tip and the back end in the pen hand's wrist picture, and on the cap's
    open and closed ends in the cap hand's: the two axes (L0-L15, V1-V16).
 5. Cap hand on the pen's axis at the pen hand's height, the opening 2.5-3 cm beyond the nib; yaw
    180 degrees from the pen hand's when the left holds the pen (L5, L15, V1-V16), equal to it when
    the right does (L0, L10); if refused, `path='swing'` (L0, L10). Measure nib and opening again
    in the cap hand's picture; re-centre (L15 t11, V16 sk t13).
-6. One `contact=True` move of 4.5-6.5 cm along the axis toward the pen's back end (L5, L15, V1 sk,
-   V11 sk, V16: on at the first push).
+6. One `contact=True` move along the axis toward the pen's back end, about the cap's measured
+   length (its open to closed end in step 4; untested as written); on at the first push (L5, L15,
+   V1 sk, V11 sk, V16).
 7. Look at the pen in its hand's wrist picture: still level (untested)? Open the cap hand; lift it
    7-9 cm at the yaw a refusal offers (92), `home` it. Lower the pen hand until the grasp point is
    0.6-1.1 cm above where it grasped on the table, open, raise it (L0-L15, V11 sk, V16; 9/9).
 ## Verified parameters
-- Closes on: pen 1.7-1.8 cm, cap 1.9 cm (L0-L15, V1-V16).
+- Closes read about the pen's and the cap's measured widths (L0-L15, V1-V16).
 ## Common failures and fixes
 - A push off the nib's line went past the nib; the cap fell when let go (V1 ns, V6 ns, V11 ns),
   and further pushes while holding never helped (L0, L10; 0/3). Re-centre before the one push.

@@ -6,7 +6,9 @@
 1. Measure 'cup handle' and 'cup' ('mug handle', 'mug' on arx) from the head. The line from the
    cup's centre to the handle's centre was 0-5 degrees off the handle 26/29; grip_yaw 0-9 off,
    on g2op 8-37 (probe L0-L15). Yaw source, pitch, depth: notes for this task on this robot.
-2. Measure again 10 cm above the handle and use it; down to the depth, close, lift 8-15 cm (L0-L15).
+2. Measure again 10 cm above the handle and use it (its narrow width is the top band's thickness);
+   down until the band sits in the middle of the pads in the wrist picture, about half that
+   thickness below its measured top (untested as written), close, lift 8-15 cm (L0-L15).
 3. Look with the holding wrist: the cup must hang upright. A tilted cup or one on a finger hung
    1 of 9 times (agilex V1, V6, V16, arx L15, V1, V11): open, grasp again (agilex L10, g1 V11).
 4. Branches: to_world on head pixels at the top of each end and 2-3.5 cm in; heading = inner to
@@ -16,12 +18,17 @@
    approach point, it and the inside point; take the first where all go; else skew 15, then 30.
 6. Turn in a move of its own at the lift point (the cup stayed 19/19), then one line to 3 cm
    above the approach point, all angles fixed from here (probe L0-L15).
-7. Approach point 2.5 cm beyond the end on its line, 2.3 cm above the end's measured top; wait(60)
-   there; along the branch to 2.5 cm inside the end, same height; lower 1.8 cm with contact=True;
-   wait(30). Without the waits g2op hung 0/4, with one or both 6/10 (probe L5, L10; L0-L15).
+7. Approach point beyond the end on its line by as much as step 4's inner point lies inside it, the
+   grasp point above the end's measured top by about half the handle's measured height (step 1);
+   wait(60) there; along the branch to that inner point, same height; lower with contact=True, aimed
+   at the end's top, until it stops on the branch; wait(30) (entry from this episode's measures:
+   untested as written). Without the waits g2op hung 0/4, with one or both 6/10 (probe L5, L10;
+   L0-L15).
 8. Final checks below; open in a cell of its own and look; back out 4.5 cm along the branch and
    up 3 cm with grip=1, home that arm, wait(120): hung cups stayed (probe L0-L15; all 10 r4 hangs).
 ## Verified parameters
+- Closes that held read about the band's measured thickness or less (Grip .width_m reads up to about
+  1.5 cm low); clearly wider ones were on one finger or crooked (robot notes).
 - The branch passes under the fingers, which close along it, and through the opening (probe L0-L15).
 - At the open of the hangs: 1.7-3.0 cm in; the lowering had stopped 1.2-1.6 cm above the end's
   top (g1 V6, V11, V16 r4), on the L0/L10 cup 1.4-2.3 (L0, L10 r4; probe L0).

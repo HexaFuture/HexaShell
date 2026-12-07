@@ -11,19 +11,23 @@
    the dot met the lid five times (V11 t7-t21).
 2. Hand pointing down, open, about 10 cm above the straw's middle, fingers across it; asked for yaw
    0 it may arrive at 180: keep it. Lower until the grasp point is 2.5-2.7 cm above the straw's
-   top; close (1.2-1.4 cm); lift straight up 22-24 cm (L0-L15, V1-V16; 16/16).
+   top; close: it reads about the straw's measured width, the narrow side of its size (untested
+   as written); lift straight up 22-24 cm (L0-L15, V1-V16; 16/16).
 3. One line to a level hand, `pitch=0, roll=0`: left hand `yaw=-90`, grasp point about 5 cm to the
    robot's left of the hole; right hand `yaw=90`, 5 cm to its right; 16 cm above the lid (left:
    L0, V1 t5, V11 t6, V11 ns t10, 36-44 steps; right: V6 t7, V16 t6, 53 steps).
-4. The straw's lower end hangs 3.5-4.2 cm ahead of and 6.7-7.5 cm below the grasp point (L0, L15,
-   V1-V16). Check in the other hand's wrist picture that it hangs straight (two points 5 cm apart
-   agree), then move its lower end about 1 cm above the hole (L0, L15, V6 t10).
+4. In the other hand's wrist picture take the straw's lower end with `to_world`, and two points
+   5 cm apart on it (they agree when it hangs straight). Use that end's offset from the grasp
+   point (`robot.state()`): taken at its middle, it hangs about half its measured length down
+   (offset so taken: untested as written). Move its lower end about 1 cm above the hole (L0,
+   L15, V6 t10).
 5. One `contact=True` descent of about 4.5 cm (L0 t9-t10, V6 t11-t13).
 6. Stopped short: up 2 cm; zoom the head picture on the hole and move toward the part of the hole
    left uncovered by about its width; take the hole again from the head picture (the cup moves);
    press (V1 t10-t23, V16 t10-t22, V11 ns t15-t23: in at the third or fourth press; L15 0/5).
 ## Verified parameters
-- A 1.1 cm close slipped out on the lift (L5, L15 earlier runs): reopen, 5 mm lower, close.
+- A close clearly under the straw's width slipped out on the lift (L5, L15 earlier runs): reopen,
+  5 mm lower, close.
 - Presses that went in reached their target or stopped 1 cm short (L0, V1 t23, V6 t11, V6 ns t17);
   every press that stopped 2 cm or more short was on the lid (V1-V16, L5-L15).
 ## Common failures and fixes

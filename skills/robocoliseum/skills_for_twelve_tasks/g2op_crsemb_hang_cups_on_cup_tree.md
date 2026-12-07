@@ -4,12 +4,12 @@
   off (its line 19-21 degrees off): closes on it came up empty 4/4, on the line measured again the
   close held (probe L15; 1/1). grip_yaw was 8-37 off on the L cups (probe L0-L15) and 50-70 off
   on the yellow mug (V1, V11, V16).
-- Pitch 90 above the handle went by line (L0-L15, V1-V16). Close 1.3 cm below the measured top:
-  read 0.8-1.3 and held through lift, turn and carry (probe L0-L15; 12/12; L0-L15, V6, V16 r4);
-  0.9 below read 1.0-1.1 and held too (probe L0-L15; 4/4).
-- Yellow mug with the big handle: closes about 2 cm below the measured top read 1.0-1.8 and held
-  through lift, turn and carry 4/4, but none hung (V1, V11 r4); 1.2-1.4 below lost it (V1, V11;
-  3/3). At 0.7, open and grasp again (V1, V11; untested on L).
+- Pitch 90 above the handle went by line (L0-L15, V1-V16). Close with the top band mid-pad (task
+  note, step 2): it held through lift, turn and carry (probe L0-L15; 12/12, 4/4; L0-L15, V6, V16
+  r4).
+- Yellow mug with the big handle: deeper closes held through lift, turn and carry 4/4, but none hung
+  (V1, V11 r4); shallower ones lost it (V1, V11; 3/3). A close reading far under the band's measured
+  thickness (an edge): open and grasp again (V1, V11; untested on L).
 - At the tree try pitch 75, 70 and 80 square on every branch before any skew: hangs came at
   69-75 (L0, L10 r4; probe L0-L10). Pitch 85 and 80 hung no L5/L15 cup (probe L5, L15; 0/2).
   Pitch 60: a move inside dropped the cup (probe L0; 1/2), V6 and V11 at 60 fell at the open.

@@ -11,12 +11,17 @@
 3. `find(cam, 'white plug')` outlines it with part of its cable; 'ethernet plug', 'port' and 'rj45
    port' found nothing (V1 r5 t7; probe L0, L5 r5). Measure its body's top and front end.
 4. Pick from straight above: pre-pose 8 cm over the grasp point, straight down, `pitch=25`, `yaw`
-   along the body toward its front; grasp point about 8 cm behind the front tip, on the boot, 1.2
-   cm over its top (closes to 1.5 cm). Lift 8 cm; H = the grasp height (probe L0 r5; 3/3). Just
-   before the pick, to_world on the middle of the plug's front end on the table: its height F.
-5. In the wrist picture its front must read well over 6 cm ahead of the grasp point (7.5-7.8 from
-   the boot: probe L0 r5, 2/2): the closed fingers meet the router's face 4.5 cm ahead of it. Grasps
-   6 cm behind the tip stopped short 9 of 10 (L5 r5 t5-t25), 5.5 cm behind 2/2 (probe L5 r5).
+   along the body toward its front. In the wrist picture `to_world` on the front tip and on the
+   boot's front and back ends: h = tip to the boot's front end. Grasp point on the boot's back
+   half, 1.2 cm over its top, so the front is as far ahead as step 5 asks (untested as written);
+   the close reads a little under the boot's width. Lift 8 cm; H = the grasp height (probe L0
+   r5; 3/3). Just before the pick, to_world on the middle of the plug's front end on the table:
+   its height F.
+5. In the wrist picture its front must read more than 4.5 cm + h ahead of the grasp point: the
+   closed fingers reach 4.5 cm ahead of it (robot note) and meet the router's face there, so the
+   part ahead of the boot must clear them (from the boot: probe L0 r5, 2/2; the bound untested
+   as written). Grasps nearer the front stopped short 9 of 10 (L5 r5 t5-t25) and 2 of 2 (probe
+   L5 r5).
 6. Port: the socket marked "<-->" (not the round power socket); heading perpendicular to two
    `to_world` points on the panel's bottom edge, into the router (L5 r5 t8, V1 r5 t3).
 7. Socket height S: to_world on the router's face just beside the socket's middle (zoomed head
@@ -28,7 +33,7 @@
 ## Common failures and fixes
 - "short of target" at the same hand spot again and again: the fingers are on the router's face;
   pushing more never helped (L5 r5 t12-t20). Set it down and grasp it again as in step 4
-  (untested; a second grasp 6 cm behind the tip went in: L5 r5 t21-t25).
+  (untested; a second grasp went in: L5 r5 t21-t25).
 - Socket far out on the left hand's side (L0): the pushing hand sank 5-6 mm and tipped 2° down,
   the front caught at the socket's mouth 2-3 mm low, tipped down in the hand and fell at the next
   move (probe L0 r5, 3/3). Read the hand's height (robot.state) there and add its sag (untested).
@@ -37,9 +42,10 @@
 - A hand moved sideways low beside the creeping plug pushed it over the table's near edge
   (V1 r5 t9-t11): rise first, then come down from straight above it.
 - `to_world` on the held plug's front read 7-9 mm high (V1 sk t19, V6 sk t16, t27): use F and S.
-- Closes on the body read 2.1 cm, on the boot 1.5 cm, both carried (L5 r5 t6, t23; probe L0, L5
-  r5). Weak: 0.3 cm "holding" was empty (L5 t3, V6 sk t4); 0.7-0.9 cm lost it (L5, L15, V6 ns
-  t5); 5.3-7.0 cm "holding" lost it at the lift (L5 t10, V16 sk t12, V6 ns t10).
+- Closes a little under the width of the part between the pads (body or boot) carried (L5 r5 t6,
+  t23; probe L0, L5 r5). Weak: near 0 "holding" was empty (L5 t3, V6 sk t4); well under that
+  width lost it (L5, L15, V6 ns t5); far wider "holding" lost it at the lift (L5 t10, V16 sk
+  t12, V6 ns t10).
 ## Final checks
-- Before the push: yaw on the heading, the plug's front well over 6 cm ahead of the grasp point
-  and on the socket's line in the wrist picture, grasp point at S + H - F of step 7.
+- Before the push: yaw on the heading, the plug's front more than 4.5 cm + h ahead of the grasp
+  point and on the socket's line in the wrist picture, grasp point at S + H - F of step 7.

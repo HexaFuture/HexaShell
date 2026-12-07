@@ -8,16 +8,21 @@
    picture. A ring of depth points on the jug's rim gave its centre within 5 mm (probe L0, L5 r6;
    19/20); points 1.5-6.5 cm outside it (untested so), not near the tube, gave the handle's
    heading within about 3 degrees (16/20); if an arm hides the handle, see robot note.
-2. Grasp and lift as the robot note says, by lines: a 291-step swing to the pre pose knocked the jug
-   over (g1 probe L0 r6); a 360-step swing holding it dropped it (agilex V6 r6).
+2. The grasp height on the handle's bar: to_world on the bar's top and its lower edge in the head
+   picture, the grasp point at their middle (untested as written). Grasp and lift as the robot note
+   says, by lines: a 291-step swing to the pre pose knocked the jug over (g1 probe L0 r6); a
+   360-step swing holding it dropped it (agilex V6 r6).
 3. Park the other wrist by the tube as the robot note says and fit a ring of depth points on the
    tube's rim in its picture: the mouth's centre and height within 2 mm (probe L0, L5 r6; 36/36).
    Keep that wrist still and take a picture of the empty tube for the column reads (probe L0 r6).
    The 50 ml level (untested): to_world on two opposite points of the mouth's inner edge gives the
    inner diameter d; 50 ml stands 50 / (3.14 d^2 / 4) cm (d in cm) above the inner bottom, the
    lowest changed point of the first column read; a printed mark there in the side picture agrees.
-4. One line to tilt 30 or 45 over the mouth, then 60, the lip at the robot note's heights and
-   offset: nothing reached the tube before the tip (probe L0, L5 r6; 36/36).
+4. The lip, measured (untested as written): after the lift, to_world on the pouring rim's tip in the
+   other wrist's picture; its offset = that tip minus the hand's .at, read again after each pitch
+   change. One line to tilt 30 or 45 over the mouth, then 60, the hand at the lip's place less that
+   offset, the lip placed as the robot note says: nothing reached the tube before the tip (probe L0,
+   L5 r6; 36/36).
 5. Tip in one move to the robot note's tilt and read back the reached pitch: one degree changed the
    flow a lot (g2op probe L5 r6; 4 runs). Correct the height only: shifts across the side picture
    taken from the jug's outline put the stream beside the tube (probe L5 r6; 2 of 3).

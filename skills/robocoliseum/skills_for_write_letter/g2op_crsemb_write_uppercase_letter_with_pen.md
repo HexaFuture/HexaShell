@@ -8,13 +8,14 @@
   close came up empty ("closed fully"): open, go back up and grasp again (probe L0 r9; untested).
 - A side grasp (hand level) held no wider and was blocked 2 of 5 times (probe L0, L5 r10).
 - Every pen measure had its holder, top about 2 mm low (L0, V1, L5, V6 r6, r8).
-- Write pointing straight down, pitch 90 yaw 0, the tip 3 mm above the surface; the tip is about
-  10 cm below the grasp point (probe L0, V1, L5 r6, r7, r9, r10). After each grasp it sat elsewhere:
-  up to 25 mm from the usual offset (L0, V1, L5, V6 r8), 2-11 mm (probe L0, V1, L5 r9, r10).
-- So read the held tip first, at the hover: to_world on pixels around where the tip should be in
-  the left_wrist and the right_wrist views, the 3 points farthest down the pen; forward from the
-  left_wrist view, sideways from the right_wrist view, the height from the grasp. The mark then fell
-  0.6-4 mm from where it was meant (probe L0, V1, L5 r9 12/12; probe L0, L5 r10 4/4).
+- Write pointing straight down, pitch 90 yaw 0, the tip 3 mm above the surface (probe L0, V1, L5 r6,
+  r7, r9, r10). After each grasp the tip sat elsewhere: up to 25 mm from one grasp to the next (L0,
+  V1, L5, V6 r8), 2-11 mm (probe L0, V1, L5 r9, r10).
+- So read the held tip first, at the hover: to_world on the pen below the hand in the left_wrist and
+  the right_wrist views, the 3 points farthest down the pen; forward and the height from the
+  left_wrist view, sideways from the right_wrist view (the height so: untested as written; task
+  note, step 7). The mark then fell 0.6-4 mm from where it was meant (probe L0, V1, L5 r9 12/12;
+  probe L0, L5 r10 4/4).
 - Tip mark, an 8 mm line along the first stroke (6 moves): straight down to the writing height,
   8 mm along, lift 1 cm, then up to 4 cm and 4 cm to the robot's right, look; new offset = the
   line's middle minus the mean .at of its two moves; back over the first point, then straight

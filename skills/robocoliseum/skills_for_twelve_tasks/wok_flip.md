@@ -8,23 +8,29 @@
 2. Use the right hand: hand('right', 'wrap', 1), then 18 cm straight above the grasp point, level
    and pointing across the bar's measured line (pitch 0, roll -90; yaw 90 for a bar pointing at the
    robot), one line (L0-V2 r3; probe L0, L1).
-3. The grasp point: 6.5 cm from the tip along the bar toward the pan, 2.6 cm below the bar's top
-   there (top height from the two pairs). Straight down to it, then gripper('right', 'close')
-   (L0-V2 r3, 6/6; probe L0, L1; 11/11 held through the toss; 6 cm, 2.5 cm also held: probe L0).
+3. The grasp point, from the two pairs' tip and top: along the bar toward the pan until the outer
+   finger is 2.5 cm in from the tip (the wrap's outer fingers reach about 4 cm either side of its
+   grasp point along the bar: hand model), i.e. 6.5 cm; height: the palm 0.4 cm over the bar's top
+   (the wrap's grasp point is a 6 cm bar's axis, 3 cm in from the palm), i.e. 2.6 cm under it.
+   Straight down to it, then gripper('right', 'close') (L0-V2 r3, 6/6; probe L0, L1; 11/11 held
+   through the toss; 0.5 cm nearer the tip and 0.1 cm higher also held: probe L0).
 4. Lift in two moves, without grip=: by=(0, 0, 0.04), wait 10 steps; by=(0, 0, 0.08), wait 36
    steps (0.6 s). The pan comes up about 17 cm, far side 11-13 degrees up (L0-V2 r3; probe L0, L1).
 5. Then down 3 cm turning to roll -75 (the far side down; the pan then tilted 6-7 degrees), wait 20
    steps; keep the arm otherwise where the lift left it (L0-V2 r3, 6/6; probe L0, L1; 10/10 held).
 6. The toss, one goto: by=(0, 0, 0.27), roll=-110: 27 cm straight up in 26-27 steps, stopping hard,
    the far side turning up to 36-38 degrees; the rim reached 3.1-3.3 m/s, the food flew 40-60 cm
-   over the rim (L0-V2 r3, 6/6; probe L0, L1; 7/7).
-7. Then call finish at once, the pan still in the hand, whatever the pictures show: do not wait,
-   move down or flick again first (probe L0, L1; 4/4).
+   over the rim (L0-V2 r3, 6/6; probe L0, L1; 7/7). In the same cell robot.look(): its picture is
+   from the toss's end (a look uses no steps).
+7. In that picture the food leaves the pan over its rim (L0-V2 r3, 6/6): call finish next, the pan
+   still in the hand; do not wait, move down or flick again first (probe L0, L1; 4/4; the look:
+   untested as written).
 ## Verified parameters
 - The handle: a dark round bar; Flow 1's pairs give both its ends (L0, L1 r1-r3; V1, V2 and r3).
 ## Common failures and fixes
-- 4.5 cm behind the tip the pan fell out on the lift (probe L0; 0/2); 5.5 cm behind, any move down
-  after the lift let it swing onto the stove (probe L0; 3/3 lost). Use Flow 3's point.
+- 2 cm nearer the tip than Flow 3's point the pan fell out on the lift (probe L0; 0/2); 1 cm
+  nearer, any move down after the lift let it swing onto the stove (probe L0; 3/3 lost). Use Flow
+  3's point.
 - Ending at roll -120 the pan stood 46-48 degrees far side up and the food slid out (probe L0, L1;
   0/2); -90 to -110 and -75 to -105 tossed 1 of 3 (probe L0, L1). Use -75 to -110.
 - Slower flicks (rim 1.2-1.6 m/s: roll 65 to 110 with the left hand, V2's moves with the right)
@@ -37,5 +43,5 @@
 ## Final checks
 - Before closing: the bar under the palm between the open fingers; after the lift: the pan up off
   the stove, the food in it; head pictures (L1 r2 t6, V1 t3, t5; L0-V2 r3).
-- After the flick the food flies, then mostly lies out of the pan, over its near rim (L0-V2 r3;
-  6/6): finish anyway, without a wait or a second flick.
+- The look after the flick: the food in the air or out of the pan, over its near rim (L0-V2 r3;
+  6/6): finish then, without a wait or a second flick.

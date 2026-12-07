@@ -10,8 +10,9 @@
    the lift (V6, V16; 4/4; untested on L). Centre = mean of four rim points seen from 10 cm above
    in the wrist picture (L5, L10, L15). Its thickness T: to_world on its top face and on the table
    right beside it, in that picture (untested).
-3. Grasp point about 1 cm above the gear's top, 0.5-1 cm off its centre toward the hand's own
-   side; close; lift 16-17 cm; offset = grasp point minus gear centre (L0-L15, V1-V16 sk; 8/8).
+3. Grasp point about 1 cm above the gear's top, slightly off its centre toward the hand's own
+   side, well inside its rim (the four rim points of step 2; untested as written); close; lift
+   16-17 cm; offset = grasp point minus gear centre (L0-L15, V1-V16 sk; 8/8).
 4. Over the shaft, same angles: hand = shaft axis + offset, 8-9 cm above the shaft top; then
    `contact=True` down toward the disc's top + T + 1 cm, where the grasp point would be with the
    gear seated (L5, L15, V1-V16; 11/11 went on the shaft; this goal untested).
@@ -19,9 +20,10 @@
    once from a wrist 15-20 cm above the gear and the disc beside it (V6, V16 ns; untested on L).
 6. Gear top within 0.5 cm of the disc's top + T: seated. Hands away, touch nothing more (L5, L10,
    V16 sk).
-7. 1 cm or more above that: caught. Press: closed hand or `grip=0.4`, `pitch=60`,
-   `yaw=0`, grasp point 2-4 cm nearer the robot than the axis, `contact=True` down to the disc's
-   top + T + 1.5 cm; lift; measure; then step 6 (V11 sk, V1 ns; 2/2; untested on L).
+7. Higher than that: caught. Press: closed hand or `grip=0.4`, `pitch=60`, `yaw=0`, grasp point
+   over the gear's near rim, nearer the robot than the axis by its radius (step 2's rim points)
+   give or take 1 cm, `contact=True` down to 0.5 cm above the step-4 goal (the disc's top + T +
+   1 cm); lift; measure; then step 6 (V11 sk, V1 ns; 2/2; untested on L; rim so placed untested).
 ## Verified parameters
 - Closes on the gear from the table read about its measured width (L0-L15, V1-V16; 16/16).
 - A `pitch=90` hand stops with its palm on the shaft's top when the grasp point is about 5.5 cm
