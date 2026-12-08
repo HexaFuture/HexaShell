@@ -14,10 +14,13 @@
    0.3 m: 36-60 degrees open (L0-L15; 7/8). Still shut: press 8 cm down at roll 40 (L15 t12).
 4. Hands tucked 0.35-0.5 m ahead, 0.2-0.27 m out, about 1 m up, pitch -15 to -30. Measure the
    doorway now: to_world on the foot of the frame on each side in the head picture (head yaw up to
-   44 if needed); drive straight in, in legs, to that distance plus about 0.5 m, measuring the
-   doorway's distance again before each leg; once the frame's feet are out of view at every head
-   yaw up to 44, the base is in the doorway: one last leg of about 0.5 m (this form untested); turn
-   180 (L0-L15; 8/8). The door is then wide open.
+   44 if needed); drive straight in, in legs, to that distance, measuring the doorway's distance
+   again before each leg; once the frame's feet are out of view at every head yaw up to 44, the
+   base is in the doorway. Then the open leaf's free edge, the head turned to its side (yaw up to
+   44): to_world on its foot; drive on by its distance ahead (none if it is out of view: it is
+   beside the base) plus the tucked hands' distance ahead, short of anything the head picture shows
+   in the way: after the turn the edge and its lever are about at the hands (this form untested).
+   Turn 180 (L0-L15; 8/8). The door is then wide open.
 5. Inside, find the open leaf and its lever in the head picture and measure them before reaching;
    a leaf left alone stayed where it was (L0-L15). Pulled, the lever moves on a circle about the
    hinge: first straight off the leaf's side, then toward the doorway (L0-L15).

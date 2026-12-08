@@ -25,9 +25,12 @@
    centroid, z=R). (probe L0, L5 r13; over 11 runs each RX kept within 0.5 cm, R 1.6 cm)
 6. At once, the other hand: the setting whose own thread tips lie nearer the rings' measured
    distance apart (hand model: narrow 5.2 cm, wide 7.3 cm); thumb target one ring, index the other;
-   tips 3.9 cm under RX, the fingers' depth through a ring (the presses then go on to what they
-   meet); 8 cm above, down, contact=True, wait(90); twice: by=(0, 0, -0.01), contact=True,
-   wait(90); wait(90); B = its 'at' (probe L0, L5 r13; 10/10)
+   tips under RX by the fingers' depth through a ring: to the index finger's middle joint, or to
+   where the curled middle, ring and pinky would meet the ring if that is less (hand model, in that
+   setting above the index tip: middle joint narrow 4.4, wide 4.8 cm; curled fingers narrow 5.3,
+   wide 4.6 cm), so narrow 4.4, wide 4.6 cm (the presses then go on to what they meet; this depth
+   untested as written); 8 cm above, down, contact=True, wait(90); twice: by=(0, 0, -0.01),
+   contact=True, wait(90); wait(90); B = its 'at' (probe L0, L5 r13; 10/10)
 7. goto(arm, B raised 1.3 cm, same angles, path='line'), wait(30); only now the first spread,
    wait(60); half, wait(30); spread, wait(60) (probe L0, L5 r13; opened 9/14: L0 3/7, L5 6/7).
    Still shut: thread setting, the same at B + 0.9, then B + 1.7 cm (probe L0, L5 r13; 0/5).
