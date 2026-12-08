@@ -8,9 +8,10 @@
   close came up empty ("closed fully"): open, go back up and grasp again (probe L0 r9; untested).
 - A side grasp (hand level) held no wider and was blocked 2 of 5 times (probe L0, L5 r10).
 - Every pen measure had its holder, top about 2 mm low (L0, V1, L5, V6 r6, r8).
-- Write pointing straight down, pitch 90 yaw 0, the tip 3 mm above the surface (probe L0, V1, L5 r6,
-  r7, r9, r10). After each grasp the tip sat elsewhere: up to 25 mm from one grasp to the next (L0,
-  V1, L5, V6 r8), 2-11 mm (probe L0, V1, L5 r9, r10).
+- Write pointing straight down, pitch 90 yaw 0 (probe L0, V1, L5 r6, r7, r9, r10); the writing
+  height from ink, the staircase at speed=0.05 (task note, step 7; untested on this robot). After
+  each grasp the tip sat elsewhere: up to 25 mm from one grasp to the next (L0, V1, L5, V6 r8),
+  2-11 mm (probe L0, V1, L5 r9, r10).
 - So read the held tip first, at the hover: to_world on the pen below the hand in the left_wrist and
   the right_wrist views, the 3 points farthest down the pen; forward and the height from the
   left_wrist view, sideways from the right_wrist view (the height so: untested as written; task

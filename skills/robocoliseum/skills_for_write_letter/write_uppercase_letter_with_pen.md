@@ -20,7 +20,8 @@
    round the lower bowl to where the bowls meet (probe V1 r9; g1 V1 r8). Robot notes may add lifts.
 6. Points: every end and corner; straight pieces as this robot's note says. Each bowl is a
    half-ellipse, its ends on the two bars' lines, its depth fitted to the band points; trace it
-   as 5 chords at equal angles, the 4 inner points set 0.7 mm outward (probe V1 r9).
+   as 5 chords at equal angles, the 4 inner points moved outward by half the gap between a
+   chord's middle and the half-ellipse, so the chords cross the curve (probe V1 r9).
 7. Tip: its first offset from the grasp point is measured after each grasp, at the hover over the
    sheet: to_world on the 3 points farthest down the pen in the parked wrist's picture (and the
    holding wrist's, if it sees the tip); offset = that tip minus the hand's .at (untested as
@@ -39,11 +40,10 @@
    point (this robot's note) and trace from there (probe L0, V1, L5 r9).
 8. Trace: one goto per point, path='line', contact=True, same angles and height, each target aimed
    back by the mean miss so far; speed= (m/s, the grasp point's pace, one move) on moves along the
-   paper as this robot's note says, not down, up or in the air. Last point: robot.wait(35), keep
-   holding still, then finish; never lower the tip or redraw (probe L0, V1, L5 r9; arx L0 r6).
+   paper as this robot's note says, not down, up or in the air. After the last point lift and
+   look as after this robot's tip mark, then finish (untested); never lower the tip again or
+   redraw (probe L0, V1, L5 r9; arx L0 r6).
 ## Verified parameters
-- Tip 1.5-3 mm above the surface (by the probes' tip offsets) inked end to end without pressing
-  (probe L0, V1, L5 r6, r9).
 - The B in 15-20 moves along the paper, 16-26 motions after the pick: it succeeded 7 of 9 on agilex,
   arx and g1, 1 of 2 on g2op (probe V1 r9).
 - The A in 9 moves along the paper and the T in 5, 10-15 motions after the pick: on agilex, arx

@@ -16,8 +16,8 @@
 - Holds read 1.4-1.7 cm (L0, V1, L5, V6 r6, r8 16/16; probe L0, V1, L5 r9 8/8). A swing in that
   ended 2 cm from the axis and 3.8 cm below the top closed at 1.2 cm, and the pen was gone after
   the lift (probe L5 r6): below about 1.4 cm open, go back up and grasp again (untested).
-- Write in the grasp pose, pitch 20 yaw 40, the tip 3 mm above the surface, its first offset from
-  the grasp point measured (task note, step 7) (probe L0, L5 r6, r9; r8 7/8).
+- Write in the grasp pose, pitch 20 yaw 40, the tip a few mm above the surface by its first offset
+  from the grasp point, measured (task note, step 7) (probe L0, L5 r6, r9; r8 7/8).
 - The tip sat 0.7-6 mm apart from one grasp to the next although the grasp point repeated within 0.4
   mm (probe L0, V1, L5 r6, r9); once 21 mm (V6 r8): check it every time.
 - Tip check, a dot (4 moves): hover 12 mm over the first point, straight down to the writing
