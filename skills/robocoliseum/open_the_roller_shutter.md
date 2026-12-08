@@ -39,8 +39,9 @@
 11. Still pressing, look: it is up when the head picture's top rows no longer show its face, and
    to_world there lands on the floor beyond the face line of step 9 (probe L0, L5 r9; 13/13). Up:
    hands off one at a time, 5 cm back each, then at once drive forward by the face's distance from
-   the base + 0.3 m (L0, V6 r10; 2/2), the hands left where they are. Hands lowered or home first:
-   it came down (V1, L5 r10, two runs each; 4/4; probe L0, L5 r9; 16/16): step 9 again.
+   the base and a few tenths of a metre more (L0, V6 r10; 2/2), the hands left where they are.
+   Hands lowered or home first: it came down (V1, L5 r10, two runs each; 4/4; probe L0, L5 r9;
+   16/16): step 9 again.
 ## Common failures and fixes
 - Turning, tilting or swinging the key held at the lock dropped it (V11, V16, L10, L15 r3; 6 drops).
 - Stopped below the top, no smaller rise tried: it fell (L5, V6 r9; 3/3). Not up: step 9 again.

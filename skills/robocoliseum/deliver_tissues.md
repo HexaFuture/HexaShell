@@ -19,14 +19,15 @@
    measured top; BOTH yaws = the long side's angle, pitch 75. Dry-run both; while the farther is
    out of reach, drive forward 4 cm. Open (grip=1), close both (probe L0, L5 r13; 4/4; the places
    on the walls untested as written).
-5. goto('both', by=(0, 0, 0.11)), measure: 11 cm up, as thin as before (level); drive(forward=-0.3);
-   body(lean=0, height=1.30); turn right a quarter turn; head(pitch=25) (probe L0, L5 r13; 4/4).
+5. goto('both', by=(0, 0, 0.11)), measure: 11 cm up, as thin as before (level); drive back a few
+   tenths of a metre; body(lean=0, height=1.30); turn right, as the instruction says; head(pitch=25)
+   (probe L0, L5 r13; 4/4).
 6. The aisle: look; to_world down picture columns every 16 px: floor = points within 12 cm of it,
    furniture = higher, the held tray left out. Free columns nearest straight ahead (free far ahead)
    lie between the aisle's sides: slide to the middle of their inner edges, drive legs of at
-   most 1 m to 0.3 m past the sides' far ends from this first scan, and look before each leg:
-   furniture now within the leg ends the drive there (probe L0, L5 r13; out 10/10; the look before
-   each leg: untested).
+   most 1 m to a few tenths of a metre past the sides' far ends from this first scan, and look
+   before each leg: furniture now within the leg ends the drive there (probe L0, L5 r13; out
+   10/10; the look before each leg: untested).
 7. Stop there, keep holding, look once and wait: driving on, the tray hit things and fell (V1 t15,
    V6 t14, L0 r13 run 1 t29; probe L5 r13: later scans saw new furniture, drove into a table).
 
@@ -42,7 +43,7 @@
   t12, L5 r13 run 2 t14; probe L5 r13). At 1.22-1.30 turns held (V6, L5 r13 run 1; probe 12/13).
 - Held-tray drive replies read 41 of 92 motions wrong (probe L0, L5 r13): go by the measured sides.
 - Aisle sides measured 0.34-0.52 m apart: the tray was knocked off by leg 1 in 3 of 5; 0.80-1.03 m
-  apart, 5/5 held (probe L0, L5 r13). Narrow: back 0.3 m, look again (untested).
+  apart, 5/5 held (probe L0, L5 r13). Narrow: back off a little, look again (untested).
 - "slipped out", "Dropped" or "closed fully (empty)" while the other hand still held the tray up
   (probe L0, L5 r13; L0 r13 run 2 t9): measure the tray before any regrasp.
 

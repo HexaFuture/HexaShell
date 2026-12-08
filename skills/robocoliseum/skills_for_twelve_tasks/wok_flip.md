@@ -21,8 +21,8 @@
    so the grasp point 3 cm under that top less those few mm.
    Straight down to it, then gripper('right', 'close') (L0-V2 r3, 6/6; probe L0, L1; 11/11 held
    through the toss).
-4. Lift in two moves, without grip=: by=(0, 0, 0.04), wait 10 steps; by=(0, 0, 0.08), wait 36
-   steps (0.6 s). The pan comes up about 17 cm, far side 11-13 degrees up (L0-V2 r3; probe L0, L1).
+4. Lift in two moves, without grip=: by=(0, 0, 0.04), wait 10 steps; by=(0, 0, 0.08), wait some
+   tens of steps. The pan comes up about 17 cm, far side 11-13 degrees up (L0-V2 r3; probe L0, L1).
 5. Then down 3 cm turning to roll -75 (the far side down; the pan then tilted 6-7 degrees), wait 20
    steps; keep the arm otherwise where the lift left it (L0-V2 r3, 6/6; probe L0, L1; 10/10 held).
 6. The toss, one goto: by=(0, 0, 0.27), roll=-110: 27 cm straight up in 26-27 steps, stopping hard,
