@@ -9,10 +9,12 @@
    P from m's third: untested as written).
 2. First hand, tweezer setting (middle, ring, pinky = 1): thumb target T, index target I either
    side of the axis at P, as far apart as the open setting's own tips (5.8 cm: hand model); tips
-   1.5 cm under the table top beside the scissors (to_world on a table pixel; contact stops them
-   on it); pose by the rule; dry-run 5 cm above and the pose, T and I both ways, else steep
-   tweezer; 'flat', path='line', open. (probe L0, L5 r13; 22/22; tips from the table: untested as
-   written)
+   1.5 cm under the surface the scissors lie on: to_world on a pixel inside one of their rings
+   (the holes of m, as in step 4), where that surface shows; they may lie on a board higher than
+   the table around them; contact stops the tips on it. Pose by the rule; dry-run 5 cm above and
+   the pose, T and I both ways, else steep tweezer; 'flat', path='line', open. (probe L0, L5 r13;
+   22/22; a table pixel beside them read 3-4 cm below the board, T2, and 5 of 6 test runs did not
+   lift them; from a ring's inside: untested as written)
 3. goto(pose, contact=True); closed fingers; goto(arm, by=(0, 0, 0.05)), no wait. This hand then
    stays still and closed to the end. (probe L0, L5 r13; lifted 22/22)
 4. Rings, head picture now: holes = parts of ~m.pixels that m encloses (cv2, connectivity=4,

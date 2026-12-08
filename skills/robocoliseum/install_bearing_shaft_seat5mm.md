@@ -18,12 +18,16 @@
    gear seated (L5, L15, V1-V16; 11/11 went on the shaft; this goal untested).
 5. The hand stops 3.5-7.5 cm above that goal (V; 7/8): open there, lift 15-20 cm, and measure at
    once from a wrist 15-20 cm above the gear and the disc beside it (V6, V16 ns; untested on L).
-6. Gear top within 0.5 cm of the disc's top + T: seated. Hands away, touch nothing more (L5, L10,
-   V16 sk).
+6. Read the gear's top and the disc's top beside it twice, from two wrist pictures (or the wrist
+   and the head); e = the two readings' difference on the gear plus that on the disc, this
+   episode's reading error. Gear top within e of the disc's top + T: seated. Hands away, touch
+   nothing more (L5, L10, V16 sk; this tolerance untested as written).
 7. Higher than that: caught. Press: closed hand or `grip=0.4`, `pitch=60`, `yaw=0`, grasp point
    over the gear's near rim, nearer the robot than the axis by its radius (step 2's rim points)
    give or take 1 cm, `contact=True` down to 0.5 cm above the step-4 goal (the disc's top + T +
    1 cm); lift; measure; then step 6 (V11 sk, V1 ns; 2/2; untested on L; rim so placed untested).
+   A press that leaves its top where it was, within e, finds it on the disc: seated, whatever T
+   read (T3: one press lowered a caught gear's top 2.6 cm; untested as written).
 ## Verified parameters
 - Closes on the gear from the table read about its measured width (L0-L15, V1-V16; 16/16).
 - A `pitch=90` hand stops with its palm on the shaft's top when the grasp point is about 5.5 cm
@@ -36,5 +40,5 @@
 - Stopped or blocked moves shove the whole gearbox 3.4-8.5 cm (L10 t8, V11 sk, V16 sk, V6 ns
   t22-t23): measure the axis again after one (V11 sk t20, V16 sk t29). Near a seated gear, none.
 ## Final checks
-- After each release the wrist measure of step 5 against the disc's top + T decides; press only a
+- After each release the readings of step 6 against the disc's top + T decide; press only a
   caught gear (V1, V6, V11; untested on L).

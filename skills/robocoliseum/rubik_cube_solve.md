@@ -10,10 +10,11 @@
 2. Both hands hand(.., 'wrap', 1), pointing down (pitch 90, roll 0), each 21 cm above the top and
    7.5 cm to its side of the middle: first at yaw -30, then turn to yaw 0 in place, both by line
    (probe L0, L1; 19/19 hands; V3 left). Straight to yaw 0 had no line (probe L1; 0/2).
-3. Table top: to_world on a table pixel beside the cube. Straight down until the grasp point is 9
-   cm over it: the open wraps' finger lines reach about 7.7 cm under it (hand model; 0.4 cm lower
-   bent a finger on the table, V2 t6). Edge e: from Flow 1's corners. The left in to e/2 + 3 cm
-   from the middle. Press in with contact=True, the right then the left, each aimed e/2 + 0.5 cm
+3. Edge e: from Flow 1's corners. Table top: Flow 1's top height less e (a cube stands as tall as
+   its edge; to_world with neither z= nor pair= is refused in this task). Straight down until the
+   grasp point is 9 cm over it: the open wraps' finger lines reach about 7.7 cm under it (hand
+   model; 0.4 cm lower bent a finger on the table, V2 t6). The left in to e/2 + 3 cm from the
+   middle. Press in with contact=True, the right then the left, each aimed e/2 + 0.5 cm
    from the middle: they stop 1.4-2.7 cm behind, at the faces (probe L0, L1; 9/9; V3 t15; from the
    table and e: untested as written).
 4. goto('both', by=(0, 0, 0.06)), wait 25-30 steps: the cube comes up between the open hands,

@@ -1,10 +1,11 @@
 # agilex_crsemb_pour_50ml_into_graduated_cylinder
 ## Flow
-- Grasp from straight above (pitch 90), right arm at yaw 90, left arm at yaw -90, fingers across
-  the handle's top bar where its ring points put it, at its measured middle (pour note, step 2): a
-  line to 7.5 cm above (136-138 steps), straight down (33-34), close: read 1.9 and held (probe L0,
-  L5 r6; 7/7). A close at 5.0-8.0: open, go 0.7-2 cm further out, close again (L0 t3, L5 t3, V6 t3
-  r5).
+- Grasp from straight above (pitch 90), right arm at yaw 90, left arm at yaw -90, fingers across the
+  handle's top bar where its ring points put it, at its measured middle (pour note, step 2): a line
+  to 7.5 cm above (136-138 steps), straight down (33-34), close: read 1.9 and held (probe L0, L5 r6;
+  7/7). A close wider than the bar's measured width (to_world on its two side edges) is not on the
+  bar alone (5.0-8.0: L0 t3, L5 t3, V6 t3 r5): open, go further out along the handle by about half
+  the bar's width, close again, until a close reads about the bar's width (this form untested).
 - Lift 8 cm straight up (33-34 steps; probe L0, L5 r6; 7/7); 10 cm above the bar was refused
   (probe L0 r5).
 - Side view: the other wrist about 15 cm from the tube, 5 cm above its mouth, pitch 20, yaw -54

@@ -11,11 +11,13 @@
   cm: up at the first close 5/5 (probe L0, L5 r5). Pinches 13 degrees off the faces (closed 1.1,
   1.7) or 8-28 mm off its middle slipped 4/4 (probe L0, L5 r5). After puller pushes the pinch lifted
   it 4/4 (L0 t17, V1 t17, L5 t11, V6 t14 r5).
-- Green cap: grasp point about half the cap's measured height above its head-measured top, close:
-  held, and the cap sat right on the post 2/2 (probe L0, L5 r5). That top read up to 3 mm apart
-  between runs: a little lower held in 3 of 5, but closed wider than the cap and fell out in the two
-  where it read lowest; contact retries there closed wide too and slipped 4/4 (probe L0, L5 r5). A
-  close wider than the cap's measured width: open, raise and grasp again higher.
+- Green cap: the fingertips level with its middle: grasp point at its measured centre's height
+  plus the fingertips' reach past the grasp point (the card: about 2.5 cm); close: held, and the cap
+  sat right on the post (probe L0, L5 r5, 2/2; T2, T3, T7, T9, 4/4; all within 2 mm of that
+  height). Its top read up to 3 mm apart between runs: grasps lower than that held in 3 of 5, but
+  closed wider than the cap and fell out in the two lowest; contact retries there closed wide too
+  and slipped 4/4 (probe L0, L5 r5). A close wider than the cap's measured width: open, raise and
+  grasp again higher.
 - Let go in steps (main note, Flow 7): the reading stayed 0.20 after the slack command and rose
   to 0.22 once 1 cm up; the cap stayed seated and still (probe L0, L5 r5; 2/2). After a plain
   'open' (reading 0.20-0.21) a 2 cm raise flipped it off the post once (probe L0 r5); 5 others

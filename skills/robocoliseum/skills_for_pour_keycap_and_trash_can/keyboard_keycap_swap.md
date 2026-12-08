@@ -19,8 +19,8 @@
    5 mm below the top), close, lift 10 cm straight, wait 30; still on its post: open and pinch
    again. With no push it came up within two closes 13/13 (probe L0, L5 r5).
 5. Set the old cap down on the table off the keyboard and open (probe L0, L5 r5; 12/12).
-6. Green cap: other hand, pitch 90 at the same turn, grasp point at the config note's height from
-   its head-measured top, close (a close wider than the cap's measured width was crooked, held
+6. Green cap: other hand, pitch 90 at the same turn, grasp point at the config note's height (from
+   the cap's measure), close (a close wider than the cap's measured width was crooked, held
    across its corners: open and grasp again), lift 6 cm, carry over the post at that yaw, lower
    until it rests (probe L0, L5 r5).
 7. Let go in steps: gripper to its reading plus 0.02, wait 20, raise 1 cm, then 1 cm more, open

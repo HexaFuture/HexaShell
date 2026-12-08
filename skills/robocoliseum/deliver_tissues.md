@@ -24,7 +24,9 @@
 6. The aisle: look; to_world down picture columns every 16 px: floor = points within 12 cm of it,
    furniture = higher, the held tray left out. Free columns nearest straight ahead (free far ahead)
    lie between the aisle's sides: slide to the middle of their inner edges, drive legs of at
-   most 1 m to 0.3 m past the sides' far ends from this first scan (probe L0, L5 r13; out 10/10).
+   most 1 m to 0.3 m past the sides' far ends from this first scan, and look before each leg:
+   furniture now within the leg ends the drive there (probe L0, L5 r13; out 10/10; the look before
+   each leg: untested).
 7. Stop there, keep holding, look once and wait: driving on, the tray hit things and fell (V1 t15,
    V6 t14, L0 r13 run 1 t29; probe L5 r13: later scans saw new furniture, drove into a table).
 

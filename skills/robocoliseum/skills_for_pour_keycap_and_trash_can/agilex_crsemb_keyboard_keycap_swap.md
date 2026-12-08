@@ -15,13 +15,14 @@
 - Keyboard turn: key measures from the head mostly came back as two-key blobs;
   the One cap's blob grip_yaw was 0.3-1.3 degrees off at L5 (4/4), 0.5, 5.9 and 13.6 off at L0
   (probe L0, L5 r5). Single keys once: One to Three 2.1 degrees off (probe L0 r5).
-- Green cap: take the head measure at the start; later ones read 0.6-0.9 cm wide and up to 6 mm
-  off in 2 of 4 (probe L0 r5). Contact descent to the grasp point about half the cap's measured
-  height above its top (it never met the table), close. With its measured middle 1.4-2.6 mm off, 4
-  of 5 held, closes 1.3-1.8 (probe L5 r5). About 3-4 mm off, at one spot, it sat right once (1.8),
-  slipped once (1.6) and once pivoted about 100 degrees on the lift (1.2); 6-13 mm off it closed
-  empty or came down 9 mm off the post and tipped (probe L0 r5). The model's grasp 1 mm off its
-  middle, at yaw 0 and about half its height above its top, closed 1.8 and sat right (L0 t15 r5).
+- Green cap: take the head measure at the start; later ones read 0.6-0.9 cm wide and up to 6 mm off
+  in 2 of 4 (probe L0 r5). Contact descent to the grasp point the fingertips' reach past it (the
+  card: about 2.5 cm) above what the cap stands on (its measure's on z): the fingertips at its foot
+  (it never met the table; T3, T8, T9: 2.5-2.7 cm above it, held 3/3), close. With its measured
+  middle 1.4-2.6 mm off, 4 of 5 held, closes 1.3-1.8 (probe L5 r5). About 3-4 mm off, at one spot,
+  it sat right once (1.8), slipped once (1.6) and once pivoted about 100 degrees on the lift (1.2);
+  6-13 mm off it closed empty or came down 9 mm off the post and tipped (probe L0 r5). The model's
+  grasp 1 mm off its middle, at yaw 0, closed 1.8 and sat right (L0 t15 r5).
 - Spots pointed at the green in the other wrist picture from 5-6.5 cm above came back 3-18 mm
   off, two of three on the table beside it, 2.2-2.3 cm below its top (L0 t15 r5; probe L0 r5):
   keep a spot only at the cap top's height.

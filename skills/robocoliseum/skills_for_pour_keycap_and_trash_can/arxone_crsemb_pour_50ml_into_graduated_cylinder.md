@@ -2,11 +2,12 @@
 ## Flow
 - Heights read negative: z 0 is the base, above the table; measure the table's top (an object's
   on_z) in each episode (probe L0, L5 r6).
-- Grasp from straight above (pitch 90, yaw along the handle): 11 cm above the top bar (76-78
-  steps), straight down to the bar where its ring points put it, at the bar's measured middle (pour
-  note, step 2) (35), close: read 1.7-1.9 and held to the set-down (probe L0, L5 r6; 10/10). A close
-  at the measured handle centre read 3.2-3.9: open, go 1 cm further out, close again (L0 r6, two
-  runs).
+- Grasp from straight above (pitch 90, yaw along the handle): 11 cm above the top bar (76-78 steps),
+  straight down to the bar where its ring points put it, at the bar's measured middle (pour note,
+  step 2) (35), close: read 1.7-1.9 and held to the set-down (probe L0, L5 r6; 10/10). A close wider
+  than the bar's measured width (to_world on its two side edges) is not on the bar alone (3.2-3.9 at
+  the measured handle centre: L0 r6, two runs): open, go further out along the handle by about half
+  the bar's width, close again, until a close reads about the bar's width (this form untested).
 - Lift 20 cm straight up at pitch 90 (45-46 steps; probe L0, L5 r6; 10/10).
 - Side view: the other wrist about 15 cm from the tube, 6 cm above its mouth, pitch 4-5, yaw 90
   (right wrist) or -90 (left), 84-85 steps by a swing (probe L0, L5 r6; 9/10).

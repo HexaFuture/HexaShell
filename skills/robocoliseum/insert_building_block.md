@@ -18,14 +18,19 @@
    4/4; then lower it onto the box beside the hole, open, grasp again as in 2: V16 t22-t27;
    untested in L).
 4. Face up: in one zoomed head picture match its tips to the hole's, turning the yaw by the
-   difference (V16 t27: -10°). Lower until the grasp point is 2.5-3 cm above the box top; open;
-   back off 5 cm and up 5 cm. In 3/8 (V16 t27, V6 ns t30, L0); 5 stuck.
+   difference (V16 t27: -10°). Its depth under the grasp point: the hand's .at height less
+   to_world on the star's lowest edge in that picture. Lower until the star's bottom is at the box
+   top: grasp point = box top + that depth (this height untested as written); open; back off 5 cm
+   and up 5 cm. In 3/8 (V16 t27, V6 ns t30, L0); 5 stuck.
 5. On the mouth (its whole height over the box top) or standing face up: grasp from above, grasp
    point 0.7-1.2 cm above its top; lift 10-12 cm; keep pointing down (V6 t13-t20, L5, L10, L15):
    a. grasp point 10 cm above the box top over the hole; in one picture of the holding hand's
       wrist camera take the hole's five tips with `to_world('<arm>_wrist', px, z=<box top>)`;
    b. take the star's five tips there too; turn the yaw by the angle difference (72° steps);
-   c. lower to a grasp point about 4 cm above the box top; check the tips; open; lift 10 cm.
+   c. lower until the star's bottom is at the box top: grasp point = box top + the star's height as
+      it stood (its top less what it stood on, measured before this grasp) + the grasp point's gap
+      above its top in this grasp (this height untested as written); check the tips; open; lift
+      10 cm.
       In 4/5 (V6 t20, L5, L10, L15); an angle from one tip stuck (V11 t28).
 ## Verified parameters
 - Pointing down over the hole, yaws reached: left -45 to -150, right 98 to 180; refused: left -24
@@ -41,7 +46,10 @@
 ## Final checks
 - Before opening pointing down, from the tips of 5a-b: the star's centre off the hole's, plus its
   tip radius times the turn still left (radians), under the room the hole leaves (hole tip radius
-  minus star tip radius), so every tip is inside the outline (untested as written; aligned tips
-  went in: L10, L15, V6 t20). Tips off by more than that room stuck (L5, L15).
+  minus star tip radius) times the share k of the star's sides: k = the distance from the star's
+  centre to the line through a tip and the next inner corner, over its tip radius (sin 18°, 0.31,
+  for a regular star). The gap across each side is only that share of the room; a margin taken at
+  the tips lets a side cross the hole's edge (untested as written; aligned tips went in: L10, L15,
+  V6 t20). Tips off by more than the room stuck (L5, L15).
 - After the release, zoom the head picture on the hole: standing on the mouth, its whole height over
   the box top: step 5 (L0 t18, L10 t14, V6 t10); lying on the box: step 3 (V16 t22).
