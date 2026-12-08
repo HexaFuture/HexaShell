@@ -10,11 +10,15 @@
   (probe L0 r5).
 - Side view: the other wrist about 15 cm from the tube, 5 cm above its mouth, pitch 20, yaw -54
   (left wrist) or 55 (right), 120-141 steps by a swing (probe L0, L5 r6; 7/7).
+- Make the measured lip (pour note, step 4) the tool point, robot.tool(arm, lip), and move the jug
+  from then on with tool=True: the lip goes where asked, the hand turning about it (untested).
+  Hands placed instead by the lip's offset read before a pitch change sat 1.3-2.8 cm nearer the
+  robot at the tip than in earlier test runs on the same scenes (10 of 10), and none of 12
+  succeeded, against 2 of 6 in those earlier runs.
 - One line to tilt 45 over the mouth (70-78 steps): pitch 45, yaw 0, roll -90 (right arm) or 90
-  (left); then tilt 60 at pitch 30 (41-47) (probe L0, L5 r6; 8/8). Lip (measured as in the pour
-  note, step 4) a little beyond the mouth's measured centre (away from the robot), lower at 60 than
-  at 45, the jug's lowest point above the rim in the side picture (probe L0, L5 r6; 8/8; untested as
-  written).
+  (left); then tilt 60 at pitch 30 (41-47) (probe L0, L5 r6; 8/8). The lip (the tool point) a
+  little beyond the mouth's measured centre (away from the robot), lower at 60 than at 45, the
+  jug's lowest point above the rim in the side picture (probe L0, L5 r6; 8/8; untested as written).
 - Tip 87 in one line (56-64 steps) went with the hand 9.1-9.6 cm above the mouth (probe L0, L5
   r6; 4/4) and was refused from 8.3-8.9 cm (3/3), where tip 84 went. The jug's lowest point then
   read 3.0-3.2 cm above the mouth (4.7 once) and all of the stream went in (probe L0, L5 r6;

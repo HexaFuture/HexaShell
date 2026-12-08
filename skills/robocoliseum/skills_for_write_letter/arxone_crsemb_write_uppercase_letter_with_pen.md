@@ -12,15 +12,16 @@
   1.2-1.3 cm and the pen sat differently (L0, V1, L5, V6 r6); moved along the level line from the
   camera to the pen instead, which also shifts it about 2 mm sideways, 1.2 cm (L0, V1, L5, V6 r14
   8/8).
-- Write at pitch 20 yaw 0, the tip 2.5 mm above the surface, its first offset from the grasp point
-  measured (task note, step 7) (probe L0, L5 r5, r6, r9). Moves on the paper ended 1.0-2.1 mm below
-  the command (probe L0, V1, L5 r6, r9); keep the 2.5 mm anyway.
+- Write at pitch 20 yaw 0 (probe L0, L5 r5, r6, r9), the tip's first offset from the grasp point
+  measured, then the writing height from ink, the staircase at speed=0.05 (task note, step 7;
+  untested). Moves on the paper ended 1.0-2.1 mm below the command (probe L0, V1, L5 r6, r9): the
+  staircase, drawn the same way, takes that in; never aim the height back.
 - Tip check, a 4 mm tick (5 moves): hover 12 mm over the first point, straight down to the
-  writing height, 4 mm along the first stroke, lift straight up 6 cm, look; new offset = the
-  tick's middle minus the mean .at of its two moves; go back down at the first point. It read
-  0.2-1.1 mm in probes (probe L0, V1, L5 r6, r9) and moved the offset 1.75-2.5 mm to the robot's
-  left in every model run (L0, V1, L5, V6 r8 8/8). A tick seen 0.3 mm long came before a bare A
-  (probe L0 r6).
+  writing height, 4 mm along the first stroke, lift straight up 6 cm, look; new offset across and
+  along = the tick's middle minus the mean .at of its two moves, the height kept; go back down at
+  the first point. It read 0.2-1.1 mm in probes (probe L0, V1, L5 r6, r9) and moved the offset
+  1.75-2.5 mm to the robot's left in every model run (L0, V1, L5, V6 r8 8/8). A tick seen 0.3 mm
+  long came before a bare A (probe L0 r6).
 - Without a check the A succeeded 2/2 in 23 moves and the T 2/2 in 18 when the grasp sat where the
   probes' grasp sat (probe L0, L5 r6); a grasp 1-1.5 mm from it moved the ink 1.0-1.4 mm to one
   side, left gaps, and the A failed (probe L0 r6). Keep the check.

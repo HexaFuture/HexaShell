@@ -24,14 +24,26 @@
 7. Tip: its first offset from the grasp point is measured after each grasp, at the hover over the
    sheet: to_world on the 3 points farthest down the pen in the parked wrist's picture (and the
    holding wrist's, if it sees the tip); offset = that tip minus the hand's .at (untested as
-   written). Then this robot's tip mark, made at the first point from 12 mm above it, then back down
-   at the first point (this robot's note) and trace from there (probe L0, V1, L5 r9).
+   written). Where this robot's note says so, the writing height comes from ink instead: on g1 and
+   arx that offset's height was 2.3-3.3 mm off the probes' (the tip lower than planned; once 1.1 mm
+   the other way), and traces so pressed and left thin, broken ink (g1, arx test runs). The
+   staircase (untested): from 12 mm over its start, one goto through its points, contact=True, at
+   the writing angles and speed, along the first stroke, ending 3 mm before its far end: three
+   treads of 4 mm, the first with the tip 7 mm above the surface by that offset, each next 0.5 mm
+   lower; lift and look as for this robot's tip mark. No tread inked end to end: the same again over
+   the same stretch, its first tread 0.5 mm below the last one's; read only the ink new since the
+   last look. The writing height, by the same offset, is the highest tread inked end to end, less
+   0.5 mm; if the very first tread inked, start again 3 mm higher. With the staircase, keep that
+   height to the end: the tip mark and the aiming back move the tip across and along only. Then
+   this robot's tip mark, made at the first point from 12 mm above it, then back down at the first
+   point (this robot's note) and trace from there (probe L0, V1, L5 r9).
 8. Trace: one goto per point, path='line', contact=True, same angles and height, each target aimed
    back by the mean miss so far; speed= (m/s, the grasp point's pace, one move) on moves along the
    paper as this robot's note says, not down, up or in the air. Last point: robot.wait(35), keep
    holding still, then finish; never lower the tip or redraw (probe L0, V1, L5 r9; arx L0 r6).
 ## Verified parameters
-- Tip 1.5-3 mm above the surface inked end to end without pressing (probe L0, V1, L5 r6, r9).
+- Tip 1.5-3 mm above the surface (by the probes' tip offsets) inked end to end without pressing
+  (probe L0, V1, L5 r6, r9).
 - The B in 15-20 moves along the paper, 16-26 motions after the pick: it succeeded 7 of 9 on agilex,
   arx and g1, 1 of 2 on g2op (probe V1 r9).
 - The A in 9 moves along the paper and the T in 5, 10-15 motions after the pick: on agilex, arx
