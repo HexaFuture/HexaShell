@@ -22,6 +22,9 @@ images_max: 90
 images_low: 60
 images_bytes_max: 10000000
 jpeg_quality: 90
+# context compaction (see xpolicylab/HexaShell/deploy.yml): a 256k window, compacted at 90% of it; 0 turns it off
+context_window: 262144
+compact_limit: 0
 cell_cpu_s: 120
 cell_idle_s: 150
 cell_total_s: 1800

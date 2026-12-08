@@ -11,6 +11,10 @@ prefix of the conversation is invalidated less often.
 Claude's thinking blocks (kept in a reply's ``_blocks``) are bound to everything before them, and
 the API refuses one sent back after an earlier message changed.  So when pictures are dropped, the
 replies after the first changed message lose their thinking blocks; their text and tool calls stay.
+
+When the conversation nears the model's context window it is compacted (runtime/compaction.py): the
+first ``head`` messages (the system prompt and the task card with its pinned pictures) stay, and
+:meth:`Conversation.replace` puts the rest in place.
 """
 
 from __future__ import annotations
@@ -58,6 +62,9 @@ class Conversation:
         self._count = 0
         self.dropped = 0
         self.thinking_cleared = 0  # thinking blocks left out because pictures before them were dropped
+        #: the leading messages a compaction keeps: the system prompt, and the task card once the episode set it
+        self.head = 1
+        self.compacted = 0  # pictures that left with a compaction
 
     # -- building ----------------------------------------------------------------------------------
     def picture(self, image: np.ndarray, caption: str, *, pinned: bool = False, kind: str = "look") -> Picture:
@@ -127,6 +134,18 @@ class Conversation:
             self.thinking_cleared += self._clear_thinking(after=first)
             self.dropped += len(drop)
         return drop
+
+    def replace(self, messages: list[dict[str, Any]]) -> list[int]:
+        """Put ``messages`` in place of the conversation (a compaction: the head, then a summary or the newest
+        replies); the numbers of the pictures that left with it."""
+        live = [p["_picture"] for m in messages if isinstance(m.get("content"), list)
+                for p in m["content"] if "_picture" in p]
+        kept = set(live)
+        gone = [n for n in self._live if n not in kept]
+        self.messages = list(messages)
+        self._live = live
+        self.compacted += len(gone)
+        return gone
 
     def _clear_thinking(self, after: int) -> int:
         """Leave out the thinking blocks of the replies after message ``after``; how many there were."""

@@ -63,6 +63,12 @@ images_max: 90
 images_low: 60
 images_bytes_max: 10000000
 jpeg_quality: 90
+# the model's context window in tokens, request and reply together: 256k (262144, the self-hosted 27B's
+# max_model_len on vLLM).  Before the conversation would outgrow it, the model writes a summary that takes its
+# place after the system prompt and the task card, as in OpenAI's Codex (hexashell/runtime/compaction.py): at
+# 90% of the window, or at compact_limit tokens when that is set and lower.  0 turns compaction off.
+context_window: 262144
+compact_limit: 0
 # one cell: CPU seconds, seconds without a robot call, seconds in all
 cell_cpu_s: 120
 cell_idle_s: 150

@@ -179,7 +179,7 @@ class ScriptedGateway:
     def settings(self) -> dict:
         return {"model": "scripted"}
 
-    def ask(self, messages, tools, *, deadline=None, stop=None) -> Reply:
+    def ask(self, messages, tools, *, deadline=None, stop=None, tool_choice="auto") -> Reply:
         with self.lock:
             type(self).seen.append(messages)
             item = type(self).script[self.turn] if self.turn < len(type(self).script) else [finish_call()]

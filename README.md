@@ -369,6 +369,26 @@ and both RoboCasa365 runs `reasoning_effort=xhigh`.
 `two_hands: true` adds `robot.both`, which moves both arms in the same actions at the cost of the longer motion (RoboDojo;
 on the URAI robots it is always there). It was off in the reported runs.
 
+**Context compaction.** Before a conversation outgrows the model's context window, the model sums it up and the summary
+takes its place, after the local compaction of OpenAI's Codex (`hexashell/runtime/compaction.py`, called by
+`Episode._compact`). The window defaults to 262144 tokens (256k, request and reply together: the context of a
+self-hosted model on vLLM), whatever the model.
+- The next request's size is the gateway's token count for the last request plus an estimate of what was added since
+  (4 bytes of text per token, 1844 tokens per picture, as in Codex).
+- Compaction starts at 90% of the window (`compact_limit` can set it lower), and always leaves room for the reply
+  (`max_tokens`) and the summary prompt. A request the gateway still refuses as too long is compacted and sent again.
+- The same model writes the summary from the whole conversation plus Codex's compaction prompt, extended with what a
+  robot task must hand over: measured positions and sizes, the Python variables that hold them, and what was tried and
+  failed. The tools are sent with `tool_choice` none; if the summary request is itself too long, the oldest replies
+  are dropped until it fits.
+- The conversation then becomes the system prompt, the task card (with its first pictures) and one user message: the
+  summary and a line on the progress so far. The Python session, the robot and the scene are untouched.
+- Without a summary (a failed request, or no text in the reply), the oldest replies are dropped instead, keeping the
+  newest within about 64k tokens.
+- Settings: `context_window` (0 turns compaction off) and `compact_limit` (0 = 90% of the window), in deploy.yml and
+  benches.yml or as `HEXASHELL_CONTEXT_WINDOW` / `HEXASHELL_COMPACT_LIMIT`. Each compaction is a `compaction` event in
+  `events.jsonl`, and the conversation before it is kept as `transcript_before_compaction_N.json`.
+
 <a id="using-claude"></a>
 
 ### Using Claude
@@ -989,7 +1009,8 @@ Each episode writes a folder under `results/` (a batch's under `results/<NAME>/`
 plays, and after the configuration and its layout or instance for RoboColiseum:
 
 - `result.json`: verdict, steps, replies, tokens, time (also the time lost to the model gateway) and the settings;
-- `prompt.md`: the system prompt and the task card as sent; `transcript.json`: the conversation;
+- `prompt.md`: the system prompt and the task card as sent; `transcript.json`: the conversation (after a context
+  compaction, the one before it is in `transcript_before_compaction_N.json`);
 - `cells.jsonl` and `cells/NNN.py`: every cell's code, output, time, robot calls and steps;
 - `events.jsonl`: requests to the model, motions, dropped pictures; `states.jsonl`: the arms after every action;
 - `pictures/`: every picture the model was shown; `frames/`: the cameras after each cell that moved the robot.
