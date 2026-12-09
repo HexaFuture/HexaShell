@@ -4,33 +4,38 @@
   cart in front of the sorting tables; yellow parcels on the left tables, white on the right.
 ## Flow
 1. Find the parcels in the head picture; measure each at a head pixel. Raise both hands: pitch 45,
-   0.65 m ahead, 0.2 m out, 15 cm above the parcels' tops, path='swing' (V1-V16 sk; probe L0-L15).
-2. Per pick drive so the parcel is 0.76 m ahead, 0.17 m to that hand's side. Of grip_yaw and
-   grip_yaw +-90 the left hand takes the one in -90..0, the right the one in 0..90. Dry-run the
-   straight move to 8 cm above the grasp point at pitch 45, else 30; go, then straight down to
-   1.4 cm below the top; close; lift 12 cm, 8 if refused (probe L0-L15; 66/66 held).
-3. To the cart (untested): back 0.45 m, body(lean=0, height=1.30); find 'cart' in the head picture
-   (head yaw up to 44), else turn in place by 90 and look again; head(pitch=25), measure it at a
-   pixel in its deck's middle. Go to its long side in legs, measuring it after each; to turn near
+   ahead and a little out, clear above the parcels' tops, path='swing' (V1-V16 sk; probe L0-L15).
+2. Per pick drive so the parcel lies ahead on that hand's side, where a dry run of the grasp passes.
+   Of grip_yaw and grip_yaw +-90 the left hand takes the one in -90..0, the right the one in 0..90.
+   Dry-run the straight move to above the grasp point at pitch 45, else 30; go, then straight down
+   till the grasp point is a little below the top, the pads on its upper part; close; lift clear,
+   less if refused (probe L0-L15; 66/66 held).
+3. To the cart (untested): back off clear of the shelf, stand up (lean=0); find 'cart' in the head
+   picture (head yaw up to 44), else turn in place and look again; tip the head down, measure it at
+   a pixel in its deck's middle. Go to its long side in legs, measuring it after each; to turn near
    it, turn pairs: for a way a ahead, b left, drive(a/2, b/2, turn=-90), drive(-b/2, a/2, turn=-90).
-4. Stance: the deck's centre 0.97-0.99 m ahead, 0.06 m to your left, its long side facing you;
-   else drive sideways, then straight, to that, and measure again (L0-L15; 18/18). head(pitch=0).
-5. body(lean=65, height=0.72): the head looks down at the deck; to_world on the deck's middle: its
-   top, and on its far and near edges. Place each at pitch 80, yaw 0, its bottom a little above
-   that top (the grasp point above it by the parcel's measured height less the 1.4 cm grasp depth,
-   plus a little); a pair side by side, one on each half of the deck, centres apart by more than
-   the parcels' measured width; the first pair beyond the deck's centre, the second short of it,
-   rows apart by more than the parcels' measured size along the reach, all inside the edges. Open
-   only with the hand there; raise it 15 cm; from the near places 10 cm (or 5) ahead and 12 up
+4. Stance: the deck's centre straight ahead, its long side facing you, as far off as the middle of
+   the placing reach (Verified parameters); else drive sideways, then straight, to that, and measure
+   again (L0-L15; 18/18). head(pitch=0).
+5. body(lean=65), lowered till the head looks down at the deck; to_world on the deck's middle: its
+   top, and on its far and near edges. Place each at pitch 80, yaw 0, its bottom a little above that
+   top (the grasp point above it by the parcel's measured height less the grasp depth of step 2,
+   plus a little); a pair side by side, one on each half of the deck, centres apart by more than the
+   parcels' measured width; the first pair beyond the deck's centre, the second short of it, rows
+   apart by more than the parcels' measured size along the reach, all inside the edges. Open only
+   with the hand there; raise it clear; from the near places ahead and up, clear of the far pair
    (probe L0-L15; 67/67; places from the measured parcels untested as written).
-6. Second trip: raise a low hand, body(lean=19, height=1.24); to the shelf by the drives you made
-   (as the replies read them) in reverse, measure the parcels again; pick; steps 3-5 (untested).
-7. Cart: face its handle end, the top bar's top (to_world) 0.55 m ahead, hands home. Grasp the bar
-   0.15 m each side of its middle at pitch 90, yaw -90 left, 90 right, from 10 cm above straight
-   down to 2.5 cm below its seen top (probe L0-L15; 10/12 held). Find 'table' (head yaw up to 44):
-   the sorting tables. Turn the cart toward them about its fixed wheels (far end) by drives of
-   forward 0.05, left -0.37, turn 15 until they lie ahead (probe L0-L15; 4/4); push in legs of at
-   most 1.5 m, measuring them each time, to 0.3-0.5 m away; whites right, yellows left (untested).
+6. Second trip: raise a low hand, stand part way up; to the shelf by the drives you made (as the
+   replies read them) in reverse, measure the parcels again; pick; steps 3-5 (untested).
+7. Cart: face its handle end, the top bar (to_world) within a dry-run grasp's reach, hands home.
+   Grasp the bar each side of its middle, about shoulder-width apart, at pitch 90, yaw -90 left, 90
+   right, from above straight down till the grasp point is at about the bar's middle height (its
+   seen top less half its measured thickness) (probe L0-L15; 10/12 held). Find 'table' (head yaw up
+   to 44): the sorting tables. Turn the cart toward them about its fixed wheels (far end) by small
+   turns, each with the sideways move that keeps the far end in place (the turn in radians times the
+   base's distance from the far end), until they lie ahead (probe L0-L15; 4/4); push in legs no
+   longer than one drive allows, measuring them each time, till the cart's front is close to them;
+   whites right, yellows left (untested).
 ## Verified parameters
 - Lean 65: the head sees 0.63-1.45 m ahead; places 0.86-1.04 m ahead went, 0.76 not (probe L0-L15).
 - Costs in steps: hands up 179, a pick 107-238, carry and step 4 643-792, lean and two places

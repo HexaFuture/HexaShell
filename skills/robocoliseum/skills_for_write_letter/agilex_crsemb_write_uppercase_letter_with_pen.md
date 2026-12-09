@@ -1,18 +1,20 @@
 # agilex_crsemb_write_uppercase_letter_with_pen
-- Before the pick, park the left hand at pitch 30 yaw -45 about 8 cm from the sheet's centre
-  toward the robot, 7-9 cm to its left and 11 cm above it: its wrist camera sees the whole sheet
-  at 0.4-0.65 mm per pixel (L0, V1, L5, V6 r6 8/8; probe L0, L5 r6 9/9; probe L0, L5 r9 4/4).
-- For a B that view cut off its ends; parked instead with path='swing' about 11 cm toward the
-  robot, 15 cm to the left and 17 cm above the centre, same angles, it held the B at 0.63-0.81 mm
-  per pixel (probe V1 r9 4/4). Its B points lay 1.1-1.4 mm off the band's middle on average, up
-  to 2.9 mm, the same way each time; the dot, seen in the same view, takes that out (probe V1 r9).
-- Pick at pitch 20 yaw 40, the grasp point 3.4 cm below the pen's top and 1.5 cm back along the
-  fingers from its axis (probe L0, L5 r5, r6, r9). First path='swing' to 7 cm back along the fingers
-  and 10 cm above the grasp point; then path='line' straight down at that same place, still 7 cm
-  back, to 3 cm above the grasp height; then in to the grasp point with path='swing'; close; lift
-  10 cm straight up (probe L0, L5 r6, 8 of 9 held; probe L0, V1, L5 r9 8/8).
-- A line from there to 3 cm over the grasp point itself was not executed (L0, V1, L5, V6 t2 r6,
-  8/8), nor was a straight line in from 7 cm back (probe L0, L5 r6, 9/9; probe L0, V1, L5 r9).
+- Before the pick, park the left hand at pitch 30 yaw -45 toward the robot from the sheet's centre,
+  to its left and above it, so that the whole sheet shows in its wrist picture (look, and move it if
+  not): its wrist camera saw the whole sheet at 0.4-0.65 mm per pixel (L0, V1, L5, V6 r6 8/8; probe
+  L0, L5 r6 9/9; probe L0, L5 r9 4/4).
+- For a B that view cut off its ends; parked instead with path='swing' further toward the robot,
+  further left and higher, same angles, it held the B at 0.63-0.81 mm per pixel (probe V1 r9 4/4).
+  Its B points lay 1.1-1.4 mm off the band's middle on average, up to 2.9 mm, the same way each
+  time; the dot, seen in the same view, takes that out (probe V1 r9).
+- Pick at pitch 20 yaw 40, the grasp point a few cm below the pen's top, above the holder's rim, a
+  little back along the fingers from its axis (probe L0, L5 r5, r6, r9). First path='swing' to a
+  point back along the fingers and above the grasp point; then path='line' straight down at that
+  same place, still back, to a little above the grasp height; then in to the grasp point with
+  path='swing'; close; lift clear of the holder, straight up (probe L0, L5 r6, 8 of 9 held; probe
+  L0, V1, L5 r9 8/8).
+- A line from there to just over the grasp point itself was not executed (L0, V1, L5, V6 t2 r6,
+  8/8), nor was a straight line in from that point back (probe L0, L5 r6, 9/9; probe L0, V1, L5 r9).
 - Holds read 1.4-1.7 cm (L0, V1, L5, V6 r6, r8 16/16; probe L0, V1, L5 r9 8/8). A swing in that
   ended 2 cm from the axis and 3.8 cm below the top closed at 1.2 cm, and the pen was gone after
   the lift (probe L5 r6): below about 1.4 cm open, go back up and grasp again (untested).

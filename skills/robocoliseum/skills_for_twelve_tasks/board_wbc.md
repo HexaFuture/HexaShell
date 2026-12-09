@@ -40,11 +40,11 @@
   wire rack flat or 5-6 cm low (plates L0 t54-t55, L15 t46; r1 L15 t20, L10 t78; cartons r1 L15 t12,
   t37-t38): measure twice and compare a height with the surface beside it.
 - Take a low object's height from the wrist camera just above it, from pixels clear of the fingers:
-  it read a flat key flat and closes 1.1-1.3 cm above that floor held (shutter r1 L5, L10, L15;
-  2/3); the head, farther off, read it 0.8-1.4 cm thick, and closes 1.2-2.1 cm above its floor held
-  (shutter L5 t13, L10 t7, L15 t6; 3/3). Wrist pixels right beside the open fingertips read the key
-  8 cm high and 8 cm near and the close took nothing (shutter L0 t8-t9); one under the hand read a
-  parcel's top 2 cm low (cartons L15 t13).
+  it read a flat key flat and closes placed from that reading held (shutter r1 L5, L10, L15; 2/3);
+  the head, farther off, read it 0.8-1.4 cm thick, and closes placed from it held (shutter L5 t13,
+  L10 t7, L15 t6; 3/3). Wrist pixels right beside the open fingertips read the key 8 cm high and 8
+  cm near and the close took nothing (shutter L0 t8-t9); one under the hand read a parcel's top 2 cm
+  low (cartons L15 t13).
 - Re-measuring a Thing after motions often returned something far larger: the table top with the
   hand over the parcel, "moved 22 cm" (cartons L15 t11-t12), things of a metre or more (shutter
   L0 t7, L15 t2, t4); a pixel at a big object's foot measured all of it (shutter r1 L15 t39), 'door
@@ -52,29 +52,28 @@
 - Before driving up to a table raise the hands, or the torso, above its top: at home they hit its
   edge (tissues r1 L5 t2; raised first tissues L0-L15, cartons L0, L10, L15). Drive with the hands
   tucked, torso upright: low hands or a lean hooked a light wheeled cart and tipped it (cartons r1
-  L0 t19, L5 t16, L15 t43; 3/3). Tuck: hands 0.35-0.5 m ahead, 0.2-0.27 m out, about 1 m up, pitch
-  -15 to -30, not 0 (door L0-L15 8/8; pitch 0 refused r1 L0 t11, L5 t13, L10 t10).
-- body() carries the hands far: from lean 5, height 1.30 to lean 30, height 1.10 the grasp points
-  went about 0.35 m forward and 0.4 m down onto the counter, and the held plate fell out (plates L0
-  t54); leans near furniture pushed low hands 3.5-10 cm and pressed a held plate onto the table
-  (plates r1 L10 t40, L15 t20; cartons r1 L0 t17). Raise the hands clear before leaning.
+  L0 t19, L5 t16, L15 t43; 3/3). Tuck: hands close in front of the body, a little out to each side,
+  fingertips tilted up, not level (door L0-L15 8/8; level refused r1 L0 t11, L5 t13, L10 t10).
+- body() carries the hands far: from upright to a deeper, lower lean the grasp points went about
+  0.35 m forward and 0.4 m down onto the counter, and the held plate fell out (plates L0 t54); leans
+  near furniture pushed low hands 3.5-10 cm and pressed a held plate onto the table (plates r1 L10
+  t40, L15 t20; cartons r1 L0 t17). Raise the hands clear before leaning.
 - Lift with the arms, not the torso: a torso raise shook a pinched plate out and slid both hands off
-  a tray (plates r1 L10 t36, tissues r1 L15 t14). Once the arms had lifted it, a torso raise to
-  height 1.16-1.22 carried a two-arm tray level (tissues L0 t14, L5 t9, L15 t12; 3/3).
+  a tray (plates r1 L10 t36, tissues r1 L15 t14). Once the arms had lifted it, a small torso raise
+  carried a two-arm tray level (tissues L0 t14, L5 t9, L15 t12; 3/3).
 - Firm closes held through drives, turns and leans: 6-8 cm trash from lean 70 to 0 (trash L5, L10,
   L15), two plates on a long drive (plates L0 t39-t42). Held things fell out on a drive that
   touched a cabinet, a lean onto the counter, a crouched drive (plates L15 t39-t40, L0 t54, L10
   t47) and, wedged at the fingertips, in a stand-up and crouch (trash L0 t11-t12). Carry high and
   clear.
-- Floor crouch: body(lean=70, height=0.57-0.60), 93-160 steps. Pitch-90 hands took floor things
-  0.92-0.99 m ahead, 0.20-0.24 m to that hand's side (trash L0-L15; 9/9), or 0.70-0.74 m ahead,
-  0.09-0.21 m to its side (shutter L10, L15); 0.72 m ahead by a bin was refused, taken after backing
-  up (trash L5 t28-t38).
-- Head views: standing tall (lean 0-5, height 1.3) the head picture reached across the room
-  without a head move (blackboard r1 L0-L10, plates L0, L15); at lean 65, height 0.72, head pitch 0
-  it looked about 89 degrees down (cartons L10 t12, L15 t22). Head moves cost 20-108 steps (door r1
-  L0): point in the current picture first. If the head picture shows none of what the task names,
-  turn 90 degrees and look again, until it is seen (untested).
+- Floor crouch: a deep lean, 93-160 steps. Pitch-90 hands took floor things ahead on that hand's
+  side where dry runs passed (trash L0-L15; 9/9; shutter L10, L15); one by a bin was refused, taken
+  after backing up (trash L5 t28-t38).
+- Head views: standing tall the head picture reached across the room without a head move (blackboard
+  r1 L0-L10, plates L0, L15); at lean 65, head pitch 0, it looked about 89 degrees down (cartons L10
+  t12, L15 t22). Head moves cost 20-108 steps (door r1 L0): point in the current picture first. If
+  the head picture shows none of what the task names, turn and look again, until it is seen
+  (untested).
 - Words often found nothing: 'key' and 'black key' (shutter L0, L5, L15; r1 0/8), 'parcel' (cartons
   r1 L0, L10, L15), 'door handle' inside the room (door L0 t14, L5 t24). Pointing at a lone part in
   the head picture worked: measure(('head', (x, y))) (door, shutter, cartons, trash; L0-L15); among

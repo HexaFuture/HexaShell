@@ -6,31 +6,32 @@
 1. Measure 'cup handle' and 'cup' ('mug handle', 'mug' on arx) from the head. The line from the
    cup's centre to the handle's centre was 0-5 degrees off the handle 26/29; grip_yaw 0-9 off,
    on g2op 8-37 (probe L0-L15). Yaw source, pitch, depth: notes for this task on this robot.
-2. Measure again 10 cm above the handle and use it (its narrow width is the top band's thickness);
+2. Measure again from above the handle and use it (its narrow width is the top band's thickness);
    down until the band sits in the middle of the pads in the wrist picture, about half that
-   thickness below its measured top (untested as written), close, lift 8-15 cm (L0-L15).
+   thickness below its measured top (untested as written), close, lift clear (L0-L15).
 3. Look with the holding wrist: the cup must hang upright. A tilted cup or one on a finger hung
    1 of 9 times (agilex V1, V6, V16, arx L15, V1, V11): open, grasp again (agilex L10, g1 V11).
-4. Branches: to_world on head pixels at the top of each end and 2-3.5 cm in; heading = inner to
-   end (5 mm 21/28, 5 degrees 24/28; these points give the heading only, not the entry depth); a
-   hidden end read 22-37 cm off: compare heights (probe L0).
+4. Branches: to_world on head pixels at the top of each end and a little in; heading = inner to end
+   (5 mm 21/28, 5 degrees 24/28; these points give the heading only, not the entry depth); a hidden
+   end read 22-37 cm off: compare heights (probe L0).
 5. Pose by dry runs, yaw = heading + 90 or - 90: for each pitch in the notes for this task on this
-   robot and each branch (low ones last: 0/4, agilex V6, V16 r4; probe L15), dry-run 3 cm above the
-   approach point, it and the entry point (step 7); take the first where all go; else skew 15, then
-   30.
-6. Turn in a move of its own at the lift point (the cup stayed 19/19), then one line to 3 cm
+   robot and each branch (low ones last: 0/4, agilex V6, V16 r4; probe L15), dry-run a point a
+   little above the approach point, it and the entry point (step 7); take the first where all go;
+   else skew the yaw a little, then more.
+6. Turn in a move of its own at the lift point (the cup stayed 19/19), then one line to a little
    above the approach point, all angles fixed from here (probe L0-L15).
 7. Entry depth: twice the band's measured thickness (step 2). The loop is a band's thickness wide
    about the grasp point along the branch, so at that depth its near side is a thickness and a half
    past the end, room for the end's reading (within 5 mm in 21/28, step 4). Approach point that
    depth beyond the end on its line, the grasp point above the end's measured top by about half the
-   handle's measured height (step 1); wait(60) there; along the branch to the entry point, that
-   depth inside the end, same height; lower with contact=True, aimed at the end's top, until it
-   stops on the branch; wait(30) (this depth untested as written; the hangs opened 1.7-3.0 cm in,
-   Verified parameters; g1 T3: band 1.3 cm, 2.0 cm in, hung). Without the waits g2op hung 0/4, with
-   one or both 6/10 (probe L5, L10; L0-L15).
-8. Final checks below; open in a cell of its own and look; back out 4.5 cm along the branch and
-   up 3 cm with grip=1, home that arm, wait(120): hung cups stayed (probe L0-L15; all 10 r4 hangs).
+   handle's measured height (step 1); wait there till the cup hangs still; along the branch to the
+   entry point, that depth inside the end, same height; lower with contact=True, aimed at the end's
+   top, until it stops on the branch; wait till still (this depth untested as written; the hangs
+   opened 1.7-3.0 cm in, Verified parameters; g1 T3: band 1.3 cm, 2.0 cm in, hung). Without the
+   waits g2op hung 0/4, with one or both 6/10 (probe L5, L10; L0-L15).
+8. Final checks below; open in a cell of its own and look; back out a little along the branch and
+   up, with grip=1, home that arm, wait a while and look: hung cups stayed (probe L0-L15; all 10 r4
+   hangs).
 ## Verified parameters
 - Closes that held read about the band's measured thickness or less (Grip .width_m reads up to about
   1.5 cm low); clearly wider ones were on one finger or crooked (robot notes).

@@ -10,15 +10,15 @@
 2. Near side: both hands wrap, closed (opening 0), pointing down; the left on the near hem
    corner, the right on the near shoulder where the sleeve joins. Down with contact=True: they
    stop on the cloth (L0 t16, L5 t14 r2, V1 t3, V6 t3).
-3. Then the left wrist picture. Where the press folded the corner, a
-   crease ran from the fist into the shirt (V6 t3). In V1 the corner lay flat under the fist
-   and came back out in the slide (V1 t3-t4). If flat: lift 3 cm, press 2 cm farther in (untested).
+3. Then the left wrist picture. Where the press folded the corner, a crease ran from the fist into
+   the shirt (V6 t3). In V1 the corner lay flat under the fist and came back out in the slide (V1
+   t3-t4). If flat: lift a little, press a little farther in (untested).
 4. Slide the left straight away from the robot with contact=True, toward the shirt's measured
    middle, then the right a shorter way (L0 t17, L5 t14 r2, V6 t4).
-5. Far side: both fists tilted 25-35, pressed on the far edge with contact=True, dragged toward
-   the robot in two legs: the middle heaped (V1 t9-t10, V6 t8-t10). Untried: legs toward the
-   shirt's measured middle line (to_world on head pixels, Flow 1), looking after each, the other
-   hand pressing the middle flat (untested).
+5. Far side: both fists tilted a little, pressed on the far edge with contact=True, dragged toward
+   the robot in two legs: the middle heaped (V1 t9-t10, V6 t8-t10). Untried: legs toward the shirt's
+   measured middle line (to_world on head pixels, Flow 1), looking after each, the other hand
+   pressing the middle flat (untested).
 6. Hem onto collar, after both sides: a closed wrap pressed on the hem end and slid along the
    shirt toward the collar end in short legs, looking after each (untested).
 ## Verified parameters

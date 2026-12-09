@@ -1,5 +1,5 @@
 # agilex_crsemb_hang_cups_on_cup_tree
-- Grasp: pitch 88-90 at the handle's grip_yaw, grip=0.5 on the approach, 8.5-9 cm above first (6.5
+- Grasp: pitch 88-90 at the handle's grip_yaw, half open on the approach, from above first (lower
   where that was refused: V6 t2-t4), then down until the band sits mid-pad, below the top measured
   from there (task note, step 2); probes at grip_yaw read alike in 4 of 5 (probe L0, L10). The yaw
   from the cup-to-handle line closed wide 3/3, and those cups were lost on the lift or the carry
@@ -11,7 +11,7 @@
   grasp again (L5 r4: the third close held). The widest slipped or left the cup on one finger (L5,
   L10, V1, V6, V11; 6/6); on the yellow mug a wide and a narrow close both dropped it on the lift
   (V1, V11 notes v3; 2/2).
-- Lift 8-11 cm: where 11 cm was refused the offered lower point went (L0-L10 11 cm; V6 t7, V11 t4).
+- Lift: where a lift was refused the offered lower point went (L0-L10; V6 t7, V11 t4).
 - After the lift the cup hung upright in L0, L10, V1, V16 and tilted in V6 (with and without
   notes) and V16 without notes (2 cm deep from an open hand). Tilted cups hung 0/4 (V1 second
   hang, V6 twice, V16 without notes; L untested). A blind move to set a tilted cup down flung it
@@ -32,5 +32,5 @@
 - Dry-run every move back from the branch: one may offer roll 180 (108 steps, V16 t10-t11); a
   back-out took roll 177 in 106 steps (probe L0), a 1 cm move up with grip=1 a turn to roll 180 in
   109 (probe L10); the same target with roll=0 went by line in 17 (V16 t10-t11).
-- After opening (read 0.64 and 0.81): up 3.5 cm at the approach point, home, two wait(120) (L0,
-  V16). A 0.17 open on a miss and 3.5 up: the cup fell (V16 notes v3).
+- After opening (read 0.64 and 0.81): up a little at the approach point, home, wait a while and look
+  (L0, V16). A 0.17 open on a miss and the rise: the cup fell (V16 notes v3).

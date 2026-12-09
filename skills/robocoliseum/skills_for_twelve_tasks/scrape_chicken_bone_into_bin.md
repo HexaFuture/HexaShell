@@ -9,15 +9,15 @@
 ## Flow
 1. At t1: bone and apple core from head pixels, the can as the robot note says. Plan it all:
    far item onto the can's line, then one pull for all (arx V1, V6, L5; g2op V1, L0; 5/5).
-2. Pick first, at pitch 90 or the offered pitch nearest 90 (robot note); close, lift 10-14 cm
-   (31/32 picked in V1-V16, 27/32 in L0-L15).
+2. Pick first, at pitch 90 or the offered pitch nearest 90 (robot note); close, lift clear (31/32
+   picked in V1-V16, 27/32 in L0-L15).
 3. After the pick move only for the plan: agilex V1 spent 582 steps on free-arm looks, V16 290
    on a turn and a move-away, arx V11 220 on looks; all three ran out (L untested).
 4. Turn the wrist in the lift or carry move: blade across the move, yaw 0 for a pull (arx 14/14
    held; g2op L0 t7). to_world the blade's middle in a wrist picture: 6-10 cm from the grasp
    point (arx V16 t9, L5 t9; g2op V1 t9, V6 t11, L15 t9).
-5. Item 10 cm or more off the can's line: put it on the line first, in one move, the robot
-   note's way (arx V1 t11, V6 t19, L5 t9; g2op V1 t11, L0; g1 V1 t12, V11, L10; agilex V16 t16).
+5. Item well off the can's line: put it on the line first, in one move, the robot note's way (arx V1
+   t11, V6 t19, L5 t9; g2op V1 t11, L0; g1 V1 t12, V11, L10; agilex V16 t16).
 6. Place the blade, not the hand: blade beyond the item, item between blade and goal, hand clear
    above it; look, then move (arx V1 t10, V11 t11, L0 t7; g2op V1 t10; 4/4).
 7. Contact moves at the height the lowering reached (arx 12/13 held, L0, L5; g2op V1 t11, L0 t7);
@@ -27,8 +27,8 @@
 9. Look, and wait only once every item hangs over the can (arx V1 t15, L0; g2op V16 t21 did not).
 
 ## Verified parameters
-- Free-arm closed push, grasp point 2-4 cm above the table top (g1) or about 4 cm (agilex), one
-  straight move to the can's line (g1 V1 t12, V11, L0, L10, L15; agilex V16 t16, V11 t17).
+- Free-arm closed push, the closed fingertips (their reach on the task card) just over the table
+  top, one straight move to the can's line (g1 V1 t12, V11, L0, L10, L15; agilex V16 t16, V11 t17).
 
 ## Common failures and fixes
 - "Dropped": look at that wrist first: 4 of 17 were false, the handle still in the fingers; arx

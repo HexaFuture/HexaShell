@@ -1,9 +1,9 @@
 # g2op_crsemb_hang_cups_on_cup_tree
-- Grasp yaw: the line from the cup's centre to the handle's centre, both measured again from 10 cm
-  above the handle; turn there before going down. At L15 the head's handle centre read 2.3-2.6 cm
-  off (its line 19-21 degrees off): closes on it came up empty 4/4, on the line measured again the
-  close held (probe L15; 1/1). grip_yaw was 8-37 off on the L cups (probe L0-L15) and 50-70 off
-  on the yellow mug (V1, V11, V16).
+- Grasp yaw: the line from the cup's centre to the handle's centre, both measured again from above
+  the handle; turn there before going down. At L15 the head's handle centre read 2.3-2.6 cm off (its
+  line 19-21 degrees off): closes on it came up empty 4/4, on the line measured again the close held
+  (probe L15; 1/1). grip_yaw was 8-37 off on the L cups (probe L0-L15) and 50-70 off on the yellow
+  mug (V1, V11, V16).
 - Pitch 90 above the handle went by line (L0-L15, V1-V16). Close with the top band mid-pad (task
   note, step 2): it held through lift, turn and carry (probe L0-L15; 12/12, 4/4; L0-L15, V6, V16
   r4).
@@ -13,11 +13,12 @@
 - At the tree try pitch 75, 70 and 80 square on every branch before any skew: hangs came at
   69-75 (L0, L10 r4; probe L0-L10). Pitch 85 and 80 hung no L5/L15 cup (probe L5, L15; 0/2).
   Pitch 60: a move inside dropped the cup (probe L0; 1/2), V6 and V11 at 60 fell at the open.
-- Turn in place at the lift point, then one line to 3 cm above the approach point: the cup stayed
-  (probe L0-L15; 12/12; all 12 runs L0-L15, V1-V16 r4).
-- Wait(60) at the approach point and wait(30) after the contact lowering, before the open: at the
-  same poses without them the cup fell 4/4 (probe L5, L10). With one or both the L0/L10 cup hung
-  7/7 (probe L0, L10; L0, L10 r4), the other cups 1/15 (probe L5, L15; L5, L15, V1-V16 r4).
+- Turn in place at the lift point, then one line to a little above the approach point: the cup
+  stayed (probe L0-L15; 12/12; all 12 runs L0-L15, V1-V16 r4).
+- A wait at the approach point and another after the contact lowering, each till the cup hangs
+  still, before the open: at the same poses without them the cup fell 4/4 (probe L5, L10). With one
+  or both the L0/L10 cup hung 7/7 (probe L0, L10; L0, L10 r4), the other cups 1/15 (probe L5, L15;
+  L5, L15, V1-V16 r4).
 - On the gold-band mug the lowering stopped 1.8-2.3 cm above the end's top and all four fell at
   the open (V6, V16 r4): there, do not open; back out with the cup, take the next pose (untested).
 - Open readings told nothing: 0.96-1.00 at six falls, 0.14-0.51 at the two hangs and three falls

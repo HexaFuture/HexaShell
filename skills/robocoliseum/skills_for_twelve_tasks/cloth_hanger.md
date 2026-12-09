@@ -10,17 +10,17 @@
    collar points; where the hanger lies, its hook and bar, its height above the table top by a
    pinch stop (L0 a2 t3, L5 t8 r2); whether a part of it sticks out past a table edge with
    nothing under it (L0, L5 r1, r2).
-3. The shirt first, as the card says, with the left hand: a closed wrap pointing down, pressed
-   on the collar edge with contact=True and dragged toward the robot until a strip hung past
-   the table's near edge (V1 t20, V6 t10-t11). Then a pinch, level (pitch 0, yaw
-   0, roll 90), lowered there to the table top's height or a little below, closed and lifted
-   23-25 cm: the shirt came up (V1 t21-t23, V6 t14-t15; 2/2). Keep the left hand still there.
+3. The shirt first, as the card says, with the left hand: a closed wrap pointing down, pressed on
+   the collar edge with contact=True and dragged toward the robot until a strip hung past the
+   table's near edge (V1 t20, V6 t10-t11). Then a pinch, level (pitch 0, yaw 0, roll 90), lowered
+   there to the table top's height or a little below, closed and lifted till the shirt hung clear of
+   the table: it came up (V1 t21-t23, V6 t14-t15; 2/2). Keep the left hand still there.
 4. Never press on a part past the edge: a pinch pointing down that stopped on such an end
    tipped the hanger over the edge, at once (L5 t8 r2) or at the second press after the first
    turned it (L0 a2 t3, t5 r2): 3/3 presses failed, 2/2 hangers ended on the floor.
-5. Take the hanger where the table is under it: right pinch open, pointing down, its pads across
-   the bar or the neck by the hook; look from 10 cm above in the wrist picture, go down with
-   contact=True to the table top, close, look in the head picture, then lift 15 cm (untested).
+5. Take the hanger where the table is under it: right pinch open, pointing down, its pads across the
+   bar or the neck by the hook; look from above in the wrist picture, go down with contact=True to
+   the table top, close, look in the head picture, then lift clear (untested).
 6. With the hanger up: lower one end into the neck opening and push it in under the shirt's
    front toward the left sleeve, as the card says (untested).
 ## Verified parameters

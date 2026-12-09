@@ -9,7 +9,8 @@
   alone (at the measured handle centre: L0 r6, two runs): open, go further out along the handle by
   about half the bar's width, close again, until a close reads about the bar's width (this form
   untested).
-- Lift about 20 cm straight up at pitch 90 (probe L0, L5 r6; 10/10).
+- Lift straight up at pitch 90 till the jug's bottom is a good way above the tube's mouth (its top
+  from the head picture) (probe L0, L5 r6; 10/10).
 - Side view: the other wrist about a hand's span from the tube, a little above its mouth, nearly
   level, yaw 90 (right wrist) or -90 (left), by a swing (probe L0, L5 r6; 9/10).
 - Tilt by lowering pitch at yaw 0 with roll = minus the grasp yaw: roll -90 after a yaw-90 grasp
@@ -24,9 +25,9 @@
   runs); no pose has given a clean pour yet.
 - There the first liquid came about a second after the tip, most of it within the next second,
   then slowly (probe L0 r6).
-- Back: to 60, 45, up about 10 cm (refused 3 of 9, then a little less went), over the jug's spot at
-  45, to the lift point, down, open, raise the hand: the jug stood within a few mm of its start
-  (probe L0, L5 r6; 9 of 10).
+- Back: to 60, 45, up a little (refused 3 of 9, then less went), over the jug's spot at 45, to the
+  lift point, down, open, raise the hand: the jug stood within a few mm of its start (probe L0, L5
+  r6; 9 of 10).
 ## Common failures and fixes
 - Liquid outside in every run (L0, V1, L5, V6 r6; 8/8) and probe (probe L0, L5 r6; 10/10). A grasp
   point further out along the handle put little in and a third to two thirds of the jug outside

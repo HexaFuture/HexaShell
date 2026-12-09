@@ -7,23 +7,24 @@
 ## Flow
 1. Measure each bowl by colour or a head pixel; use a centre seen by two or three cameras
    (L0-L15, both rounds); one-view measures read 5-11 cm in some size (L5 t1, t13, L15 t6 r2).
-2. Lift each hand straight up 15 cm before anything else (L0-L15 r2; 4/4, nothing touched).
+2. Lift each hand straight up, clear of the bowls, before anything else (L0-L15 r2; 4/4, nothing
+   touched).
 3. Base: a bowl left where it stands, the one with the shortest carries from the other two, not
    at an edge (untested). L5 r2 spent its last ten replies moving a bowl to the middle (t24-t33).
 4. Hands flat, as they start; turn both level, pitch 0, yaw 0, roll 0 (palms facing each other,
-   fingers forward), about 20 cm above the table and away from the bowls; then straight down
-   beside the bowl (L5 t27-t28 r2; 2/2). Dry-run each pose.
-5. Grasp points at the bowl's centre front to back, at half its height above the table, each 3
-   cm outside its measured side (L5 t31 r2; 1/1). Palms 8 cm nearer the robot than the centre
-   pressed nothing and slid the bowl 5 cm (L5 t29 r2).
-6. contact=True each palm to 1-2 cm inside its measured side: one stops and presses, the other may
-   push the bowl to it; then goto('both', by=(0, 0, 0.13)) lifted the bowl 13 cm; look: the
-   bowl between the palms (L5 t31-t32 r2; 1/1).
-7. Carry with goto('both', by=...): up until the bottom is 3 cm above the base's rim, then over
-   the base in moves of about 5 cm, looking after each (untested). One 10 cm sideways move
-   stopped 3 cm short for both hands and turned the bowl on its side (L5 t33 r2).
-8. Over the base's measured centre lower until the bottom is 1 cm above its rim; move each palm
-   3 cm straight out, one then the other; lift both; look (untested).
+   fingers forward), well above the table and away from the bowls; then straight down beside the
+   bowl (L5 t27-t28 r2; 2/2). Dry-run each pose.
+5. Grasp points at the bowl's centre front to back, at half its height above the table, each just
+   outside its measured side (L5 t31 r2; 1/1). Palms 8 cm nearer the robot than the centre pressed
+   nothing and slid the bowl 5 cm (L5 t29 r2).
+6. contact=True each palm to a little inside its measured side: one stops and presses, the other may
+   push the bowl to it; then a straight lift, goto('both', by=...), raised the bowl; look: the bowl
+   between the palms (L5 t31-t32 r2; 1/1).
+7. Carry with goto('both', by=...): up until the bottom is a little above the base's rim, then over
+   the base in short moves, looking after each (untested). One 10 cm sideways move stopped 3 cm
+   short for both hands and turned the bowl on its side (L5 t33 r2).
+8. Over the base's measured centre lower until the bottom is just above its rim; move each palm a
+   little straight out, one then the other; lift both; look (untested).
 9. The third bowl the same way onto the stack (untested).
 ## Verified parameters
 - Three-view measures of a bowl agreed within 1 cm (L0-L15 r2); a tilted bowl read 2-6 cm

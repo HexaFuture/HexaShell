@@ -11,12 +11,12 @@
   L15 t9). Level blade: start with the hand beside the item's path (untested).
 - Run each contact move at the height the lowering reached, never lower: 1.5 cm lower it fell
   (V6 t14); at that height it held (V1 t11, V6 t20, L0 t7, L5 t10).
-- Far items (well to the side of the can's line, measured): waist 25-35 deg toward them (74-83
-  steps), sweep at yaw 90 / -90 to the grasp point one blade trail past the can's line (V1 t11:
-  bone 4 cm off it), lift, waist back (V1 win, L0, L5; V6 and V11 lost one drop each: no extra
-  motion).
-- Last legs: pitch 100, then 125 at the can's centre with the grasp point 6-7 cm above the table
-  top (V1 t14-t16, V16 t22; L0 t11-t12); 125 at 2.8 cm stopped 6 cm short (V16 t21).
+- Far items (well to the side of the can's line, measured): waist turned toward them as far as dry
+  runs need (74-83 steps), sweep at yaw 90 / -90 to the grasp point one blade trail past the can's
+  line (V1 t11: bone 4 cm off it), lift, waist back (V1 win, L0, L5; V6 and V11 lost one drop each:
+  no extra motion).
+- Last legs: pitch 100, then 125 at the can's centre, the grasp point raised so the hand clears the
+  table (V1 t14-t16, V16 t22; L0 t11-t12); lower it stopped short (V16 t21).
 - After a drop near the can's line, skip the regrasp (166-374 steps; V6 t17, V11 t15, L10 t9-t11):
   push with the closed gripper the same way (V16 t20-t22, both in; 1/1).
 - Keep the yaw the gripper has: yaw 180 took 283 steps, back 195 (V16 no-notes t7, t12; L10 t12).

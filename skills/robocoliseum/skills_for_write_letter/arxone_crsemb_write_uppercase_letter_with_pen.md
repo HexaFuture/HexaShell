@@ -1,9 +1,11 @@
 # arxone_crsemb_write_uppercase_letter_with_pen
-- Before the pick, park the left hand at pitch 20 yaw -60 about 13 cm from the sheet's centre
-  toward the robot, 12 cm to its left and 13 cm above it: its wrist camera sees the whole sheet at
-  0.6-0.75 mm per pixel (L0, V1, L5, V6 r6 8/8; probe L0, L5 r6 12/12; probe L0, V1, L5 r9).
-- Pick (L0, V1, L5, V6 r6, r8 16/16; probe L0, V1, L5 r9 7/7): hand level, pitch 0 yaw 0, 9 cm
-  behind the grasp point, straight in to 3 cm below the pen's top, close, lift 10 cm straight up.
+- Before the pick, park the left hand at pitch 20 yaw -60 toward the robot from the sheet's centre,
+  to its left and above it, so that the whole sheet shows in its wrist picture (look, and move it if
+  not): its wrist camera saw the whole sheet at 0.6-0.75 mm per pixel (L0, V1, L5, V6 r6 8/8; probe
+  L0, L5 r6 12/12; probe L0, V1, L5 r9).
+- Pick (L0, V1, L5, V6 r6, r8 16/16; probe L0, V1, L5 r9 7/7): hand level, pitch 0 yaw 0, some cm
+  behind the grasp point, straight in to a few cm below the pen's top, above the holder's rim,
+  close, lift clear of the holder, straight up.
 - Grasp point, from this episode's measure: the head's depth picture shows only the pen's near side,
   so the measured centre lies short of the pen's axis along the head camera's view. Move it away from
   the head camera along the level part of its looking direction (robot.camera('head') prints it; it is

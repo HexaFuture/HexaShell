@@ -1,17 +1,17 @@
 # agilex_crsemb_keyboard_keycap_swap
 - Puller with the arm on the holder's side: the other never reached it at pitch 90 (L0-L15; 4/4).
-- Handle: pitch 90, yaw 0, gripper 0.4, stop about 5.5 cm above its top, straight down to the
-  handle's middle (main note, Flow 3), close, lift 7 cm: picked 4/4, closes 2.1-3.2 (L0, V1, L5, V6
-  r5). One move to the grasp pose knocked it over (L10 t3, L15 t4); an 11 cm lift was refused
-  (L0-L15).
+- Handle: pitch 90, yaw 0, gripper partly open, stop above its top, straight down to the handle's
+  middle (main note, Flow 3), close, lift a little: picked 4/4, closes 2.1-3.2 (L0, V1, L5, V6 r5).
+  One move to the grasp pose knocked it over (L10 t3, L15 t4); an 11 cm lift was refused (L0-L15).
 - After the puller lift "Dropped" came with the reading still 0.22-0.23 (fingers 1.8 cm apart,
   on the handle) after closes of 2.2-2.3 (probe L0, L5 r5; 7/7); a cap that really slipped out
   read 0.0 (probe L0 r5). Look in the puller hand's wrist picture before going on.
-- One cap on its post, no push: other hand, pitch 90 at the keyboard turn (or up to 15 degrees
-  off it), gripper 0.3, contact descent aimed at the cap's foot (main note, Flow 4; stopped 3 mm
-  above to 4 mm below its top), close, lift 10 cm straight. Closes of 1.8-2.3 held 8 of 12; the
-  slips read 1.7-2.2 and left it on its post: open, pinch again; up within two closes 8/8 (probe L0,
-  L5 r5). After puller pushes the same pinch lifted it 4/4 (L0 t13, V1 t13, L5 t16, V6 t14 r5).
+- One cap on its post, no push: other hand, pitch 90 at the keyboard turn (or up to 15 degrees off
+  it), gripper opened a little wider than the cap, contact descent aimed at the cap's foot (main
+  note, Flow 4; stopped 3 mm above to 4 mm below its top), close, lift clear, straight. Closes of
+  1.8-2.3 held 8 of 12; the slips read 1.7-2.2 and left it on its post: open, pinch again; up within
+  two closes 8/8 (probe L0, L5 r5). After puller pushes the same pinch lifted it 4/4 (L0 t13, V1
+  t13, L5 t16, V6 t14 r5).
 - Keyboard turn: key measures from the head mostly came back as two-key blobs;
   the One cap's blob grip_yaw was 0.3-1.3 degrees off at L5 (4/4), 0.5, 5.9 and 13.6 off at L0
   (probe L0, L5 r5). Single keys once: One to Three 2.1 degrees off (probe L0 r5).

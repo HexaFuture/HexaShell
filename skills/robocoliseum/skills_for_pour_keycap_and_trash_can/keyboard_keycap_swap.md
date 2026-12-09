@@ -9,22 +9,24 @@
 2. Keyboard turn: from the One key's centre to the Three key's (two keys right), and to the
    Seven key's (two up) less 90, averaged: within 0.4 degrees (probe L0, L5 r5; 8/8). A key
    blob's grip_yaw was 0.1-2.8 degrees off in 11 of 13, 6 and 14 in two (probe L0, L5 r5).
-3. Puller (angles: config note): holder-side hand, gripper 0.4, 5-6 cm above the handle top,
+3. Puller (angles: config note): holder-side hand, gripper partly open, above the handle top,
    straight down until the grasp point is at the middle of the handle, the solid grip above the
    claws (to_world on its top and its lower end in the head or wrist picture; untested as written),
-   close, lift 7-10 cm: up 16/16 (L0, V1, L5, V6 r5).
+   close, lift clear: up 16/16 (L0, V1, L5, V6 r5).
 4. One cap (agilex, arx; g1 and g2op push it with the puller first; both caps: their notes): other
-   hand, pitch 90 at the keyboard turn, gripper 0.3, contact descent aimed at the cap's foot, the
-   key bed beside it (to_world on a gap next to the cap; untested as written; it stops 3 mm above to
-   5 mm below the top), close, lift 10 cm straight, wait 30; still on its post: open and pinch
-   again. With no push it came up within two closes 13/13 (probe L0, L5 r5).
+   hand, pitch 90 at the keyboard turn, gripper opened a little wider than the cap, contact descent
+   aimed at the cap's foot, the key bed beside it (to_world on a gap next to the cap; untested as
+   written; it stops 3 mm above to 5 mm below the top), close, lift clear, straight, wait a moment;
+   still on its post: open and pinch again. With no push it came up within two closes 13/13 (probe
+   L0, L5 r5).
 5. Set the old cap down on the table off the keyboard and open (probe L0, L5 r5; 12/12).
 6. Green cap: other hand, pitch 90 at the same turn, grasp point at the config note's height (from
-   the cap's measure), close (a close wider than the cap's measured width was crooked, held
-   across its corners: open and grasp again), lift 6 cm, carry over the post at that yaw, lower
-   until it rests (probe L0, L5 r5).
-7. Let go in steps: gripper to its reading plus 0.02, wait 20, raise 1 cm, then 1 cm more, open
-   fully, raise 8 cm: the cap stayed seated and still (probe L0, L5 r5; 3/3).
+   the cap's measure), close (a close wider than the cap's measured width was crooked, held across
+   its corners: open and grasp again), lift it clear of the keys, carry over the post at that yaw,
+   lower until it rests (probe L0, L5 r5).
+7. Let go in steps: gripper opened only slightly past its reading, wait a moment, raise a little,
+   then a little more, open fully, raise clear: the cap stayed seated and still (probe L0, L5 r5;
+   3/3).
 ## Verified parameters
 - Holds read: handle agilex 2.1-3.2, arx 1.2-2.6, g1 0.7-1.1, g2op 0.8-1.0 (L0, V1, L5, V6 r5);
   One cap agilex 1.8-2.3, arx 1.7-1.8; green agilex 1.3-1.8, arx 1.7-1.8, g1 and g2op 0.8-1.1

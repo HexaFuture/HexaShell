@@ -9,14 +9,15 @@
   swing there knocked the jug over (probe L0 r6): go by a point several cm higher (untested).
 - In L5 the right arm hid the handle in the head picture (probe L5 r6; 2/2): find its heading in
   the other hand's picture or move the arm aside first (untested).
-- Lift about 20-25 cm at pitch 30 (probe L5 r6; 3/3); if refused, less (L0).
+- Lift at pitch 30 till the jug's bottom is a good way above the tube's mouth (its top from the head
+  picture) (probe L5 r6; 3/3); if refused, less (L0).
 - The grip is rigid: the jug turns with the hand (L0, V1, L5, V6 r6; probe L0, L5 r6: the rim
   within a few mm of a rigid estimate). After a pitch change, measure the lip again.
-- Side view: the other hand about a hand's span from the tube, just above its mouth, pitch about
-  15, yaw 90 (right) or -90 (left), by a swing (probe L0, L5 r6; 8/8).
-- One line each to tilt 30 over the mouth, tilt 60, and the tip: pitch near 0, roll in the mid 80s
-  (left arm) or minus that (right), the yaw a little nearer the jug's start heading (probe L0, L5
-  r6; 6/6).
+- Side view: the other hand about a hand's span from the tube, just above its mouth, tilted a little
+  down, yaw 90 (right) or -90 (left), by a swing (probe L0, L5 r6; 8/8).
+- One line each to tilt 30 over the mouth, tilt 60, and the tip: pitch near 0, roll a little short
+  of a quarter turn (left arm) or minus that (right), the yaw a little nearer the jug's start
+  heading (probe L0, L5 r6; 6/6).
 - Lip (measured as in the pour note, step 4, read again after each pitch change): over the mouth,
   set back from its measured centre toward the jug's body (away from the robot), lower as the tilt
   grows, the jug's lowest point clear above the rim in the side picture: all of the stream went in
@@ -27,8 +28,8 @@
   start back when two in a row put its top at the 50 ml level of the pour note (untested so): the
   reads lag, the column was still somewhat short of them then (probe L0, L5 r6; one succeeded);
   if it never fires, start back a few seconds after the tip (untested).
-- Back to 60 in one move: some more came in, more after a fuller start (probe L0, L5 r6; 5/5).
-  Wait a second or two, to 30, a short wait, upright over the mouth, wait a second; up some 10 cm;
+- Back to 60 in one move: some more came in, more after a fuller start (probe L0, L5 r6; 5/5). Wait
+  a second or two, to 30, a short wait, upright over the mouth, wait a second; up clear of the tube;
   over the jug's spot at the same angles; to the lift point; down to the grasp height; open; raise
   the hand: the jug stood within a few mm of its start, nothing outside (probe L0 r6; 3/3).
 ## Common failures and fixes

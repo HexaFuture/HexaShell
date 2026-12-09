@@ -14,14 +14,14 @@
    to_world('head', px, z=its top's height, as measured) on the middle of its top put both
    within 3 mm (L0 r2). Heights 4-10 cm off put the points 4-6 cm off (L5 t17, L0 t10 r2). The
    bag's mouth the same way, with z=its measured rim height (untested).
-4. Left hand, wrap set open (opening 1), level, yaw 90, roll 0: above a point about 9 cm in
-   front of the can, down to about 6 cm above the table (lower, its fingers met the table),
-   forward with contact=True to the can's middle ("nothing stopped" is right here), close,
-   lift straight up 30-35 cm above the table (L0 r2 t17-t19, t28, V1 t4, t9, V6 t5, t8; 6/6).
-5. A level hand over the bin was refused; the swing (path='swing') to pitch 60, yaw 0 reached
-   over its middle (L0 r2 t22-t25, V1 t7, V6 t6; 6/6). Over the bag's mouth: grasp point about
-   5 cm above it, open (untested). Rise straight up before swinging back: a low swing back
-   dipped into the bin and stopped (L0 t26 r2). Then the other can the same way (untested).
+4. Left hand, wrap set open (opening 1), level, yaw 90, roll 0: above a point in front of the can,
+   clear of it, down until the fingers are just clear of the table (lower, they met it), forward
+   with contact=True to the can's middle ("nothing stopped" is right here), close, lift straight up,
+   high enough to clear the bin's rim (L0 r2 t17-t19, t28, V1 t4, t9, V6 t5, t8; 6/6).
+5. A level hand over the bin was refused; the swing (path='swing') to pitch 60, yaw 0 reached over
+   its middle (L0 r2 t22-t25, V1 t7, V6 t6; 6/6). Over the bag's mouth: grasp point just above it,
+   open (untested). Rise straight up before swinging back: a low swing back dipped into the bin and
+   stopped (L0 t26 r2). Then the other can the same way (untested).
 ## Verified parameters
 - The bin's rim and the cans: measure them in the episode (L0, L5 r1-r2).
 - Table top: a pinch pointing down stops on it; the point shape's stop read 3-10 cm below it

@@ -9,25 +9,29 @@
    lid pixel. The hole is a black dot near the lid's centre (L0-L15, V1-V16; 8/8): zoom the head
    picture on the lid, take the dot with `to_world('head', px, z=<lid top>)`. A point 1.4 cm off
    the dot met the lid five times (V11 t7-t21).
-2. Hand pointing down, open, about 10 cm above the straw's middle, fingers across it; asked for yaw
-   0 it may arrive at 180: keep it. Lower until the grasp point is 2.5-2.7 cm above the straw's
-   top; close: it reads about the straw's measured width, the narrow side of its size (untested
-   as written); lift straight up 22-24 cm (L0-L15, V1-V16; 16/16).
-3. One line to a level hand, `pitch=0, roll=0`: left hand `yaw=-90`, grasp point about 5 cm to the
-   robot's left of the hole; right hand `yaw=90`, 5 cm to its right; 16 cm above the lid (left:
-   L0, V1 t5, V11 t6, V11 ns t10, 36-44 steps; right: V6 t7, V16 t6, 53 steps).
-4. In the other hand's wrist picture take the straw's lower end with `to_world`, and two points
-   5 cm apart on it (they agree when it hangs straight). Use that end's offset from the grasp
-   point (`robot.state()`): taken at its middle, it hangs about half its measured length down
-   (offset so taken: untested as written). Move its lower end about 1 cm above the hole (L0,
-   L15, V6 t10).
-5. One `contact=True` descent of about 4.5 cm (L0 t9-t10, V6 t11-t13).
-6. Stopped short: up 2 cm; zoom the head picture on the hole and move toward the part of the hole
-   left uncovered by about its width; take the hole again from the head picture (the cup moves);
-   press (V1 t10-t23, V16 t10-t22, V11 ns t15-t23: in at the third or fourth press; L15 0/5).
+2. Hand pointing down, open, above the straw's middle, fingers across it; asked for yaw 0 it may
+   arrive at 180: keep it. Lower the grasp point until the closed fingertips (their reach on the
+   task card) would come to about the straw's bottom; close: it reads about the straw's measured
+   width, the narrow side of its size (untested as written); lift straight up by more than half the
+   straw's measured length, so it clears the table once it hangs down in step 3 (L0-L15, V1-V16;
+   16/16).
+3. One line to a level hand, `pitch=0, roll=0`: left hand `yaw=-90`, grasp point a little to the
+   robot's left of the hole; right hand `yaw=90`, to its right; high enough that the hanging straw's
+   lower end clears the lid (left: L0, V1 t5, V11 t6, V11 ns t10, 36-44 steps; right: V6 t7, V16 t6,
+   53 steps).
+4. In the other hand's wrist picture take the straw's lower end with `to_world`, and two points 5 cm
+   apart on it (they agree when it hangs straight). Use that end's offset from the grasp point
+   (`robot.state()`): taken at its middle, it hangs about half its measured length down (offset so
+   taken: untested as written). Move its lower end just above the hole (L0, L15, V6 t10).
+5. One `contact=True` descent taking the lower end well into the cup, the hand staying above the lid
+   (L0 t9-t10, V6 t11-t13).
+6. Stopped short: up a little; zoom the head picture on the hole and move toward the part of the
+   hole left uncovered by about its width; take the hole again from the head picture (the cup
+   moves); press (V1 t10-t23, V16 t10-t22, V11 ns t15-t23: in at the third or fourth press; L15
+   0/5).
 ## Verified parameters
-- A close clearly under the straw's width slipped out on the lift (L5, L15 earlier runs): reopen,
-  5 mm lower, close.
+- A close clearly under the straw's width slipped out on the lift (L5, L15 earlier runs): reopen, a
+  little lower, close.
 - Presses that went in reached their target or stopped 1 cm short (L0, V1 t23, V6 t11, V6 ns t17);
   every press that stopped 2 cm or more short was on the lid (V1-V16, L5-L15).
 ## Common failures and fixes

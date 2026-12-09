@@ -1,14 +1,15 @@
 # g1_crsemb_write_uppercase_letter_with_pen
-- Before the pick, park the left hand at pitch 75 yaw 0 with path='swing', about 3 cm from the
-  sheet's centre toward the robot, 18 cm to its left and 18 cm above it: its wrist camera looks
-  down on the whole sheet at 0.7-0.75 mm per pixel (probe L0, L5 r5, r6; probe L0, V1, L5 r9).
+- Before the pick, park the left hand at pitch 75 yaw 0 with path='swing', by the sheet's centre on
+  the robot's side, to its left and above it, so that the whole sheet shows in its wrist picture
+  (look, and move it if not): its wrist camera looked down on the whole sheet at 0.7-0.75 mm per
+  pixel (probe L0, L5 r5, r6; probe L0, V1, L5 r9).
 - The pen's top: a head pixel on the pen gave the pen with its holder, several times the pen's
   width, top 4.5-4.9 mm low, every first time (L0, V1, L5, V6 r6, r8; 16/16); the grasp then sat
   that much low and the tip wrote nothing for 30 moves (L0 r6, two runs). By words or the Thing
   itself it came out pen-sized, top within 1 mm (L0, V1, L5, V6 r8 8/8).
 - Pick (L0, V1, L5, V6 r8 8/8; probe L0, V1, L5 r9 6/6): side grasp, hand level, pitch 0 yaw 45,
-  start 8 cm back along the fingers, straight in to 3.4 cm below the pen's top, close (0.7-0.8
-  cm), lift 8.5 cm in one line move at pitch -30.
+  start some cm back along the fingers, straight in to a few cm below the pen's top, above the
+  holder's rim, close (0.7-0.8 cm), lift clear of the holder in one line move at pitch -30.
 - Write with the hand level at yaw 55: yaw 35 and 45 were refused at the near points (L0 t4-t6
   r5). The tip's first offset from the grasp point: measure it, then take the writing height from
   ink, the staircase at speed=0.05 (task note, step 7; untested).

@@ -1,11 +1,13 @@
 # g2op_crsemb_write_uppercase_letter_with_pen
-- Turn the waist 20 degrees, right shoulder toward the paper (69/69), then park the left hand at
-  pitch 30 yaw -90 level with the sheet's centre, 14 cm to its left and 7 cm above it: its wrist
-  camera sees the whole sheet at 0.88-0.97 mm per pixel (probe L0, V1, L5 r5, r6, r9, r10, r12).
-- Pick from above, pitch 90 yaw 0: from about 15 cm above the grasp point straight down to 4.5 cm
-  below the pen's top, close (a thin hold, 0.6-0.8 cm), lift 10 cm straight up (L0, V1, L5, V6 r8
-  8/8; probe L0, V1, L5 r9 15 of 16; probe L0, L5 r10 4/4; probe L0, V1, L5 r12 16/16). Once the
-  close came up empty ("closed fully"): open, go back up and grasp again (probe L0 r9; untested).
+- Turn the waist a little, right shoulder toward the paper (69/69), then park the left hand at pitch
+  30 yaw -90 level with the sheet's centre, to its left and a little above it, so that the whole
+  sheet shows in its wrist picture (look, and move it if not): its wrist camera saw the whole sheet
+  at 0.88-0.97 mm per pixel (probe L0, V1, L5 r5, r6, r9, r10, r12).
+- Pick from above, pitch 90 yaw 0: from well above the grasp point straight down to a few cm below
+  the pen's top, above the holder's rim, close (a thin hold, 0.6-0.8 cm), lift clear of the holder,
+  straight up (L0, V1, L5, V6 r8 8/8; probe L0, V1, L5 r9 15 of 16; probe L0, L5 r10 4/4; probe L0,
+  V1, L5 r12 16/16). Once the close came up empty ("closed fully"): open, go back up and grasp again
+  (probe L0 r9; untested).
 - A side grasp (hand level) held no wider and was blocked 2 of 5 times (probe L0, L5 r10).
 - Every pen measure had its holder, top about 2 mm low (L0, V1, L5, V6 r6, r8).
 - Write pointing straight down, pitch 90 yaw 0 (probe L0, V1, L5 r6, r7, r9, r10); the writing
