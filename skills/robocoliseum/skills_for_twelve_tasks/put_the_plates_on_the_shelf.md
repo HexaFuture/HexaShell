@@ -28,9 +28,9 @@
 6. Drive to it in legs no longer than one drive allows, around what is in the way, measuring it
    after each (L0 t39-t42, L15 t37-t46). Stop with the rack's middle straight ahead, where a dry run
    of a plate over it passes (L0 t43, L15 t46; 2/2). Finding it and the legs: untested in this form.
-7. Right plate over the rack's middle, lowered till it stops in a slot (L0 t48, L15 t51; 2/2);
+7. One plate over the rack's middle, lowered till it stops in a slot (L0 t48, L15 t51; 2/2);
    open, raise the hand; check that the plate stands in the rack (untested).
-8. Put the left plate in at once the same way, at the same lean (untested).
+8. Put the other plate in at once the same way, at the same lean (untested).
 
 ## Verified parameters
 - Plates lowered into the rack: grasp point stopped 4 cm above the rack's top at pitch 30, roll 90
