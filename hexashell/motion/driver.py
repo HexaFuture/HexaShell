@@ -681,7 +681,7 @@ class Driver:
         else:
             target = homogeneous(rotation_of(*want), point)
         table_z = self.rig.table_z
-        if point[2] < table_z + 0.003:
+        if self.rig.table_known and point[2] < table_z + 0.003:
             return self._refused(arm, point, want, pose_now, [
                 f"z {point[2]:.3f} is at or below the table top ({table_z:.3f}); the grasp point must stay above it"],
                 self._alternatives(arm, point, want, q_now), dry_run=dry_run)
@@ -910,7 +910,9 @@ class Driver:
         caught = (released is not None and reading.gripper < goal_grip - RELEASE_SHORT
                   and self.rig.gripper.gap(reading.gripper, False) < released + FREE_GAP_M)
         if caught:
-            notes.append(short_open_note(reading.gripper, pose[2, 3] <= self.rig.table_z + NEAR_TABLE_M, caught=True))
+            notes.append(short_open_note(reading.gripper,
+                                         self.rig.table_known and pose[2, 3] <= self.rig.table_z + NEAR_TABLE_M,
+                                         caught=True))
         halt = "Dropped" if stop == "keeper" else ""
         if not contact and not halt:
             if stop == "slip" or (dropped and watch_slip and reading.gripper <= DROP_READING):
@@ -995,7 +997,12 @@ class Driver:
         if held is not None:
             support = held.bottom
         else:
-            support = max([self.rig.table_z, *(s.top for s in things if bool(s.over(point)) and s.top <= point[2] + 0.01)])
+            supports = [s.top for s in things if bool(s.over(point)) and s.top <= point[2] + 0.01]
+            if self.rig.table_known:
+                supports.append(self.rig.table_z)
+            if not supports:
+                return None
+            support = max(supports)
         hang = float(point[2] - support)
         return hang if 0.0 < hang <= CARRY_HANG_M else None
 
@@ -1146,7 +1153,9 @@ class Driver:
         now_z = float(self.grasp_pose(arm)[2, 3])
         rising = point[2] > now_z + 0.01
         steep = want[0] >= REACH_LOWER_PITCH
-        floor = max(ik.lowest_z(rotation_of(*want), self.rig), self.rig.table_z + 0.015)
+        floor = ik.lowest_z(rotation_of(*want), self.rig)
+        if self.rig.table_known:
+            floor = max(floor, self.rig.table_z + 0.015)
         if rising and (holding or not steep):
             floor = max(floor, now_z + 0.01)
         down = [-0.02, -0.04, -0.06, -0.10] if rising else [-0.03, -0.06, -0.10]
@@ -1343,7 +1352,7 @@ class Driver:
                          "picture) before carrying it far")
         if holding is None:
             tips = slide(self.now.arms[arm].flange, self.rig.tip_reach)[2, 3]
-            if self.blocked[arm] and tips > self.rig.table_z + 0.01:
+            if self.blocked[arm] and (not self.rig.table_known or tips > self.rig.table_z + 0.01):
                 # R1: 17 of 23 such closes came right after a BLOCKED descent, and agents repeated the
                 # approach 4-7 times
                 notes.append("the fingers stayed about fully open right after a BLOCKED move: the fingertips probably "
@@ -1356,7 +1365,9 @@ class Driver:
         if goal > 0.05 and reading < goal - 0.05:  # in R0, 45 of 1148 opens stopped short, mostly low down
             caught = (released is not None and reading < goal - RELEASE_SHORT
                       and self.rig.gripper.gap(reading, False) < released + FREE_GAP_M)
-            notes.append(short_open_note(reading, self.grasp_pose(arm)[2, 3] <= self.rig.table_z + NEAR_TABLE_M, caught))
+            notes.append(short_open_note(reading,
+                                         self.rig.table_known and self.grasp_pose(arm)[2, 3] <= self.rig.table_z + NEAR_TABLE_M,
+                                         caught))
         elif 0.05 < goal < 0.95 and reading > goal + 0.05:
             notes.append(f"stopped at {reading:.2f} instead of {goal:.2f}: something is between the fingers")
         grip = Grip(arm=arm, opening=round(reading, 3), width_m=self.rig.gripper.gap(reading, squeezing),

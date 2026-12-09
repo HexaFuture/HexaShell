@@ -161,6 +161,8 @@ def refine(
 def clearance_problems(chain: ArmChain, q) -> list[str]:
     """Ways joint angles ``q`` would put the arm into the table (empty when clear)."""
     rig = chain.rig
+    if not rig.table_known:
+        return []
     frames = chain.frames(q)
     problems = []
     names = ("shoulder", "upper arm", "elbow", "forearm", "wrist", "flange")
@@ -176,6 +178,8 @@ def clearance_problems(chain: ArmChain, q) -> list[str]:
 def lowest_z(rotation: np.ndarray, rig: Rig = ROBODOJO) -> float:
     """The lowest grasp-point height (to the mm above) at which the fingertips and the flange clear
     the table, with the hand turned by ``rotation`` (its x axis is the pointing direction)."""
+    if not rig.table_known:
+        return -math.inf
     down = -float(rotation[2, 0])  # 1 pointing straight down, 0 level
     tips = rig.table_z + TIP_CLEARANCE + (rig.tip_reach - rig.grasp_reach) * max(down, 0.0)
     flange = rig.table_z + JOINT_CLEARANCE - rig.grasp_reach * down

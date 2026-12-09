@@ -58,10 +58,12 @@ class Rig:
     #: simulated seconds one step of ``wait`` holds still
     step_s: float
     arms: tuple = ("left", "right")
+    #: Whether the table plane is available for clearance checks and support estimates.
+    table_known: bool = True
 
     def on_table(self, z: float, x: tuple | None = None, y: tuple | None = None) -> "Rig":
         """The same rig with the table top at height ``z`` (and, given, another extent)."""
-        return dataclasses.replace(self, table_z=float(z), table_x=tuple(x or self.table_x),
+        return dataclasses.replace(self, table_z=float(z), table_known=True, table_x=tuple(x or self.table_x),
                                    table_y=tuple(y or self.table_y))
 
 

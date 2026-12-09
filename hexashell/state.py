@@ -43,6 +43,8 @@ class Snapshot:
     pictured_arms: dict[str, ArmReading] | None = None
     #: the head camera's 4x4 camera-to-world pose when a station's differs from the model's (None: the model's)
     head_pose: np.ndarray | None = None
+    #: Public device calibration, with wrist mounts relative to the measured link6 poses.
+    camera_calibration: dict[str, Any] | None = None
 
     @property
     def arms_in_pictures(self) -> dict[str, ArmReading]:

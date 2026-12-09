@@ -787,6 +787,9 @@ env -u DISPLAY -u XAUTHORITY $ISAAC_PYTHON -m hexashell.benches.mind2act.launch 
   目标和 TASK RECIPE、相机模型，以及从布局的工位测得的两个机械臂底座和桌面高度，与官方部署提供给其智能体的信息相同。我们的启动器在
   一个批次中运行多个布局，按空闲显存接纳 GPU；规格中未写相机的布局，使用发布版其他规格中的三个相机运行。
 
+在 Mind2Act 的 Harbor 环境（公开的 `m2a-device/1.0` HTTP 服务）中，HexaShell 作为 Harbor 智能体运行；构建和运行方法见
+[integrations/mind2act_harbor/README.md](integrations/mind2act_harbor/README.md)。
+
 <a id="robotwin-eval"></a>
 <a id="liberopro2-eval"></a>
 <a id="liberopro-eval"></a>

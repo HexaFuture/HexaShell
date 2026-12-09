@@ -162,6 +162,18 @@ def wrist_pose(flange: np.ndarray) -> np.ndarray:
 def cameras_for(snap: Snapshot) -> dict[str, Camera]:
     """The cameras as they were when the snapshot's pictures were taken."""
     arms = snap.arms_in_pictures
+    if snap.camera_calibration is not None:
+        cams = {}
+        flip = np.diag([1.0, -1.0, -1.0, 1.0])
+        for name, calibration in snap.camera_calibration.items():
+            mount = calibration["mount"]
+            if mount["type"] == "link":
+                world = arms[mount["arm"]].flange @ np.asarray(mount["link_T_cam_cv"], float)
+            else:
+                world = np.asarray(calibration["cam2world_gl"], float) @ flip
+            width, height = calibration["resolution"]
+            cams[name] = Camera.from_cv(name, calibration["intrinsic_cv"], world, width, height)
+        return cams
     head = getattr(snap, "head_pose", None)
     cams = {"head": Camera("head", HEAD_FOCAL, (HEAD_POSE if head is None else np.asarray(head, float)).copy())}
     for arm in ("left", "right"):

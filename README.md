@@ -880,6 +880,9 @@ cell (360 and 180); `--case` names single layouts. Records go to `$MIND2ACT_ROOT
   as the official deployment gives its agent. Our launcher runs several layouts per batch and admits a GPU by its free
   memory; a layout whose spec names no cameras is run with the three cameras of the release's other specs.
 
+In Mind2Act's Harbor setup (the public `m2a-device/1.0` HTTP service), HexaShell runs as a Harbor agent; building and
+running it are described in [integrations/mind2act_harbor/README.md](integrations/mind2act_harbor/README.md).
+
 <a id="robotwin-eval"></a>
 <a id="liberopro2-eval"></a>
 <a id="liberopro-eval"></a>
