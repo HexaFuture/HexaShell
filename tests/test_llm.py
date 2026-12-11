@@ -177,6 +177,39 @@ def test_a_long_run_of_busy_504s_is_waited_out(monkeypatch):
         fake.close()
 
 
+def _refusal(message: str) -> bytes:
+    return json.dumps({"error": {"message": message, "type": "invalid_request_error", "param": "",
+                                 "code": "invalid_request_error"}}).encode()
+
+
+def test_a_400_that_says_nothing_is_retried_and_one_that_says_why_is_not(monkeypatch):
+    monkeypatch.setattr(llm, "RETRY_PAUSE", (0.01, 1.0, 0.01))
+    unexplained = _refusal("The request could not be processed. (request id: x)")
+    fake = FakeGateway()
+    events = []
+    gw = llm.Gateway(fake.url, "k", "m", retries=3, log=events.append)
+    ask = lambda: gw.ask([{"role": "user", "content": "hi"}], [], deadline=time.monotonic() + 60)  # noqa: E731
+    try:
+        fake.script[:] = [(400, JSON, [unexplained])] * 3 + [(200, SSE, STREAM)]
+        reply = ask()
+        assert reply.text == TEXT and reply.attempts == 4
+        assert [e["status"] for e in events] == [400, 400, 400, 200] and "could not be processed" in events[0]["error"]
+        # it counts as a failure: the retries end it, as a failing gateway (not as a refused request)
+        fake.script[:] = [(400, JSON, [unexplained])] * 4
+        with pytest.raises(llm.GatewayError) as err:
+            ask()
+        assert err.value.kind == "failing" and err.value.status == 400 and fake.script == []
+        for message, kind in (("Unsupported parameter: 'max_tokens'", "refused"),
+                              ("The request could not be processed: prompt is too long", "context")):
+            fake.script[:] = [(400, JSON, [_refusal(message)])]
+            with pytest.raises(llm.GatewayError) as err:
+                ask()
+            assert err.value.kind == kind and fake.script == []
+    finally:
+        gw.close()
+        fake.close()
+
+
 def test_transient_failures_end_at_the_retries_or_after_transient_wait(monkeypatch):
     fake = FakeGateway()
     try:

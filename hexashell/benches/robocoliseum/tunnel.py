@@ -39,8 +39,10 @@ unsolicited pong every 15 s.  An unclean close is redialled at once with the sam
 the open case; a reply finished while we were away is sent on the new connection.
 
 Model guard: once an episode ends on a gateway error (the runtime's retries, up to half an hour, ran out), the
-slot starts no model until one short request to it (:func:`model_probe`, a single attempt) answers, every
-``MODEL_PROBE_S``; meanwhile the episode's requests get hold rows as while the model thinks (one dispatch each, about
+slot starts no model until one request to it (:func:`model_probe`, a single attempt) answers, every
+``MODEL_PROBE_S``: the failed episode's first request (:meth:`Episode.opening`), since a short one may pass while
+real ones fail, and after ``MODEL_OPENING_S`` of that a short one (the request itself may be what is refused);
+meanwhile the episode's requests get hold rows as while the model thinks (one dispatch each, about
 one a reply limit; depth not asked), for at most ``MODEL_WAIT_CAP_S`` an episode.  An episode that had sent nothing
 but hold rows when the error came (the robot has not moved) is played again from its start once the model answers,
 at most ``MODEL_REPLAYS`` times; one that moved ends as before.  A slot whose model does not answer at its start
@@ -114,6 +116,8 @@ DEPTH_MODES = ("adaptive", "every_motion", "when_needed")
 MODEL_PROBE_S = 60.0
 MODEL_WAIT_CAP_S = 10800.0
 MODEL_REPLAYS = 2
+#: how long after the model went down the probe is the failed episode's first request; after that a short request
+MODEL_OPENING_S = 1800.0
 MODEL_SAY_S = 600.0
 PROBE_TIMEOUT_S = 120.0
 
@@ -379,9 +383,10 @@ def facts_of_request(params: dict | None, dropped: dict | None = None) -> dict |
     return online_facts(str(params.get("task_name") or ""), robot, runtime=runtime_of(params, dropped), wheels=wheels)
 
 
-def model_probe(settings, timeout_s: float = PROBE_TIMEOUT_S) -> str | None:
-    """One short request to the model of these settings (a single attempt, no retries): None when it answered,
-    else what went wrong (the gateway's status and words; never the key).  A scripted run has no model: None."""
+def model_probe(settings, timeout_s: float = PROBE_TIMEOUT_S, opening: tuple[list, list] | None = None) -> str | None:
+    """One request to the model of these settings (a single attempt, no retries): ``opening`` (messages, tools),
+    or a short one.  None when it answered, else what went wrong (the gateway's status and words; never the key).
+    A scripted run has no model: None."""
     from ...runtime.llm import AnthropicGateway, Gateway, GatewayError
 
     if getattr(settings, "script", ""):
@@ -399,8 +404,8 @@ def model_probe(settings, timeout_s: float = PROBE_TIMEOUT_S) -> str | None:
     else:
         return None
     try:
-        gateway.ask([{"role": "user", "content": "Reply with the single word: ready"}], [],
-                    deadline=time.monotonic() + timeout_s + 5.0)
+        messages, tools = opening or ([{"role": "user", "content": "Reply with the single word: ready"}], [])
+        gateway.ask(messages, tools, deadline=time.monotonic() + timeout_s + 5.0)
         return None
     except GatewayError as exc:
         return str(exc)[:300]
@@ -589,6 +594,9 @@ class Agent:
         #: set while the model is taken to be down ({"since", "why"}): no episode starts its model then
         self.model_down: dict | None = None
         self.model_waits: list[dict] = []
+        #: the first request of the last episode the model failed (Episode.opening): the probe's
+        self.model_opening: tuple[list, list] | None = None
+        self.model_opening_s = MODEL_OPENING_S
         self._settings: dict[str, Any] = {}
         self.cases: dict[str, TunnelServer] = {}
         #: the session ids of the cases the gateway closed (a late frame of one is dropped, not a new case)
@@ -719,12 +727,18 @@ class Agent:
             if result.exists():
                 data = json.loads(result.read_text())
                 out.update({k: data.get(k) for k in ("task", "instruction", "end", "turns", "errors")})
+            if out.get("end") == "gateway_error":
+                with self._model_lock:
+                    self.model_opening = episode.opening()
 
     # -- the model guard ---------------------------------------------------------------------------
     def probe_model(self) -> str | None:
         if self.model_check is not None:
             return self.model_check()
-        return model_probe(self.settings_of(P.BOARDS[0]))
+        with self._model_lock:
+            recent = self.model_down is not None and time.time() - self.model_down["since"] < self.model_opening_s
+            opening = self.model_opening if recent else None
+        return model_probe(self.settings_of(P.BOARDS[0]), opening=opening)
 
     def mark_model_down(self, why: str) -> None:
         with self._model_lock:

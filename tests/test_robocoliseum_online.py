@@ -592,6 +592,15 @@ def test_the_model_probe_is_one_attempt_and_says_what_failed(monkeypatch):
         200, {"choices": [{"message": {"content": "ready"}, "finish_reason": "stop"}]}, None))
     assert T.model_probe(settings, timeout_s=5) is None
 
+    # with an episode's first request: that one
+    bodies = []
+    monkeypatch.setattr(llm.Gateway, "_post", lambda self, payload, timeout_s: (
+        bodies.append(json.loads(payload)) or (400, None, "The request could not be processed. (request id: x)")))
+    opening = ([{"role": "system", "content": "S"}, {"role": "user", "content": "card"}],
+               [{"type": "function", "function": {"name": "python"}}])
+    assert "400" in T.model_probe(settings, timeout_s=5, opening=opening)
+    assert len(bodies) == 1 and bodies[0]["messages"] == opening[0] and bodies[0]["tools"] == opening[1]
+
     def no_key():
         raise RuntimeError("no API key: /x does not exist")
 
@@ -796,3 +805,45 @@ def test_online_sh_checks_the_state_file(tmp_path):
     assert _sh(1, tmp_path / "o4", state).returncode == 1  # OUT exists
     rel = _sh(1, "o5", "v2.env", cwd=tmp_path)  # relative paths: the caller's, though the agents run from the checkout
     assert rel.returncode == 0 and (tmp_path / "o5" / "slot_0.out").exists() and (tmp_path / "o5" / "pids").exists()
+
+
+def test_the_model_probe_sends_the_first_request_of_the_episode_the_model_failed(tmp_path, monkeypatch):
+    """A short request may pass while real ones fail: the probe is the failed episode's first request, and a short
+    one again once the model has been down for ``model_opening_s`` (that request itself may be what is refused)."""
+    from hexashell.runtime import episode as E
+
+    monkeypatch.setattr(T, "AGENTS", tmp_path / "agents")
+    ends = ["finish", "gateway_error"]
+    opening = ([{"role": "system", "content": "S"}, {"role": "user", "content": "card"}], [])
+
+    class FakeEpisode:
+        def __init__(self, session, settings, out):
+            self.rec = SimpleNamespace(dir=tmp_path / f"record{len(ends)}")
+            self.rec.dir.mkdir()
+
+        def run(self):
+            (self.rec.dir / "result.json").write_text(json.dumps({"end": ends.pop(0), "turns": 0}))
+
+        def opening(self):
+            return opening
+
+    asked = []
+    monkeypatch.setattr(E, "Episode", FakeEpisode)
+    monkeypatch.setattr(T, "OnlineSession", lambda *a: None)
+    monkeypatch.setattr(T, "model_probe", lambda settings, opening=None: asked.append(opening))
+    agent = T.Agent(_args(tmp_path / "out"), {"JOB_UUID": "u", "JOB_TOKEN": "t", "TUNNEL_ENDPOINT": "ws://x"},
+                    ready_check=lambda: None)
+    monkeypatch.setattr(agent, "settings_of", lambda board: None)
+    agent.mark_model_down("at the start")
+    agent.probe_model()  # no episode yet
+    agent.model_down = None
+    for _ in range(2):  # the first ends well, the second on a gateway error
+        assert agent.model_opening is None
+        agent._play_once(None, {"board": P.BOARDS[0]}, {}, {})
+    assert agent.model_opening == opening
+    agent.probe_model()  # the model is not taken to be down
+    agent.mark_model_down("the gateway failed")
+    agent.probe_model()
+    agent.model_opening_s = 0.0
+    agent.probe_model()
+    assert asked == [None, None, opening, None]

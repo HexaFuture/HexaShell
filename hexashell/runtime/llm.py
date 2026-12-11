@@ -11,6 +11,8 @@ The client never reads proxy settings from the environment.  Failures are sorted
   next try often passes, so the first pauses are short;
 * transient (no answer, 408, 409, 425, 5xx): retried until ``retries`` failures, or ``TRANSIENT_WAIT``
   seconds of failures in a row, whichever comes first - a busy gateway can answer 504 for many minutes on end;
+  A 400 that does not say what is wrong with the request (:data:`UNEXPLAINED`) is one of them: the gateway's
+  own trouble, where the same request often passes a few seconds later;
 * anything else (other 4xx): our request is wrong and retrying will not help.  A request longer than
   the model's context window is told apart (``GatewayError.kind`` "context"): the episode compacts
   the conversation and asks again (runtime/compaction.py).
@@ -56,6 +58,10 @@ TRANSIENT = {0, 408, 409, 425}
 #: model's maximum context length (262144)", "This model's maximum context length is 262144 tokens"), OpenAI
 #: (context_length_exceeded), Anthropic ("prompt is too long", "... exceed context limit").
 TOO_LONG = re.compile(r"context[ _-]?(length|window|limit)|prompt is too long|too many tokens", re.I)
+#: How a 400 reads that blames the request without saying why, a gateway's stand-in for a failure behind it ("The
+#: request could not be processed. (request id: ...)", with type and code invalid_request_error).  On one day 46 of
+#: 127 requests got it in 40 minutes, the same request being answered before or after, and none of 41,785 before.
+UNEXPLAINED = re.compile(r"request could not be processed", re.I)
 #: the statuses of an empty account (with billing words in the message): 402 "insufficient credits" from some
 #: gateways, 403 from others
 OUT_OF_CREDIT = {402, 403}
@@ -193,7 +199,7 @@ class Gateway:
                     raise GatewayError(f"the gateway account stayed out of credit for "
                                        f"{time.monotonic() - broke_since:.0f}s: {problem}", "failing", status)
                 pause = _pause(BILLING_PAUSE, broke)
-            elif status in TRANSIENT or status >= 500:
+            elif status in TRANSIENT or status >= 500 or _unexplained(status, problem):
                 failures += 1
                 failing_since = failing_since or t0
                 if failures > self.retries or time.monotonic() - failing_since > TRANSIENT_WAIT:
@@ -262,6 +268,11 @@ class Gateway:
             if left <= 0:
                 return
             time.sleep(min(1.0, left))
+
+
+def _unexplained(status: int, problem: str | None) -> bool:
+    """A 400 that does not say what is wrong with the request (one too long for the model does)."""
+    return status == 400 and bool(UNEXPLAINED.search(problem or "")) and not TOO_LONG.search(problem or "")
 
 
 def _out_of_credit(problem: str | None) -> bool:

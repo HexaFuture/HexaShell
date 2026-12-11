@@ -244,6 +244,14 @@ class Episode:
         self.rec.event({"kind": "start", "settings": self._settings_record(), "card": self.used,
                         "perception": session.perception, "compact_at": self.compact_at})
 
+    def opening(self) -> tuple[list[dict], list[dict]] | None:
+        """The messages and tools of the episode's first request (the system prompt, the task card and the
+        pictures at the start): what a check of the model can send in the place of one.  None before they are made."""
+        conv = getattr(self, "conv", None)
+        if conv is None or len(conv.messages) < 2:
+            return None
+        return conv.wire()[:conv.head], self.tools
+
     def _loop(self) -> None:
         s = self.s
         nudges = s.nudges
