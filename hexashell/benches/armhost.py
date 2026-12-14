@@ -1,5 +1,6 @@
 """The host side of ``robot.*`` for a one-arm benchmark: checks a cell's calls, sends motions to the
-simulator server (:mod:`.armserver`) and answers perception from its RGB-D pictures.
+simulator server (:mod:`.armserver`) and answers perception from its pictures and their depth (the
+simulator's, or estimated from two cameras' pictures when it gives none: :attr:`ArmHost.stereo_pair`).
 
 ``dispatch`` is what the kernel calls for each robot call.  Errors the model should see come back
 as :class:`~hexashell.kernel.host.CallFailed`; once the episode is over (success, the step budget,
@@ -190,6 +191,12 @@ class ArmHost:
     #: door's handle), goes at that speed while the earlier arcs about the same line that kept hold of it have turned
     #: it less than that far (the start of a door's swing; None: at the arm's own)
     held_arc: tuple[float, float, float] | None = None
+    #: a benchmark whose cameras give no depth: the two cameras matched for it, and the cameras that get the
+    #: points those two measure (:func:`hexashell.vision.stereo.estimate`)
+    stereo_pair: tuple[str, str] | None = None
+    stereo_carried: tuple[str, ...] = ()
+    #: the floor's height in the world frame, when known: matched points well under it are wrong matches
+    stereo_floor_z: float | None = None
 
     def __init__(self, session, opened: dict, *, scene=None, log: Callable[[dict], None] | None = None,
                  attach: Callable[[str, np.ndarray, str], None] | None = None,
@@ -690,18 +697,40 @@ class ArmHost:
         step = self.session.step
         if self._views is None or self._views[0] != step:
             obs = self._call("observe", cams=list(self.cams), robot_mask=True)["obs"]
-            views = {}
+            cameras, robots = {}, {}
             for cam, image in obs["images"].items():
                 c = obs["cameras"][cam]
-                camera = Camera(cam, float(c["focal"]), np.asarray(c["pose"], float), int(c["width"]),
-                                int(c["height"]))
+                cameras[cam] = Camera(cam, float(c["focal"]), np.asarray(c["pose"], float), int(c["width"]),
+                                      int(c["height"]))
                 robot = obs["robot"].get(cam)
-                if robot is None:
-                    robot = np.zeros(image.shape[:2], bool)
-                views[cam] = DepthView(cam, image, obs["depth"][cam], camera, np.asarray(robot, bool),
-                                       step=int(obs["step"]))
+                robots[cam] = np.zeros(image.shape[:2], bool) if robot is None else np.asarray(robot, bool)
+            depths = dict(obs.get("depth") or {})
+            matched = [cam for cam in obs["images"] if cam not in depths]
+            if matched:
+                # a carried camera's robot pixels where the pair's points show the scene in front of the robot
+                # leave ``robots`` (robot_nearest: the depth of the robot drawn at them, when the simulator gives it)
+                depths = {**self._estimated_depth(obs["images"], cameras, robots, obs.get("robot_nearest") or None),
+                          **depths}
+            views = {}
+            for cam, image in obs["images"].items():
+                depth = depths.get(cam)
+                if depth is None:
+                    depth = np.full(image.shape[:2], np.nan, np.float32)
+                views[cam] = DepthView(cam, image, depth, cameras[cam], robots[cam], step=int(obs["step"]),
+                                       matched=cam in matched, carried=cam in matched and cam in self.stereo_carried)
             self._views = (step, views)
         return self._views[1]
+
+    def _estimated_depth(self, images: dict, cameras: dict, robots: dict,
+                         robot_nearest: dict | None = None) -> dict[str, np.ndarray]:
+        """Depth pictures from the pictures themselves, for cameras that give none (``robots`` is updated:
+        :func:`hexashell.vision.stereo.estimate`)."""
+        if self.stereo_pair is None:
+            raise RuntimeError("the simulator gave no depth pictures and this benchmark has no stereo pair")
+        from ..vision import stereo
+
+        return stereo.estimate(images, cameras, self.stereo_pair, self.stereo_carried, hidden=robots,
+                               floor=self.stereo_floor_z, hidden_nearest=robot_nearest)
 
     def pictures(self) -> dict[str, np.ndarray]:
         return {cam: v.image for cam, v in self.views().items()}

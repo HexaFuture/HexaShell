@@ -14,8 +14,9 @@ The robot:
 - Three cameras: **left** and **right** ride on the base, high up behind it on its left and right,
   looking ahead and down over the arm at what is in front of the robot (they move with the base);
   the arm hides part of their view. **wrist** sits on the hand, looking where the fingers point.
-  Pictures are 512 x 512. Every camera also gives a depth picture, so outlines measure in 3-D
-  directly (section 4).
+  Pictures are 512 x 512. There is no depth camera: depth is estimated by matching the left and
+  right pictures (stereo), and the wrist camera's depth is the points those two measure that it
+  also sees; outlines measure in 3-D from that depth (section 4).
 - Pixels are (x, y) = (column, row) from the top-left corner. Every tool that takes or gives
   pixels uses this order.
 

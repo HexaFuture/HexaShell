@@ -23,8 +23,7 @@ class Server(ArmServer):
     floor_z = control.FLOOR_Z
     reach_where = "(the arm's base does not move)"
     #: the base cannot drive closer, and targets 30-35 deg short of straight are common: 9 of 111 moves in
-    #: seven libero_test replays (7 reached them), against 10 of 401 in RoboCasa.  A motion that
-    #: straightens past them gives way (arm.STRETCH_STOP)
+    #: seven libero_test replays (7 reached them).  A motion that straightens past them gives way (arm.STRETCH_STOP)
     elbow_room = math.radians(30.0)
 
     def __init__(self):

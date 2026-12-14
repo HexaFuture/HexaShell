@@ -25,6 +25,11 @@ ROBOT = "PandaOmron"
 #: our camera name -> MuJoCo camera
 CAMERAS = {"left": "robot0_agentview_left", "right": "robot0_agentview_right", "wrist": "robot0_eye_in_hand"}
 IMAGE_SIZE = 512
+#: the cameras give colour pictures (and their camera models), no depth: depth is estimated from the left
+#: and right pictures (stereo, :mod:`hexashell.vision.stereo`) and carried into the wrist camera's view
+DEPTH_CAMERA = False
+STEREO_PAIR = ("left", "right")
+STEREO_CARRIED = ("wrist",)
 
 #: task set -> (task, official horizon in steps)
 TASKS: dict[str, tuple[tuple[str, int], ...]] = {
@@ -80,7 +85,7 @@ UNBUILDABLE: dict[str, tuple[tuple[int, ...], ...]] = {
 }
 
 #: replies of the model per episode, by task set (the step budget is the official horizon)
-REPLIES = {"atomic_seen": 40, "composite_seen": 100, "composite_unseen": 100}
+REPLIES = {"atomic_seen": 60, "composite_seen": 100, "composite_unseen": 100}
 #: wall-clock budget of an episode (s)
 EPISODE_S = 7200.0
 

@@ -1,6 +1,6 @@
 # HexaShell's agent settings for the benchmarks run by hexashell.benches.run (RoboCasa365, LIBERO-PRO,
 # LIBERO-Pro 2.0, RoboTwin 2.0, SIMPLE, DexJoCo-X) and by the RoboColiseum modules.
-# Each benchmark sets its own limits first (RoboCasa: 40 replies for atomic tasks, 100 for composite
+# Each benchmark sets its own limits first (RoboCasa: 60 replies for atomic tasks, 100 for composite
 # ones, 2 h); the values here override them, HEXASHELL_<NAME> variables override these, and
 # --set NAME=VALUE overrides all.  Machine paths are not here: see hexashell/benches/run.py.
 

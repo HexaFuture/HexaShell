@@ -6,7 +6,9 @@ MuJoCo).  Nothing here is seen by the model directly; :mod:`.server` answers the
 Frame: everything the episode side gets is in the *start frame*, the base frame at the start of the
 episode: origin on the floor under the base (body ``mobilebase0_base``), +x forward, +y left, +z up.
 It stays fixed while the base drives.  Base and hand poses are the forward kinematics of the robot's
-own joints (proprioception); cameras are given as pinhole models in the same frame.
+own joints (proprioception); cameras are given as pinhole models in the same frame.  The robot's own pixels
+in a picture are drawn from its joint readings and its model (:mod:`.robotpixels`), not read from the
+renderer's segmentation.
 
 Hand orientation ("tool" axes): x points from the wrist out between the fingers (the approach
 direction), y is the line the fingers open along, z = x × y.
@@ -19,10 +21,12 @@ import time
 
 import numpy as np
 
+from ...vision.cameras import Camera
 from .. import arm as A
 from ..arm import planar, planar_pose  # noqa: F401  (the server builds base poses with them)
 from ..gpucheck import check_depth, check_time
 from . import protocol as P
+from .robotpixels import RobotPixels
 
 GRIP_SITE = "gripper0_right_grip_site"
 BASE_BODY = "mobilebase0_base"
@@ -31,7 +35,6 @@ SHOULDER_BODY = "robot0_link2"
 FINGER_JOINTS = ("gripper0_right_finger_joint1", "gripper0_right_finger_joint2")
 FINGER_STROKE_M = 0.08
 TORSO_JOINT = "mobilebase0_joint_torso_height"
-ROBOT_PREFIXES = ("robot0_", "gripper0_", "mobilebase0_")
 SITE_TO_TOOL = A.PANDA_SITE_TO_TOOL
 #: stream that keeps the reset's unseeded generators apart from env.rng (seeded with the bare seed)
 FALLBACK_STREAM = 0x5EED
@@ -125,6 +128,7 @@ class CasaSim:
         self.to_start = np.linalg.inv(planar_pose(x, y, yaw, float(base[2, 3])))
         self._ids()
         self._check_tool_axes()
+        self.robot_pixels = RobotPixels(self.model)
         meta = env.get_ep_meta() if hasattr(env, "get_ep_meta") else {}
         self.facts = {
             "task": self.task, "seed": seed, "split": self.split, "task_set": P.task_set(self.task),
@@ -136,8 +140,6 @@ class CasaSim:
         return self.facts
 
     def _ids(self) -> None:
-        import mujoco
-
         m = self.model
         self.site_id = m.site(GRIP_SITE).id
         self.base_id = m.body(BASE_BODY).id
@@ -146,12 +148,6 @@ class CasaSim:
         self.finger_qpos = [int(m.jnt_qposadr[m.joint(j).id]) for j in FINGER_JOINTS]
         self.finger_dof = [int(m.jnt_dofadr[m.joint(j).id]) for j in FINGER_JOINTS]
         self.cam_ids = {cam: m.camera(name).id for cam, name in P.CAMERAS.items()}
-        robot = []
-        for g in range(m.ngeom):
-            body = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, int(m.geom_bodyid[g])) or ""
-            if body.startswith(ROBOT_PREFIXES):
-                robot.append(g)
-        self.robot_geoms = np.array(sorted(robot), dtype=np.int64)
         self.arm_qpos, self.arm_dof, self.arm_limits = A.arm_joints(m)
 
     def _check_tool_axes(self) -> None:
@@ -243,8 +239,8 @@ class CasaSim:
                 "width": self.size, "height": self.size}
 
     def picture(self, cam: str, **kw):
-        """robosuite's picture of camera ``cam`` (``depth=True``: with depth; ``segmentation=True``: of the
-        geoms), when the GPU drew it in time (gpucheck.check_time)."""
+        """robosuite's picture of camera ``cam`` (``depth=True``: with depth), when the GPU drew it in time
+        (gpucheck.check_time)."""
         t0 = time.time()
         out = self.env.sim.render(width=self.size, height=self.size, camera_name=P.CAMERAS[cam], **kw)
         check_time(time.time() - t0, cam, first=not self.drawn)
@@ -252,25 +248,34 @@ class CasaSim:
         return out
 
     def observe(self, cams=None, robot_mask: bool = True) -> dict:
-        """RGB, depth (m along the optical axis) and the robot's own pixels of each camera, with the
-        camera models and the proprioception at this step."""
-        from robosuite.utils.camera_utils import get_real_depth_map
-
-        sim = self.env.sim
-        out = {"step": self.steps, "images": {}, "depth": {}, "robot": {}, "cameras": {}}
+        """RGB and the robot's own pixels of each camera, with the camera models and the proprioception at
+        this step; depth (m along the optical axis) too only when the protocol has a depth camera
+        (``P.DEPTH_CAMERA``; without one the episode side estimates depth from the pictures).  The robot's
+        pixels are drawn from its joint readings and its model (:class:`RobotPixels`); for a camera whose depth
+        is carried from the stereo pair, ``robot_nearest`` gives the depth of the robot drawn at each of them."""
+        out = {"step": self.steps, "images": {}, "depth": {}, "robot": {}, "robot_nearest": {}, "cameras": {}}
+        poses = None
+        if robot_mask:
+            poses = [self.to_start @ pose for pose in self.robot_pixels.place(self.robot_pixels.readings(self.data))]
         for cam in cams or list(P.CAMERAS):
-            rgb, depth = self.picture(cam, depth=True)
-            out["images"][cam] = np.ascontiguousarray(rgb[::-1])
-            depth = check_depth(depth[::-1], cam)
-            out["depth"][cam] = np.ascontiguousarray(
-                get_real_depth_map(sim, np.clip(depth, 0.0, 1.0)).astype(np.float32))
-            if robot_mask:
-                seg = self.picture(cam, segmentation=True)[::-1]
-                import mujoco
+            if P.DEPTH_CAMERA:
+                from robosuite.utils.camera_utils import get_real_depth_map
 
-                geom = seg[..., 0] == int(mujoco.mjtObj.mjOBJ_GEOM)
-                out["robot"][cam] = np.ascontiguousarray(geom & np.isin(seg[..., 1], self.robot_geoms))
-            out["cameras"][cam] = self.camera(cam)
+                rgb, depth = self.picture(cam, depth=True)
+                depth = check_depth(depth[::-1], cam)
+                out["depth"][cam] = np.ascontiguousarray(
+                    get_real_depth_map(self.env.sim, np.clip(depth, 0.0, 1.0)).astype(np.float32))
+            else:
+                rgb = self.picture(cam)
+            out["images"][cam] = np.ascontiguousarray(rgb[::-1])
+            out["cameras"][cam] = model = self.camera(cam)
+            if robot_mask:
+                camera = Camera(cam, float(model["focal"]), np.asarray(model["pose"], float), int(model["width"]),
+                                int(model["height"]))
+                if not P.DEPTH_CAMERA and cam in P.STEREO_CARRIED:
+                    out["robot"][cam], out["robot_nearest"][cam] = self.robot_pixels.draw(camera, poses, nearest=True)
+                else:
+                    out["robot"][cam] = self.robot_pixels.draw(camera, poses)
         out["proprio"] = self.proprio()
         return out
 

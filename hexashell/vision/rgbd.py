@@ -1,6 +1,7 @@
 """Perception from RGB-D pictures: SAM3 outlines plus the depth image give an object's 3-D points.
 
-Benchmarks other than RoboDojo render a depth image with every camera, so an outline's pixels
+Benchmarks other than RoboDojo render a depth image with every camera, or (RoboCasa) have it matched
+between two cameras' pictures (:mod:`.stereo`, :attr:`DepthView.matched`), so an outline's pixels
 back-project to the surface the camera sees (no shape fitting as in :mod:`.scene`).  A measurement
 merges the outlines of one object in every camera that sees it: centre and size from the merged
 points (an oriented box on the floor plan, height from the lowest to the highest point), the yaw
@@ -87,6 +88,19 @@ TOP_ONLY_M = (0.006, 0.15)
 PAIR_GAP_M = 0.005
 PAIR_MIN_DEG = 3.0
 GRAZING_DEG = 10.0
+#: Why a view whose depth was matched between two cameras' pictures (DepthView.matched) has none, and what
+#: places a point instead.
+MATCHED_NONE = ("stereo depth has none on plain, shiny, see-through or small things, where one of the two "
+                "matched cameras does not see, or on the robot")
+MATCHED_INSTEAD = "use pair= (the same point in another picture) or, on a level surface of known height, z="
+#: The same, short, for a single pixel without depth (to_world answers it often).
+MATCHED_SPOT_NONE = ("no stereo depth there (off the picture, plain, shiny, see-through, small, seen by one camera "
+                     f"only, or the robot): {MATCHED_INSTEAD}")
+#: Matched depth that spans less than this share of an outline (across, in the view where it spans most)
+#: measures only that part of the object: the note says so.  A direction the outline spans fewer than
+#: PART_MIN_PX pixels in is not judged (its edge pixels alone would make the share small).
+PART_SHARE = 0.5
+PART_MIN_PX = 8
 
 
 def closing_yaw_robocasa(direction_xy) -> float:
@@ -112,6 +126,10 @@ class DepthView:
     robot: np.ndarray  # bool (H, W): the robot's own pixels
     step: int = 0
     frame_id: str = ""  # the pictures' own name, from a robot that names its frames (the real one)
+    #: the depth was matched between two cameras' pictures (stereo), not measured by a depth camera
+    matched: bool = False
+    #: (matched) the depth is the points two other cameras matched, where this camera sees them
+    carried: bool = False
 
     def valid(self) -> np.ndarray:
         d = self.depth
@@ -437,7 +455,9 @@ class DepthScene:
             raise Refused("measure: cams is 'auto' or a list of camera names")
         return out
 
-    def _instances(self, view: DepthView, segments) -> list[_Candidate]:
+    def _instances(self, view: DepthView, segments, unmeasured: list | None = None) -> list[_Candidate]:
+        """The outlines worth measuring, best first; ``unmeasured`` collects those left out only for
+        having too few depth readings."""
         kept: list[_Candidate] = []
         for seg in sorted(segments, key=lambda s: -s.score):
             if seg.score < TEXT_MIN_SCORE:
@@ -454,6 +474,8 @@ class DepthScene:
             cand.points = view.points(m)
             if len(cand.points) >= MIN_PIXELS // 2:
                 kept.append(cand)
+            elif unmeasured is not None and not any(iou(m, k.pixels) > SAME_OUTLINE_IOU for k in unmeasured):
+                unmeasured.append(cand)
         return kept[:TEXT_MAX]
 
     def _by_words(self, text: str, allowed: list[str], *, near: np.ndarray | None = None,
@@ -468,9 +490,18 @@ class DepthScene:
         jobs = {v.cam: self._pool.submit(self.segment, v, text=text, min_score=CANDIDATE_MIN_SCORE, max_masks=TEXT_MAX)
                 for v in present}
         answers = {cam: job.result() for cam, job in jobs.items()}
-        found = {v.cam: self._instances(v, answers[v.cam]) for v in present}
+        unmeasured: dict[str, list[_Candidate]] = {v.cam: [] for v in present}
+        found = {v.cam: self._instances(v, answers[v.cam], unmeasured[v.cam]) for v in present}
         groups = _group([c for cam in found for c in found[cam]])
         if not groups:
+            seen = {cam: len(cands) for cam, cands in unmeasured.items() if cands}
+            if seen and all(views[cam].matched for cam in seen):
+                where = ", ".join(f"{cam} ({n})" for cam, n in seen.items())
+                return Thing(id=0, label=text, found=False,
+                             why_missing=f"'{text}' is outlined in {where}, but with no depth readings on it "
+                             f"({MATCHED_NONE})",
+                             notes=[f"place it from a pixel of it: robot.to_world(cam, (x, y), ...): "
+                                    f"{MATCHED_INSTEAD}"])
             return Thing(id=0, label=text, found=False,
                          why_missing=f"no '{text}' outlined in {', '.join(v.cam for v in present)}",
                          notes=["the words find by appearance: name how it looks (colour, shape, what it is), or "
@@ -487,7 +518,26 @@ class DepthScene:
                                for g in others[:OTHER_MAX] for m in [_middle(g)])
             more = f" and {len(others) - OTHER_MAX} more" if len(others) > OTHER_MAX else ""
             notes.append(f"other '{text}' seen: {listed}{more}")
-        return self._from_candidates(pick, text, text=text, masks=masks, notes=notes, keep_id=keep_id)
+        unplaced = _unplaced(groups, unmeasured, views)
+        if unplaced:
+            listed = "; ".join(f"{cam} ({x:.0f}, {y:.0f}) score {score:.2f}"
+                               for cam, x, y, score in unplaced[:OTHER_MAX])
+            more = f" and {len(unplaced) - OTHER_MAX} more" if len(unplaced) > OTHER_MAX else ""
+            notes.append(f"'{text}' is also outlined where there is no depth, not measured (another one, or a part of "
+                         f"this one that camera sees and the depth does not): {listed}{more}; place one with "
+                         f"robot.to_world(cam, (x, y), ...): {MATCHED_INSTEAD}")
+        thing = self._from_candidates(pick, text, text=text, masks=masks, notes=notes, keep_id=keep_id)
+        best = max(c.score for c in pick)
+        if thing.found and unplaced and unplaced[0][3] > best:
+            cam, x, y, score = unplaced[0]
+            said = (f"the best match for the words ({cam} ({x:.0f}, {y:.0f}), score {score:.2f}) has no depth and is "
+                    f"not what is measured here (score {best:.2f}): check with robot.look('{cam}', masks=[...]); place "
+                    f"it with robot.to_world('{cam}', ({x:.0f}, {y:.0f}), ...)")
+            if thing.warning is None:
+                thing.warning = said
+            else:
+                thing.notes.insert(0, said)
+        return thing
 
     def _outline_at(self, view: DepthView, px) -> _Candidate | None:
         """The best outline SAM3 gives for a point prompt that covers the pixel itself."""
@@ -587,7 +637,16 @@ class DepthScene:
         first = _Candidate(view, best[0], best[1])
         first.points = view.points(best[0])
         cands, masks = self._more_views([first], allowed, label)
-        return self._from_candidates(cands, label, masks={cam: mask, **masks})
+        thing = self._from_candidates(cands, label, masks={cam: mask, **masks})
+        if thing.found and view.matched and view.depth_at((x, y)) is None:
+            said = (f"no depth reading at the pixel pointed at: what is measured is the rest of the outline around it "
+                    f"(a part such as a handle may have none of its own); for that very point use "
+                    f"robot.to_world('{cam}', ({x:.0f}, {y:.0f}), ...): {MATCHED_INSTEAD}")
+            if thing.warning is None:
+                thing.warning = said
+            else:
+                thing.notes.insert(0, said)
+        return thing
 
     def _from_candidates(self, cands: list[_Candidate], label: str, *, text: str | None = None,
                          masks: dict[str, Mask], notes: list[str] | None = None, keep_id: int | None = None) -> Thing:
@@ -599,9 +658,12 @@ class DepthScene:
                 clouds.append(c.points)
         notes = list(notes or [])
         if not clouds:
-            return Thing(id=0, label=label, found=False, masks=masks, frame_ids=_frame_ids(masks),
-                         why_missing="the outline has no depth readings off the robot (it may be on the robot or "
-                         "too near the camera)")
+            if cands and all(c.view.matched for c in cands):
+                why = (f"the outline has no depth readings ({MATCHED_NONE}); place it with "
+                       f"robot.to_world(cam, (x, y), ...): {MATCHED_INSTEAD}")
+            else:
+                why = "the outline has no depth readings off the robot (it may be on the robot or too near the camera)"
+            return Thing(id=0, label=label, found=False, masks=masks, frame_ids=_frame_ids(masks), why_missing=why)
         pts = np.concatenate(clouds)
         thing = self._thing(pts, label, masks, cands, notes, keep_id)
         self.records[thing.id] = _Record(thing, pts, text)
@@ -625,12 +687,22 @@ class DepthScene:
         grip_yaw = None if is_round else self.closing_yaw(minor)
         step = max(c.view.step for c in cands)
         warning = None
+        matched = any(c.view.matched for c in cands)
         if len(pts) < 30:
-            warning = f"only {len(pts)} depth points: measure again closer, or from another camera"
+            warning = (f"only {len(pts)} depth points: drive the base closer and measure again, or place it with pair="
+                       if matched else f"only {len(pts)} depth points: measure again closer, or from another camera")
         around = surroundings([c.view.ring(c.pixels) for c in cands], pts)
         if around is not None and around.flush:
             level, z = around.level, around.z
-            if level:
+            if level and matched:
+                said = (f"its depth points lie level with the surface around it (z {z:.3f}): it is flat, or they are "
+                        "that surface's own (stereo found none on the thing itself: plain, shiny or see-through) - "
+                        "then its walls and top are not measured: place them with pair=")
+            elif matched:
+                said = ("its depth points lie on the surface behind it: it is flat on it, or they are that surface's "
+                        "own (stereo found none on the thing itself: plain, shiny or see-through) - then it is not "
+                        "where it is measured: place it with pair=")
+            elif level:
                 said = (f"its depth points lie level with the surface around it (z {z:.3f}): it is flat, or the depth "
                         "picture sees through it (clear plastic, glass) - then its walls and top are not measured: "
                         "judge them from the colour pictures")
@@ -647,9 +719,20 @@ class DepthScene:
             notes.append(f"only its top shows in depth: the surface around it lies {100.0 * around.above:.1f} cm lower "
                          f"(z {around.z:.3f}), so it may be that thick (a board, a box seen from above) or stand on "
                          "something")
+        if matched:
+            part = _depth_part(cands)
+            if part is not None and part[0] < PART_SHARE:
+                notes.append(f"its depth readings span only {100 * part[0]:.0f}% of its outline across ({part[1]}): "
+                             "its size and centre come from that part (stereo has none on plain or shiny parts); "
+                             "place its edges with pair=")
         if len(cands) == 1 and len(self.cams) > 1:
-            notes.append(f"seen by {cands[0].view.cam} only: its far side is hidden, so the centre may lie up to "
-                         "half its depth toward that camera")
+            view = cands[0].view
+            if view.carried:
+                notes.append(f"seen by {view.cam} only, whose depth is the matched cameras' points it also sees: a "
+                             "part they do not see is missing from its size and centre; check its height with pair=")
+            else:
+                notes.append(f"seen by {view.cam} only: its far side is hidden, so the centre may lie up to half its "
+                             "depth toward that camera")
         thing_id = keep_id or self.next_thing
         if keep_id is None:
             self.next_thing += 1
@@ -727,8 +810,9 @@ def spot(views: dict[str, DepthView], cam: str, xy, *, z=None, pair=None, check_
                     mm_per_px=round(per_px, 1))
     d = view.depth_at((x, y))
     if d is None:
-        return Spot(xyz=None, cam=cam, px=(x, y), source="the depth picture",
-                    warning="no depth reading there (off the picture, too far, or only the robot)")
+        why = (MATCHED_SPOT_NONE if view.matched
+               else "no depth reading there (off the picture, too far, or only the robot)")
+        return Spot(xyz=None, cam=cam, px=(x, y), source="the depth picture", warning=why)
     p = view.back_project(np.array([x]), np.array([y]), np.array([d]))[0]
     h, w = view.robot.shape
     xi, yi = min(max(int(round(x)), 0), w - 1), min(max(int(round(y)), 0), h - 1)
@@ -811,6 +895,55 @@ def _pixel(xy, message: str) -> tuple[float, float]:
 
 def _middle(group: list[_Candidate]) -> np.ndarray:
     return np.median(np.concatenate([c.points for c in group]), axis=0)
+
+
+def _unplaced(groups: list[list[_Candidate]], unmeasured: dict[str, list[_Candidate]],
+              views: dict[str, DepthView]) -> list[tuple[str, float, float, float]]:
+    """Outlines of matched views left out for want of depth whose pixels none of the measured ``groups``
+    falls on (another instance, not one of those seen from another side): (camera, x, y, score)."""
+    out = []
+    for cam, cands in unmeasured.items():
+        view = views.get(cam)
+        if view is None or not view.matched:
+            continue
+        for c in cands:
+            grown = cv2.dilate(np.asarray(c.pixels, np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
+            h, w = grown.shape
+            hit = False
+            for g in groups:
+                px = view.camera.pixel(_middle(g))
+                if px is not None and grown[min(int(round(px[1])), h - 1), min(int(round(px[0])), w - 1)]:
+                    hit = True
+                    break
+            if not hit:
+                ys, xs = np.nonzero(c.pixels)
+                out.append((cam, float(np.median(xs)), float(np.median(ys)), float(c.score)))
+    return sorted(out, key=lambda u: -u[3])
+
+
+def _depth_part(cands: list[_Candidate]) -> tuple[float, str] | None:
+    """How much of its outline an object's matched depth spans across (the smaller of the share of the
+    outline's width and of its height its depth pixels span, judged only where the outline is PART_MIN_PX
+    or more across, one pixel in from its edge as :meth:`DepthView.points` reads it), in the view where it
+    spans most."""
+    best = None
+    for c in cands:
+        if not c.view.matched or not len(c.points):
+            continue
+        m = np.asarray(c.pixels, bool)
+        inner = cv2.erode(m.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+        ys, xs = np.nonzero(inner if np.count_nonzero(inner) >= 2 else m)
+        if len(xs) < 2:
+            continue
+        px, _ = c.view.camera.project(c.points)
+        shares = [(float(np.ptp(px[:, k])) + 1.0) / (float(np.ptp(q)) + 1.0)
+                  for k, q in ((0, xs), (1, ys)) if float(np.ptp(q)) + 1.0 >= PART_MIN_PX]
+        if not shares:
+            continue
+        share = min(min(shares), 1.0)
+        if best is None or share > best[0]:
+            best = (share, c.view.cam)
+    return best
 
 
 def _frame_ids(masks: dict[str, Mask]) -> dict[str, str]:

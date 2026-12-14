@@ -1,27 +1,25 @@
 # skills/
 
-Skills: about a page of plain advice per task, added to the task card when skills are on.
+Skills: about a page of plain advice per task, added to the task card when skills are on. In those written by the
+common rules, what came from the simulator or the task code is written only roughly, as what to do or to expect, and
+counts such as "(7 eps)" are our own episodes.
 
-- `robocasa/<Task>.md`: RoboCasa365's 50 tasks (`--set skills=yes`), learned on pretrain50 seeds 0-9 and checked on
-  seeds 10-19. A skill restates the instruction and adds only our own results or facts about our tools; what came
-  from the simulator or the task code (tolerances, start states, how success is checked) was removed in December
-  2026, after the test in the README, which ran with the earlier text. Counts such as "(7 eps)" are our own episodes.
 - `liberopro2/<suite>_t<index>.md`: LIBERO-Pro 2.0 (`--set skills=yes`), one for each of the eight base tasks of the
   official test (`libero_goal_t3` ...); it serves all the perturbations of its base task, and none names one. Learned
   on the test's task instances with learning seeds (142-146 from initial state 0; 1-3 and 7-9 from the initial state of
   the same number) and checked on validation seeds (147-151); the seeds of the test (152-161) were not used. After the
   test, the skills of the cells that failed most were revised by trials on the learning seeds and checked only on new
   seeds (172-191); these revised skills are the ones here, and the reported result was obtained with the earlier ones.
-  Written by the same rules as robocasa and libero.
+  Written by the common rules and those of libero.
 - `libero/<task>.md`: LIBERO-PRO (`--set skills=yes`), `<task>` as in the task list (`libero_goal_lan_t3` ...).
   Learned on init states 0-9 (the learning round, learn1 in the skills) and checked on init states 10-19 (the
   validation round, val1); only tasks that failed have one: 54 from the learning round's failures, 17 more from the
-  validation round's, and 7 of the 54 revised after it (71 of the 156 tasks). Written by the same rules as
-  robocasa; directions are the arm frame's +x/-x and +y/-y or named for a camera's picture, and a quoted
+  validation round's, and 7 of the 54 revised after it (71 of the 156 tasks). Written by the common
+  rules; directions are the arm frame's +x/-x and +y/-y or named for a camera's picture, and a quoted
   instruction word carries its sign.
 - `robotwin/<task>.md`: RoboTwin 2.0 (`--set skills=yes`), one for each of the 50 tasks, from the learning round
   (learn1: the learning seeds, seen instructions, no skills); the 23 tasks it solved on all ten seeds have a
-  shorter one. Written by the same rules as robocasa; what counts is given as the records showed it (no tolerance
+  shorter one. Written by the common rules; what counts is given as the records showed it (no tolerance
   from a check), wordings only from the seen instruction templates (the test's are unseen). Checked on the
   validation seeds (val1); the 15 tasks that failed there were revised from its records.
 - `robocoliseum1/<task>.md`: RoboColiseum Season I (Genie Sim 3.5; `HEXASHELL_SKILLS=1`): the ten manipulation tasks
@@ -36,8 +34,8 @@ Skills: about a page of plain advice per task, added to the task card when skill
   L and V in the skills). Which version a task uses was chosen on our local test instances for the online submission,
   so the local test is not an unbiased measure of them.
 - `simple/<task>.md`: SIMPLE (Unitree G1; `--set skills=yes`), one for each of the five tasks, learned on fresh layouts
-  (L<i> = learning seed 1000+i) and checked on others (V<i> = validation seed 2000+i). Written by the same rules as
-  robocasa.
+  (L<i> = learning seed 1000+i) and checked on others (V<i> = validation seed 2000+i). Written by the
+  common rules.
 - `dexjoco_x/<task>.md`: DexJoCo-X (Franka arms and Wuji hands; `--set skills=yes`), for three of the six tasks
   (bimanual_microwave_cook, bimanual_photograph, hammer_nail). The test with skills in the README ran with the first
   two; hammer_nail's was written after it and checked on validation seeds only. L1-L10 are the learning seeds and
@@ -45,4 +43,5 @@ Skills: about a page of plain advice per task, added to the task card when skill
   measured handle or camera.
 
 RoboDojo's agent track admits no skills; those of our earlier RoboDojo runs with skills are not included, and neither are
-the records behind the skills. Mind2Act World's official evaluation runs without skills, so there is no `mind2act/`.
+our RoboCasa365 skills or the records behind the skills. Mind2Act World's official evaluation runs without skills, so
+there is no `mind2act/`.

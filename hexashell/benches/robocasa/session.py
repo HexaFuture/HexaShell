@@ -87,7 +87,7 @@ class CasaSession(ArmSession):
         seed_set = P.seed_set(self.seed) if self.split == "pretrain50" else None
         return {"task": self.task, "seed": self.seed, "split": self.split, "task_set": P.task_set(self.task),
                 "seed_set": seed_set, "layout_id": f.get("layout_id"), "style_id": f.get("style_id"),
-                "instruction": self.instruction}
+                "instruction": self.instruction, "depth_source": "depth camera" if P.DEPTH_CAMERA else "stereo"}
 
     # -- records ---------------------------------------------------------------------------------
     def row_extra(self, rest: np.ndarray) -> dict[str, Any]:

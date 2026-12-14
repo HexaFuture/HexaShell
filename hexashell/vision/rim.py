@@ -41,7 +41,7 @@ STRIP_M = 0.02
 EDGE_M = 0.025
 TOP_M = 0.01
 #: outer: the rim's top from the strip's points within OUTER_M of the outermost one (a smaller dish set in this one
-#: shows its rim higher, from the gap between the two rims in: in StackBowlsCabinet scenes 1.3-5 cm)
+#: shows its rim higher, from the gap between the two rims in)
 OUTER_M = 0.01
 #: dishes are this wide across the top (m) and this tall over what they stand on
 RADIUS_RANGE = (0.04, 0.22)

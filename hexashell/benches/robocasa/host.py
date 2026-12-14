@@ -31,17 +31,16 @@ FINGER_STROKE_M = 0.08
 #: farthest the base drives in one call (m)
 DRIVE_MAX_M = 4.0
 #: rim_pick: the hand comes down ABOVE_M from over the pinch point at DOWN_SPEED (m/s); a close under EMPTY_M
-#: (m) holds nothing (replays on three bowls: pinches that held closed on 1.5-2.6 cm, empty ones on 0.2-0.4 cm),
-#: and then it tries once more RETRY_OUT_M nearer the rim's edge (pinches 2.3-3.9 cm in from it closed empty);
-#: the dish within FACE_DEG of the base's heading; the hint puts its middle STAND_M ahead of the base
+#: (m) holds nothing, and then it tries once more RETRY_OUT_M nearer the rim's edge; the dish within FACE_DEG of
+#: the base's heading; the hint puts its middle STAND_M ahead of the base
 RIM_ABOVE_M = 0.10
 RIM_DOWN_SPEED = 0.05
 RIM_EMPTY_M = 0.008
 RIM_RETRY_OUT_M = 0.007
 RIM_FACE_DEG = 50.0
 RIM_STAND_M = 0.6
-#: a dish held by its rim settles on in the fingers: in scripted carries the gap narrowed up to 8 mm after the lift
-#: (in 6 of 22 that hit nothing 4 mm or more) and none fell; stop_on_slip for such a grasp
+#: a dish held by its rim settles on in the fingers (the gap narrows after the lift by more than stop_on_slip,
+#: and the dish still holds): stop_on_slip for such a grasp
 RIM_SLIP_M = 0.012
 #: depth points this far across (m) from the dish's point go to rim_of
 RIM_CLOUD_M = 0.45
@@ -51,6 +50,9 @@ class CasaHost(ArmHost):
     public = PUBLIC
     cams = CAMS
     aliases = ALIASES
+    stereo_pair = None if P.DEPTH_CAMERA else P.STEREO_PAIR
+    stereo_carried = () if P.DEPTH_CAMERA else P.STEREO_CARRIED
+    stereo_floor_z = 0.0  # the start frame's origin is on the floor
     finger_stroke_m = FINGER_STROKE_M
     step_s = P.STEP_S
     unreachable_note = ("from here the arm cannot get there: drive the base closer (robot.drive), or ask for another "
@@ -62,38 +64,25 @@ class CasaHost(ArmHost):
                      "first, so that the arm reaches with the elbow well bent")
     #: a drop on the way stops the cell: carrying on with an empty hand wastes the steps that bind here
     stop_on_drop = True
-    #: casa_dev4: of 44 things that fell while the base drove or the arm went home, 21 had slipped 4 mm or
-    #: more since the first move of the grasp (4 more fell later in arm motions); of the ~690 grasps that did
-    #: not fall, 17 would have stopped too.  Measured from the close, 31 and 56: things settle in the fingers
-    #: on the first move (a straw turns, a bowl hangs from its rim) and mostly hold after that
+    #: what has slipped this much (m) in the fingers since the first move of the grasp tends to fall while the
+    #: base drives or the arm goes home.  Measured from the first move, not the close: things settle in the
+    #: fingers on the first move (a straw turns, a bowl hangs from its rim) and mostly hold after that
     stop_on_slip = 0.004
-    #: casa_val1-4 and a smoke batch, 1219 closes matched to the thing measured under them: of 209 on things under
-    #: 6 cm high with the grasp point less than 5 mm under their top (or over it), 51% slipped out within 15 steps
-    #: (before the hand had risen); of 462 closed 1-3 cm under it, 8%.  Things under 4 cm held through the carry
-    #: after 91% of 153 closes within 3 mm of the height they stand on, 56% of 128 closes 1-1.5 cm over it
+    #: low things closed on at or near their top often slip out as the hand rises; closed lower down (the lowest
+    #: ones at the height they stand on) they hold far better
     top_grasp_note = True
-    #: casa_dev4, casa_val1-6 and doorsmoke1, moves down pointing down with the fingers open that stopped short of
-    #: a target under the hand: of 145 closes right after one with the grasp point at the top of a thing measured
-    #: under it (0.5 cm under to 3 cm over its top, 1.2 cm or more over what it stands on), 17% held; of 66 after
-    #: one 1 cm or more under the top, 35%; after moves that reached 1 cm or more under the top, 79% of 575.
-    #: Replayed, 37 of those stops whose close slipped out at once held 1 or 2 times with the hand pressed 0.5 or
-    #: 1 cm lower, or 0.5 cm higher, before closing: where the fingers are, not how hard they press.  Of 61 later
-    #: grasps that held after such a close slipped out, the median was 2.5 cm across and 1.9 cm lower
+    #: a move down, pointing down with the fingers open, that stops short with the grasp point at the top of a
+    #: thing under it leaves the fingers resting on it: a close right there seldom holds, and what matters is
+    #: where the fingers are, not how hard they press
     top_stop_note = True
-    #: replays of casa_val1-5 holds, the fingers eased at once as gripper('light') does: of carries that fell while
-    #: squeezed, small soft food (vegetables, meat, strawberries, sausages, buns, kebab, ice) held through 43 of 66,
-    #: and of 77 that held squeezed 4 fell; mugs, plates, blender jars, knives, lemon wedges and baguettes held
-    #: through 7 of 74 and lost 30 of 105 (they turn and slide out on the lift); door handles: 59 of 125 pulls lost
+    #: a light hold (gripper('light')): small soft food (vegetables, meat, buns) that squeezing fingers lose often
+    #: stays in eased ones; mugs, plates, jars, knives, lemon wedges and baguettes turn and slide out of eased
+    #: fingers on the lift, and door handles slip from them
     light_hold = 0.05
-    #: casa_val1, casa_val9 and casa_val12, arcs holding something, nearly all at the arm's speed: of 701 with the
-    #: hand 0.25 m or more from the line (doors' handles, mostly 0.33-0.6 m), 23% slipped out; of 234 nearer (taps,
-    #: knobs), 6%.  Replayed, 11 door arcs that had slipped held 7 times at 0.06-0.12 m/s and 4 times at 0.15; 4 that
-    #: had held still held at 0.06.  The door's panel rubs its cabinet as it opens; at speed the squeeze does not keep
-    #: the bar in.  In the same hours (casa_arcA at the arm's speed, casa_arcB at 0.1; OpenCabinet, ArrangeBreadBasket,
-    #: WaffleReheat x seeds 10-19), the first arcs of a swing slipped 27 of 61 times against 15 of 54, and arcs after
-    #: the door had turned 30 degrees or more with the hand on it 4 of 59 against 6 of 77, at twice the steps.
-    #: Replayed, the arm's speed from 22 degrees on lost 3 of 11 doors that a slow arc kept; in casa_val1/9/12, at the
-    #: arm's speed, arcs from 15-29 degrees slipped 7 of 45 times, from 29-35 degrees 4 of 109
+    #: an arc asked for no speed, holding something 0.25 m or more from its line (a door's handle), goes at 0.1 m/s
+    #: until the arcs about that line have turned it 30 degrees: as a door starts to open its panel rubs the
+    #: cabinet, and at speed the squeeze does not keep the handle in; further on, the arm's own speed holds as
+    #: well, in fewer steps
     held_arc = (0.25, 0.1, 30.0)
 
     def __init__(self, session, opened: dict, **kwargs):
@@ -228,6 +217,9 @@ class CasaHost(ArmHost):
             if toward is None:
                 rim, why = rim_of(self._cloud(p), p, (bx, by), outer=bool(outer))
                 if rim is None:
+                    if any(v.matched for v in self.views().values()):
+                        why += (" (as the stereo depth has it: plain parts of a dish have none, so a dish can read "
+                                "small or missing - judge it from the pictures and pick it by its rim with goto)")
                     raise Refused(f"rim_pick: {why}")
                 toward = rim.toward
             rel = wrap_deg(math.degrees(math.atan2(toward[1], toward[0]) - byaw))

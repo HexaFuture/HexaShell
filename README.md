@@ -157,9 +157,9 @@ the records of earlier runs and a person reviews.
   skills and 351 with them. The two versions also differ in the loop, perception, motion and prompt, so this shows that
   general tools beat tools written for each task, not which change matters most.
 
-This repository holds the code, prompts and skills behind the results below, except the prompt and the skills of two
-[earlier RoboDojo runs](#robodojo-skills). Development records (episode records, analyses, earlier versions of the skills
-and prompts) are not included.
+This repository holds the code, prompts and skills behind the results below, except our RoboCasa365 skills and the
+prompt and the skills of two [earlier RoboDojo runs](#robodojo-skills). Development records (episode records, analyses,
+earlier versions of the skills and prompts) are not included.
 
 ## 🔍 How it works
 
@@ -176,8 +176,9 @@ arrows results.</sub></p>
   the output of each cell and the pictures it asked for.
 - **What it does not see**: the simulator's state. The agent gets the benchmark's RGB(-D) cameras, the camera parameters,
   proprioception, the instruction and the budget; success is judged by the benchmark's own check. The robot's own pixels,
-  which measurements leave out, are drawn from its geometry at the joint readings (RoboDojo, LIBERO-Pro 2.0, RoboColiseum,
-  the real robots) or taken from the renderer's segmentation of the robot's own parts (the other benchmarks).
+  which measurements leave out, are drawn from its geometry at the joint readings (RoboDojo, RoboCasa365, LIBERO-Pro
+  2.0, RoboColiseum, the real robots) or taken from the renderer's segmentation of the robot's own parts (the other
+  benchmarks).
 - **Budgets**: the benchmark's step limit (control steps), plus limits on replies and wall-clock time per episode.
   Thinking and looking cost no steps.
 
@@ -349,7 +350,7 @@ default paths). Versions, and our changes to RoboCasa, are listed in [THIRD_PART
 |---|---|---|
 | Machine paths | `config/env.sh` (from `config/env.example.sh`) | read by all scripts; `$HEXASHELL_ENV` names another file |
 | Agent settings for RoboDojo | `xpolicylab/HexaShell/deploy.yml` | endpoint, model, effort, skills, replies and time per episode, picture window, motion profile, SAM 3 address |
-| Agent settings for the other benchmarks | `config/benches.yml` | the same names, over each benchmark's own limits (RoboCasa365: 40 replies for atomic tasks, 100 for composite ones; LIBERO-PRO, LIBERO-Pro 2.0 and RoboTwin 2.0: 40; SIMPLE: 60; DexJoCo-X: 50; all: 2 h) |
+| Agent settings for the other benchmarks | `config/benches.yml` | the same names, over each benchmark's own limits (RoboCasa365: 60 replies for atomic tasks, 100 for composite ones; LIBERO-PRO, LIBERO-Pro 2.0 and RoboTwin 2.0: 40; SIMPLE: 60; DexJoCo-X: 50; all: 2 h) |
 | Per-run overrides | `HEXASHELL_<NAME>=value` | any setting, e.g. `HEXASHELL_SKILLS=yes`, `HEXASHELL_MAX_TURNS=6`, `HEXASHELL_MODEL=...` |
 | One benchmark episode | `python -m hexashell.benches.run ... --set name=value` | overrides all of the above |
 | The model's key | `~/.config/hexashell/api-key` or `$OPENAI_API_KEY` | `api_key_file` in the settings names another file |
@@ -651,8 +652,11 @@ modules say in their headers how to use them. Use your own account and your own 
 ## Evaluating on RoboCasa365
 
 The port plays RoboCasa's kitchens, tasks and success checks unchanged, through robosuite's controllers: a PandaOmron
-robot in the 50 target tasks (18 atomic, 16 composite seen, 16 composite unseen), three RGB-D cameras (left, right,
-wrist) at 512 × 512. `robot.drive` moves the base.
+robot in the 50 target tasks (18 atomic, 16 composite seen, 16 composite unseen), three RGB cameras (left, right,
+wrist) at 512 × 512. `robot.drive` moves the base. The agent gets no depth camera: depth is estimated from the left
+and right pictures (stereo, `hexashell/vision/stereo.py`) and carried into the wrist camera's view, and the robot's
+own pixels are drawn from its joint readings and its model. Our results in this README were obtained with an earlier
+version that read the simulator's depth camera and allowed at most 40 replies for an atomic task.
 
 ### Official protocol
 
@@ -660,7 +664,7 @@ wrist) at 512 × 512. `robot.drive` moves the base.
   (RoboCasa draws again when a task cannot be built in it), the objects and their placement.
 - **Episodes**: 50 per task, seeds 1000–1049.
 - **Success**: RoboCasa's `_check_success()`, at every step; the episode ends at the first success.
-- **Horizon**: each task's official horizon in 20 Hz control steps; besides, at most 40 replies of the model for an
+- **Horizon**: each task's official horizon in 20 Hz control steps; besides, at most 60 replies of the model for an
   atomic task and 100 for a composite one, and two hours.
 - **Score**: the success rate of each group (atomic seen, composite seen, composite unseen) and their weighted mean,
   18/16/16 over 50.
@@ -669,15 +673,18 @@ wrist) at 512 × 512. `robot.drive` moves the base.
 source config/env.sh                         # with HEXASHELL_ROBOCASA_SPLIT=pretrain, as in the template
 # one episode
 $HEXASHELL_PYTHON -m hexashell.benches.run --bench robocasa --task CloseFridge --seed 1000 --split pretrain \
-    --set skills=yes --out results/demo
+    --out results/demo
 # the full protocol: 2500 episodes on warm simulator servers, two on GPU 0 and two on GPU 1, at most 4 at once
 mkdir -p logs && $HEXASHELL_PYTHON -c 'from hexashell.benches.robocasa.protocol import TASKS
 for tasks in TASKS.values():
     for task, _ in tasks:
         for seed in range(1000, 1050): print("robocasa", task, seed)' > logs/casa_official.todo
-SETS="skills=yes" HEXASHELL_ROBOCASA_SPLIT=pretrain python3 scripts/bench_pool.py casa_official 0,0,1,1 4
+HEXASHELL_ROBOCASA_SPLIT=pretrain python3 scripts/bench_pool.py casa_official 0,0,1,1 4
 python3 scripts/bench_score.py results/casa_official     # group rates and the weighted score
 ```
+
+Our RoboCasa365 skills are not in this repository. Skills of your own in `skills/robocasa/<Task>.md` go into the task
+card with `--set skills=yes` (`SETS="skills=yes"` for a batch).
 
 `scripts/bench_pool.py` keeps the list in `logs/NAME.todo` (lines can be added or removed while it runs), plays
 episodes one after another on warm simulator servers, plays again an episode that ended in an error, and lists again
@@ -691,12 +698,13 @@ GPU with 3 GB free (`NEED`).
 ### Other split: pretrain50
 
 The default split when none is given (`--split`, `$HEXASHELL_ROBOCASA_SPLIT`): 50 fixed kitchens of the pretraining
-set, seed `s` in kitchen `s % 50`; seeds 0–9 for learning, 10–19 for validation, 20–49 for testing. The RoboCasa skills
-(`skills/robocasa/`) were written on seeds 0–9 and checked on 10–19. Its kitchens are among those the official split
-draws from.
+set, seed `s` in kitchen `s % 50`; seeds 0–9 for learning, 10–19 for validation, 20–49 for testing. Our RoboCasa365
+skills (not in this repository) were written on seeds 0–9 and checked on 10–19. Its kitchens are among those the
+official split draws from.
 
-Our test of 50 tasks × seeds 20–49 (30 episodes per task), with an earlier version of this code and the prompts and skills
-of this repository, at reasoning effort `xhigh`, without and with skills:
+Our test of 50 tasks × seeds 20–49 (30 episodes per task), with an earlier version of this code and of its prompts (depth
+from the simulator's depth camera, at most 40 replies for an atomic task) and our skills, at reasoning effort `xhigh`,
+without and with skills:
 
 | Group | Without skills | With skills |
 |---|---|---|
@@ -1037,7 +1045,7 @@ benchmark batches (the latest record per task and seed) and compares runs task b
 | `prompts/robodojo/` | RoboDojo's system prompt in six parts: rules, world, API, seeing, acting, checking |
 | `prompts/robocasa/`, `libero/`, `liberopro2/`, `robotwin/`, `robocoliseum/`, `robocoliseum1/`, `simple/`, `dexjoco_x/`, `mind2act/`, `urai/`, `franka/` | the other settings' system prompts |
 | `prompts/ladders/` | RoboDojo's task descriptions and official scoring tables, from RoboProbe (see NOTICE; off under the agent track's rules) |
-| `skills/` | the skills: `robocasa/` (50), `liberopro2/` (8), `libero/` (71), `robotwin/` (50), `robocoliseum1/` (12), `robocoliseum/` (81), `simple/` (5), `dexjoco_x/` (3); see [skills/README.md](skills/README.md) |
+| `skills/` | the skills: `liberopro2/` (8), `libero/` (71), `robotwin/` (50), `robocoliseum1/` (12), `robocoliseum/` (81), `simple/` (5), `dexjoco_x/` (3); see [skills/README.md](skills/README.md) |
 | `services/sam3_server.py` | the machine's shared SAM3 service |
 | `scripts/` | runs and batches (`run_one.sh`, `batch.sh`, `bench_batch.sh`, `bench_pool.py`, `liberopro2_lists.py`), scoring (`bench_score.py`), the SAM3 service, gateway checks, patches, environment setup (`setup/`) |
 | `eval/report.py` | summary of episode records: success, progress, turns, time, tokens, pictures |

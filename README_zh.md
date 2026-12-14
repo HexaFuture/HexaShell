@@ -137,8 +137,8 @@ API、智能体循环和沙箱为所有任务共享。模型每一轮写一个 P
   通过 351 个。两个版本在循环、感知、运动和提示词上也都不同，因此这一对比说明通用工具优于为每个任务编写的工具，但不能说明哪一项
   改动最为重要。
 
-本仓库包含下文结果所用的代码、提示词和技能，但不含两次[较早的 RoboDojo 运行](#robodojo-skills)的提示词和技能。开发记录（回合
-记录、分析、技能和提示词的早期版本）不包含在内。
+本仓库包含下文结果所用的代码、提示词和技能，但不含我们的 RoboCasa365 技能，也不含两次[较早的 RoboDojo 运行](#robodojo-skills)
+的提示词和技能。开发记录（回合记录、分析、技能和提示词的早期版本）不包含在内。
 
 ## 🔍 工作原理
 
@@ -152,8 +152,8 @@ API、智能体循环和沙箱为所有任务共享。模型每一轮写一个 P
   起始图片，RoboDojo 还附有基准对该任务的官方描述和评分，开启技能时还有该任务的技能（`skills/`）；之后是每个单元的输出和它所请求的
   图片。
 - **模型看不到什么**：仿真器的状态。智能体得到的是基准的 RGB(-D) 相机图像、相机参数、本体感知、指令和预算；是否成功由基准自身的
-  检查判定。测量时需要排除的机器人自身像素，或根据关节读数由其几何模型绘制（RoboDojo、LIBERO-Pro 2.0、RoboColiseum、真实机器人），
-  或取自渲染器对机器人自身部件的分割（其他基准）。
+  检查判定。测量时需要排除的机器人自身像素，或根据关节读数由其几何模型绘制（RoboDojo、RoboCasa365、LIBERO-Pro 2.0、RoboColiseum、
+  真实机器人），或取自渲染器对机器人自身部件的分割（其他基准）。
 - **预算**：基准的步数上限（控制步），以及每个回合的回复数和墙钟时间上限。思考和观察不消耗步数。
 
 <a id="results"></a>
@@ -311,7 +311,7 @@ RoboCasa 的改动列在 [THIRD_PARTY_VERSIONS.md](THIRD_PARTY_VERSIONS.md) 中�
 |---|---|---|
 | 机器路径 | `config/env.sh`（由 `config/env.example.sh` 复制） | 所有脚本都读取；`$HEXASHELL_ENV` 可以指定另一个文件 |
 | RoboDojo 的智能体设置 | `xpolicylab/HexaShell/deploy.yml` | 接口、模型、推理强度、技能、每个回合的回复数和时间、图片窗口、运动参数、SAM 3 地址 |
-| 其他基准的智能体设置 | `config/benches.yml` | 同名设置，叠加在各基准自身的上限之上（RoboCasa365：原子任务 40 次回复，组合任务 100 次；LIBERO-PRO、LIBERO-Pro 2.0 和 RoboTwin 2.0：40 次；SIMPLE：60 次；DexJoCo-X：50 次；全部：2 小时） |
+| 其他基准的智能体设置 | `config/benches.yml` | 同名设置，叠加在各基准自身的上限之上（RoboCasa365：原子任务 60 次回复，组合任务 100 次；LIBERO-PRO、LIBERO-Pro 2.0 和 RoboTwin 2.0：40 次；SIMPLE：60 次；DexJoCo-X：50 次；全部：2 小时） |
 | 单次运行的覆盖 | `HEXASHELL_<NAME>=value` | 任意设置，例如 `HEXASHELL_SKILLS=yes`、`HEXASHELL_MAX_TURNS=6`、`HEXASHELL_MODEL=...` |
 | 单个基准回合 | `python -m hexashell.benches.run ... --set name=value` | 覆盖以上所有设置 |
 | 模型密钥 | `~/.config/hexashell/api-key` 或 `$OPENAI_API_KEY` | 设置中的 `api_key_file` 可以指定另一个文件 |
@@ -572,8 +572,10 @@ bash hexashell/benches/robocoliseum/online.sh 4 results/online_season2
 ## 在 RoboCasa365 上评测
 
 移植版不加修改地使用 RoboCasa 的厨房、任务和成功判定，通过 robosuite 的控制器驱动：50 个目标任务（18 个原子任务、
-16 个已见组合任务、16 个未见组合任务）中的 PandaOmron 机器人，三台 512 × 512 的 RGB-D 相机（左、右、腕部）。
-`robot.drive` 移动底座。
+16 个已见组合任务、16 个未见组合任务）中的 PandaOmron 机器人，三台 512 × 512 的 RGB 相机（左、右、腕部）。
+`robot.drive` 移动底座。智能体没有深度相机：深度由左右两幅图像估计（立体匹配，`hexashell/vision/stereo.py`），并换算到
+腕部相机的视角；机器人自身的像素根据关节读数由其模型绘制。本 README 中我们的结果由较早的版本得到，那时读取仿真器的深度
+相机，原子任务最多 40 次回复。
 
 ### 官方协议
 
@@ -581,7 +583,7 @@ bash hexashell/benches/robocoliseum/online.sh 4 results/online_season2
   抽取）、物体及其摆放。
 - **回合**：每个任务 50 个，种子 1000–1049。
 - **成功**：RoboCasa 的 `_check_success()`，每一步都检查；首次成功时回合结束。
-- **时长**：各任务官方的时长，以 20 Hz 控制步计；此外，原子任务最多 40 次模型回复，组合任务最多 100 次，时间最多
+- **时长**：各任务官方的时长，以 20 Hz 控制步计；此外，原子任务最多 60 次模型回复，组合任务最多 100 次，时间最多
   两小时。
 - **得分**：各组（已见原子任务、已见组合任务、未见组合任务）的成功率，以及按 18/16/16（共 50）加权的平均值。
 
@@ -589,15 +591,18 @@ bash hexashell/benches/robocoliseum/online.sh 4 results/online_season2
 source config/env.sh                         # 按模板设置 HEXASHELL_ROBOCASA_SPLIT=pretrain
 # 单个回合
 $HEXASHELL_PYTHON -m hexashell.benches.run --bench robocasa --task CloseFridge --seed 1000 --split pretrain \
-    --set skills=yes --out results/demo
+    --out results/demo
 # 完整协议：2500 个回合，在常驻的仿真器服务上运行，GPU 0 和 GPU 1 上各两个，最多同时 4 个
 mkdir -p logs && $HEXASHELL_PYTHON -c 'from hexashell.benches.robocasa.protocol import TASKS
 for tasks in TASKS.values():
     for task, _ in tasks:
         for seed in range(1000, 1050): print("robocasa", task, seed)' > logs/casa_official.todo
-SETS="skills=yes" HEXASHELL_ROBOCASA_SPLIT=pretrain python3 scripts/bench_pool.py casa_official 0,0,1,1 4
+HEXASHELL_ROBOCASA_SPLIT=pretrain python3 scripts/bench_pool.py casa_official 0,0,1,1 4
 python3 scripts/bench_score.py results/casa_official     # 各组成功率与加权得分
 ```
+
+我们的 RoboCasa365 技能不在本仓库中。自己的技能放在 `skills/robocasa/<Task>.md`，用 `--set skills=yes`（批量运行用
+`SETS="skills=yes"`）加入任务卡。
 
 `scripts/bench_pool.py` 维护 `logs/NAME.todo` 中的列表（运行期间可以增删行），在常驻的仿真器服务上依次运行回合，
 重跑因错误结束的回合，并把被模型网关中断的回合重新列入，同时暂缓一段时间再启动新回合。
@@ -610,11 +615,11 @@ python3 scripts/bench_score.py results/casa_official     # 各组成功率与加
 ### 另一个划分：pretrain50
 
 未指定划分（`--split`、`$HEXASHELL_ROBOCASA_SPLIT`）时的默认划分：预训练集中固定的 50 个
-厨房，种子 `s` 对应厨房 `s % 50`；种子 0–9 用于学习，10–19 用于验证，20–49 用于测试。RoboCasa 的技能
-（`skills/robocasa/`）在种子 0–9 上编写，在 10–19 上检验。这些厨房都在官方划分的抽取范围内。
+厨房，种子 `s` 对应厨房 `s % 50`；种子 0–9 用于学习，10–19 用于验证，20–49 用于测试。我们的
+RoboCasa365 技能（不在本仓库中）在种子 0–9 上编写，在 10–19 上检验。这些厨房都在官方划分的抽取范围内。
 
-我们的测试为 50 个任务 × 种子 20–49（每个任务 30 个回合），使用本仓库代码的一个较早版本，提示词和技能与本仓库相同，推理强度
-`xhigh`，无技能和有技能各一次：
+我们的测试为 50 个任务 × 种子 20–49（每个任务 30 个回合），使用本仓库代码和提示词的一个较早版本（深度取自仿真器的深度相机，
+原子任务最多 40 次回复）和我们的技能，推理强度 `xhigh`，无技能和有技能各一次：
 
 | 组 | 无技能 | 有技能 |
 |---|---|---|
@@ -931,7 +936,7 @@ python -m hexashell.real.franka --url http://127.0.0.1:7861 --task 'Put the red 
 | `prompts/robodojo/` | RoboDojo 的系统提示词，分为六部分：规则、世界、API、观察、行动、检查 |
 | `prompts/robocasa/`、`libero/`、`liberopro2/`、`robotwin/`、`robocoliseum/`、`robocoliseum1/`、`simple/`、`dexjoco_x/`、`mind2act/`、`urai/`、`franka/` | 其他设置的系统提示词 |
 | `prompts/ladders/` | RoboDojo 的任务描述和官方评分表，来自 RoboProbe（见 NOTICE；按智能体赛道的规则关闭） |
-| `skills/` | 技能：`robocasa/`（50）、`liberopro2/`（8）、`libero/`（71）、`robotwin/`（50）、`robocoliseum1/`（12）、`robocoliseum/`（81）、`simple/`（5）、`dexjoco_x/`（3）；见 [skills/README.md](skills/README.md) |
+| `skills/` | 技能：`liberopro2/`（8）、`libero/`（71）、`robotwin/`（50）、`robocoliseum1/`（12）、`robocoliseum/`（81）、`simple/`（5）、`dexjoco_x/`（3）；见 [skills/README.md](skills/README.md) |
 | `services/sam3_server.py` | 本机共享的 SAM3 服务 |
 | `scripts/` | 单次与批量运行（`run_one.sh`、`batch.sh`、`bench_batch.sh`、`bench_pool.py`、`liberopro2_lists.py`）、评分（`bench_score.py`）、SAM3 服务、网关检查、补丁、环境安装（`setup/`） |
 | `eval/report.py` | 回合记录汇总：成功、进度、轮数、时间、token、图像 |

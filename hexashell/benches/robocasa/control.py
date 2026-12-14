@@ -41,7 +41,7 @@ BASE_SETTLE_STEPS = 20
 BASE_TOL = (0.01, math.radians(1.0))
 BASE_STUCK = (0.002, math.radians(0.5), 10)  # moved less than this over that many steps: blocked
 BASE_OFF = (0.03, math.radians(3.0), 3)  # this far off the planned pose for that many steps: blocked (free
-# drives stay within about 1 cm and 0.3 degrees of the plan)
+# drives stay much closer to the plan)
 BASE_JOINTS = ("mobilebase0_joint_mobile_forward", "mobilebase0_joint_mobile_side", "mobilebase0_joint_mobile_yaw")
 BASE_MIN_SPEED = 1e-3
 
@@ -51,12 +51,8 @@ class Robot(Arm):
 
     ROW = 11  # ... and the base: x, y, heading
     #: settle much less than the default (3 mm and 1 degree at rest, stall window 8 steps): the
-    #: official horizons bind (25 of casa_dev2a's 32 failures ran out of steps or stopped for want of
-    #: them), and settling took 13 % of its steps even at 5 mm and 2 degrees.  So a motion ends once the
-    #: hand is within ARRIVED, still moving or not; the arm then holds the goal (the rest of the lag
-    #: goes on shrinking during a grip or a wait).  Replaying casa_dev2a's 38 successes this way took 12 % fewer steps (the
-    #: gotos 18 % fewer), and lost no more of them than a stall window of 6 instead of 5 did (6 each:
-    #: open-loop replays drift).
+    #: official horizons are tight.  So a motion ends once the hand is within ARRIVED, still moving or
+    #: not; the arm then holds the goal (the rest of the lag goes on shrinking during a grip or a wait).
     settle_tol = ARRIVED
     settle_rest = False
     stall_steps = 5

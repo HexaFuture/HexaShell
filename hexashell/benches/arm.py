@@ -74,11 +74,7 @@ STRETCH_AHEAD = 0.15
 #: its plan, centimetres farther out, and the hand's turn lags and overshoots.  So a motion goes slower
 #: where its way from there to SLOW_AHEAD (m) on leaves the elbow less room (Elbow.room) than
 #: SLOW_ROOM: down to SLOWEST of the arm's speeds at SLOWEST_ROOM and less, and all its acceleration
-#: by the least of those shares (the room sampled at ROOM_SAMPLES + 1 points of the way).  Five
-#: replayed approaches that took the elbow to within 3 deg of straight or past it at full speed (to
-#: targets of 30-40 deg room, or by a way through less) kept it 22-27 deg from straight at 0.4 of the
-#: speeds all the way, and as far this way in a quarter fewer steps; 0.6 all the way, slowing from
-#: 0.05 m ahead, or only where the plan's own room was low, left some within 9 deg of straight or past
+#: by the least of those shares (the room sampled at ROOM_SAMPLES + 1 points of the way)
 SLOW_ROOM = math.radians(50.0)
 SLOWEST_ROOM = math.radians(40.0)
 SLOWEST = 0.4
@@ -98,8 +94,7 @@ GIVE_WAY_STEPS = 20
 #: when the elbow straightens too far (STRETCH_STOP), the arm gives way back along its joints toward where
 #: the motion started (a hold: where the last one started), until the elbow is this much (rad) more bent
 #: or all the way, at GIVE_WAY_SPEED of the arm's speeds, then holds as above.  The joints' way bends the
-#: elbow; pulling the hand toward the shoulder near straight does not (the wrist swings out instead: in two
-#: replayed stops the elbow ended within 1 deg of straight that way, 37-48 deg going back by the joints).
+#: elbow; pulling the hand toward the shoulder near straight does not (the wrist swings out instead).
 #: When the way back would bend it less than GIVE_WAY_MIN, the hand is pulled in (GIVE_WAY_M) instead
 GIVE_WAY_BEND = math.radians(20.0)
 GIVE_WAY_MIN = math.radians(5.0)
@@ -108,9 +103,7 @@ GIVE_WAY_SPEED = 0.6
 #: way home or giving way after a strain, bends it on backwards against the end of its travel, and every
 #: way home is BLOCKED.  So the way home first moves the grip site this far (m) out along the line from
 #: the shoulder to the wrist, its turn kept, not stopped for a strain (:meth:`Arm.unbend`): the elbow comes
-#: back to about straight.  Replayed from five such stops (casa_dev4, casa_val1, val2, val6), the arm got
-#: home from 2 without it, from 4 after 3 cm out (from 3 after 2 cm out stopped by a strain, which three
-#: of them met); in the fifth the hand was caught
+#: back to about straight
 UNBEND_M = 0.03
 SETTLE = (0.003, math.radians(1.0))
 ARRIVED = (0.01, math.radians(3.0))
@@ -998,7 +991,7 @@ class Elbow:
     joint's travel: beyond it the elbow bends backwards).  With the grip site at a pose, joint 7's axis
     is fixed and the wrist can be anywhere on a circle about it, so the distance lies between two
     bounds (:meth:`spread`).  The controller keeps the wrist near the nearest of them: the elbow about as
-    bent as the hand's pose allows (:meth:`room`; in replayed approaches 0.1 to 6 deg less, never more).
+    bent as the hand's pose allows (:meth:`room`).
     Near straight that changes fast: the margin to straight grows with the square of the bend (about
     6 mm at 15 deg, 24 mm at 30, 43 mm at 40), so a hand a centimetre farther out can take 10 deg off.
     ``sim`` as for :func:`reach`."""

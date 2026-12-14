@@ -1,4 +1,4 @@
-"""Checks of the benchmark adapters that need neither a simulator nor the model (RoboCasa so far).
+"""Checks of the benchmark adapters that need neither a simulator nor the model.
 
 The RoboCasa side runs against the fake kitchen of ``tests/fakes_casa.py``: same operations, same
 replies, through the same wire encoding.  Run: ``python tests/test_benches.py`` (or with pytest)
@@ -294,7 +294,7 @@ def test_protocol_sets_and_kitchens():
     assert P.skipped("SeparateFreezerRack", 38) == [(30, 37), (37, 42), (27, 51)]
     assert P.skipped("SeparateFreezerRack", 39) == [(30, 37), (37, 42)]
     assert P.skipped("CloseFridge", 0) == []
-    assert P.REPLIES[P.task_set("CloseFridge")] == 40 and P.EPISODE_S == 7200.0
+    assert P.REPLIES[P.task_set("CloseFridge")] == 60 and P.EPISODE_S == 7200.0
     # the default split, and RoboCasa's own evaluation split
     assert P.split_of(None) == P.split_of("") == "pretrain50" and P.split_of("pretrain") == "pretrain"
     with raises(ValueError):
@@ -1307,22 +1307,34 @@ def test_casa_host_budget_failure_and_no_sam3():
 
 
 def test_casa_card():
+    from hexashell.benches.robocasa import session as casa_session
+
     session, rec, _, out = _open(sam3=False)
+    skills, notes = casa_session.SKILLS, Path(tempfile.mkdtemp())
     try:
+        casa_session.SKILLS = notes
+        (notes / "PickPlaceCounterToCabinet.md").write_text("# PickPlaceCounterToCabinet\n\nOpen the door first.\n",
+                                                           encoding="utf-8")
         text, used = session.card(Settings(skills=True))
         assert "Instruction (from the benchmark; it is authoritative): 'pick up the red box from the counter'" in text
         assert "Step budget: 600 steps (30 s of simulated time)" in text
         assert "pitch 45 yaw 0 roll 0, gripper opening 1.00" in text and "x forward, y to the left" in text
         # the task's notes (skills/robocasa/<task>.md) follow the card when skills are on
         assert "Pictures 1-3 below: left (" in text and used == {"task": "PickPlaceCounterToCabinet", "skill": True}
-        assert "\n## Notes for this task\n\n# PickPlaceCounterToCabinet\n" in text
+        assert "\n## Notes for this task\n\n# PickPlaceCounterToCabinet\n\nOpen the door first." in text
         plain, used = session.card(Settings(skills=False))
         assert "Notes for this task" not in plain and not used["skill"] and plain.strip() in text
+        # a task without notes gets none, skills on or not
+        (notes / "PickPlaceCounterToCabinet.md").unlink()
+        bare, used = session.card(Settings(skills=True))
+        assert "Notes for this task" not in bare and not used["skill"] and bare == plain
         assert [c for c, _ in session.start_pictures()] == ["left", "right", "wrist"]
         assert session.prompt_folder() == "robocasa" and session.record_name() == "PickPlaceCounterToCabinet_s0"
         fields = session.result_fields({})
         assert fields["split"] == "pretrain50" and fields["seed_set"] == "learn" and fields["layout_id"] == 7
     finally:
+        casa_session.SKILLS = skills
+        shutil.rmtree(notes)
         session.close()
         rec.close()
     shutil.rmtree(out)
@@ -1337,7 +1349,7 @@ def test_run_settings():
     try:
         cfg = str(ROOT / "config" / "benches.yml")
         s = run.settings_for("robocasa", "CloseFridge", cfg, [])
-        assert s.max_turns == 40 and s.budget_s == 7200.0 and not s.ladder and s.stream
+        assert s.max_turns == 60 and s.budget_s == 7200.0 and not s.ladder and s.stream
         assert s.sam3_url == "http://127.0.0.1:18300"
         s = run.settings_for("robocasa", "ArrangeTea", cfg, ["max_turns=7", "skills=yes", "budget_s=60"])
         assert s.max_turns == 7 and s.skills is True and s.budget_s == 60.0

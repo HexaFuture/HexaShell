@@ -160,8 +160,8 @@ class Robot:
         return self._call("image", (cam,), {})
 
     def depth(self, cam):
-        """The current depth picture of a camera (512, 512), float32: metres along the camera's
-        axis."""
+        """The current depth picture of a camera (512, 512), float32, estimated from the left and right
+        pictures (there is no depth camera): metres along the camera's axis, NaN where there is none."""
         return self._call("depth", (cam,), {})
 
     def look(self, cams="all", *, grid=False, marks=None, masks=None, crop=None, zoom=None, tile=False,
