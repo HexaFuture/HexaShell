@@ -196,7 +196,7 @@ class Kernel:
                 _, out, err, stopped, elapsed = msg
                 if why and err and err.startswith("Interrupted"):
                     err = f"Interrupted: {why}"
-                return CellResult(str(out), None if err is None else str(err),
+                return CellResult(_text(out), None if err is None else _text(err),
                                   stopped=bool(stopped) or stop_reason is not None, restarted=restarted,
                                   elapsed=time.monotonic() - t0, calls=calls)
             if kind != "call" or len(msg) != 5:
@@ -236,6 +236,12 @@ class Kernel:
                           "it will be restarted for the next cell: all variables are lost.",
                           stopped=stop_reason is not None, restarted=True, elapsed=time.monotonic() - t0,
                           calls=calls)
+
+
+def _text(value) -> str:
+    """What a cell printed, as text that UTF-8 can hold (half a surrogate pair becomes its escape): it goes on to the
+    model and into the records."""
+    return str(value).encode("utf-8", "backslashreplace").decode("utf-8")
 
 
 def brief(args, kwargs, limit: int = 300) -> str:

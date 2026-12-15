@@ -25,12 +25,13 @@ _RESULT_MODULES = ("hexashell.robot.results", "hexashell.benches.results")
 
 class HostUnpickler(pickle.Unpickler):
     def find_class(self, module: str, name: str):
-        if (module, name) in _ALLOWED:
-            return super().find_class(module, name)
-        if module == "numpy.dtypes" and name.endswith("DType"):
-            return super().find_class(module, name)
-        if module in _RESULT_MODULES and name[:1].isupper():
-            return super().find_class(module, name)
+        if "." not in name:  # the classes themselves, by their plain names
+            if (module, name) in _ALLOWED or module == "numpy.dtypes" and name.endswith("DType"):
+                return super().find_class(module, name)
+            if module in _RESULT_MODULES:
+                found = super().find_class(module, name)
+                if isinstance(found, type) and found.__module__ == module:
+                    return found
         raise pickle.UnpicklingError(f"the worker may not send {module}.{name}")
 
 

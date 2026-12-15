@@ -30,6 +30,9 @@ import numpy as np
 
 from ..vision.overlay import jpeg
 
+#: What a cell prints need not be text that UTF-8 can hold (half a surrogate pair): that is written as an escape.
+TEXT = {"encoding": "utf-8", "errors": "backslashreplace"}
+
 
 def _clean(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]+", "-", str(text)).strip("-") or "x"
@@ -83,7 +86,7 @@ class Records:
         with self._lock:
             f = self._files.get(name)
             if f is None:
-                f = self._files[name] = open(self.dir / name, "a", encoding="utf-8")
+                f = self._files[name] = open(self.dir / name, "a", **TEXT)
             f.write(line + "\n")
             f.flush()
 
@@ -94,7 +97,7 @@ class Records:
         self._append("states.jsonl", record)
 
     def cell(self, number: int, code: str, record: dict[str, Any]) -> None:
-        (self.dir / "cells" / f"{number:03d}.py").write_text(code, encoding="utf-8")
+        (self.dir / "cells" / f"{number:03d}.py").write_text(code, **TEXT)
         self._append("cells.jsonl", {"cell": number, "t": round(time.time() - self.t0, 3), "code": code, **record})
 
     def picture(self, number: int, kind: str, data: bytes) -> str:
@@ -108,11 +111,11 @@ class Records:
 
     def write_json(self, name: str, data: Any) -> None:
         tmp = self.dir / (name + ".tmp")
-        tmp.write_text(json.dumps(_plain(data), ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.write_text(json.dumps(_plain(data), ensure_ascii=False, indent=1), **TEXT)
         os.replace(tmp, self.dir / name)
 
     def write_text(self, name: str, text: str) -> None:
-        (self.dir / name).write_text(text, encoding="utf-8")
+        (self.dir / name).write_text(text, **TEXT)
 
     def close(self) -> None:
         with self._lock:

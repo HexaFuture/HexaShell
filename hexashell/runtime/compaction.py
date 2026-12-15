@@ -82,7 +82,7 @@ THINKING = ("thinking", "redacted_thinking")
 # -- the count ---------------------------------------------------------------------------------------------
 def text_tokens(text: str | None) -> int:
     """Codex's approx_token_count: a token per 4 bytes of UTF-8, rounded up."""
-    return (len((text or "").encode("utf-8")) + BYTES_PER_TOKEN - 1) // BYTES_PER_TOKEN
+    return (len((text or "").encode("utf-8", "replace")) + BYTES_PER_TOKEN - 1) // BYTES_PER_TOKEN
 
 
 def message_tokens(message: dict[str, Any]) -> int:

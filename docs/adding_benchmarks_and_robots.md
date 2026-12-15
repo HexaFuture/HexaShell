@@ -104,11 +104,12 @@ The following holds for every adapter.
 - Objects returned to a cell must be classes of `hexashell.robot.results` or `hexashell.benches.results`
   (`_RESULT_MODULES` in `kernel/wire.py`); others cannot be restored in the sandbox. A new field goes on the existing
   class, with a default that leaves existing output unchanged.
-- The proxy imports the result modules at its top, because nothing can be imported once the sandbox is closed. LIBERO's
-  lines:
+- The worker locks itself in before it imports numpy, OpenCV and the proxy. At import a proxy can therefore read only the
+  policy environment, the system libraries and `hexashell/`, and can start no process or connection. It imports the result
+  modules at its top; LIBERO's lines:
 
   ```python
-  from ...robot import results as _perception  # noqa: F401  (loaded before the sandbox closes)
+  from ...robot import results as _perception  # noqa: F401  (the types its answers have)
   from ...robot.proxy import NotExecuted, RobotError  # noqa: F401  (the names cells catch)
   from .. import results as _results  # noqa: F401
   ```
@@ -117,7 +118,7 @@ The following holds for every adapter.
 - A host that declines a call raises `CallFailed(kind, text)` (`kernel/host.py`), where `kind` is the exception's name
   as the cell sees it: `NotFound`, `NotExecuted`, `Blocked`, `Dropped`, `ValueError`, `TypeError`, `RobotError`. When the
   episode is over it raises `Stop(text)`, which ends the running cell.
-- The sandbox can read the whole `hexashell/` folder (`read_only` in `kernel/worker.py`). Ground truth, task solutions
+- The sandbox can read the whole `hexashell/` folder (`main` in `kernel/worker.py`). Ground truth, task solutions
   and analyses therefore stay out of it; skills are in `skills/` and reach the model only through the task card.
 
 ## 3. Settle the protocol first

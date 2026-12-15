@@ -47,7 +47,7 @@ def test_compact_at():
 
 
 def test_token_estimates():
-    assert [compaction.text_tokens(t) for t in ("", None, "abcd", "abcde", "é")] == [0, 0, 1, 2, 1]
+    assert [compaction.text_tokens(t) for t in ("", None, "abcd", "abcde", "é", "\ud800")] == [0, 0, 1, 2, 1, 1]
     pictures = {"role": "user", "content": [{"type": "text", "text": "abcd"},
                                             {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,xx"}}]}
     assert compaction.message_tokens(pictures) == 1 + compaction.PICTURE_TOKENS

@@ -149,7 +149,8 @@ class Gateway:
 
         Raises :class:`GatewayError` when the request cannot succeed (or time / retries ran out).
         """
-        payload = json.dumps(self.body(messages, tools, tool_choice), ensure_ascii=False).encode("utf-8")
+        # "replace": half a surrogate pair (a model can write one) is nothing that UTF-8 can hold
+        payload = json.dumps(self.body(messages, tools, tool_choice), ensure_ascii=False).encode("utf-8", "replace")
         failures = 0
         limited = 0
         broke = 0

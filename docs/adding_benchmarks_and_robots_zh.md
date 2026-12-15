@@ -97,10 +97,11 @@
   `return self._call(name, args, kwargs)`。方法的 docstring 就是模型通过 `help(robot.goto)` 看到的说明，和提示词同样重要。
 - 返回给 cell 的结果对象只能是 `hexashell.robot.results` 或 `hexashell.benches.results` 里的类（`kernel/wire.py` 的
   `_RESULT_MODULES`），其他类在沙箱里无法还原。需要新字段时加在原类上，并给一个不改变现有输出的默认值。
-- proxy 模块开头要 import 结果模块，因为沙箱关闭后就无法再 import。LIBERO 的写法：
+- worker 先上锁，再 import numpy、OpenCV 和 proxy 模块。因此 proxy 在 import 时只能读策略环境、系统库和 `hexashell/` 里的文件，
+  不能起进程或联网。proxy 模块开头 import 结果模块，LIBERO 的写法：
 
   ```python
-  from ...robot import results as _perception  # noqa: F401  (loaded before the sandbox closes)
+  from ...robot import results as _perception  # noqa: F401  (the types its answers have)
   from ...robot.proxy import NotExecuted, RobotError  # noqa: F401  (the names cells catch)
   from .. import results as _results  # noqa: F401
   ```
@@ -108,7 +109,7 @@
   异常类一律使用 `hexashell.robot.proxy` 里的，worker 从那里取。
 - host 拒绝一个调用时抛 `CallFailed(kind, text)`（`kernel/host.py`），`kind` 是 cell 里看到的异常名：`NotFound`、`NotExecuted`、
   `Blocked`、`Dropped`、`ValueError`、`TypeError`、`RobotError`。回合已经结束时抛 `Stop(text)`，当前 cell 随即停止。
-- 沙箱可以读取整个 `hexashell/` 目录（`kernel/worker.py` 的 `read_only`）。因此这里不放评测真值、任务做法或分析；技能放在 `skills/`，
+- 沙箱可以读取整个 `hexashell/` 目录（`kernel/worker.py` 的 `main`）。因此这里不放评测真值、任务做法或分析；技能放在 `skills/`，
   只经由任务卡交给模型。
 
 ## 3. 先定协议

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from ...robot import results as _perception  # noqa: F401  (loaded before the sandbox closes)
+from ...robot import results as _perception  # noqa: F401  (the types its answers have)
 from ...robot.proxy import NotExecuted, RobotError  # noqa: F401  (the names cells catch)
 from .. import results as _results  # noqa: F401
 

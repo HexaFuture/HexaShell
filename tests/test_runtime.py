@@ -311,6 +311,30 @@ def test_scripted_episode():
     shutil.rmtree(folder.parent)
 
 
+def test_text_that_utf8_cannot_hold():
+    """Half a surrogate pair in a cell's code, output or error, on a picture or in the summary: the episode goes on,
+    and the model and the records get its escape."""
+    import fakes
+
+    script = [
+        [fakes.python_call("print('a \\ud800 b')")],
+        [fakes.python_call("raise ValueError('c \\udfff d')")],
+        [fakes.python_call("x = 'e \ud800 f'")],
+        [fakes.python_call("robot.look('head', marks=[('world', (0.05, -0.05, 0.79), 'g \\ud800 h')], note='\\ud800')")],
+        [fakes.finish_call("stuck", "i \ud800 j")],
+    ]
+    folder, _, seen = _run_scripted(script)
+    result = json.loads((folder / "result.json").read_text(encoding="utf-8"))
+    assert result["end"] == "finish" and result["cells"] == 4 and not result["errors"], result
+    answers = [m["content"] for m in seen[-1] if m["role"] == "tool"]
+    assert len(list((folder / "pictures").iterdir())) == 4, answers  # three start pictures, and the one drawn on
+    assert answers[0].startswith("a \\ud800 b\n") and "ValueError: c \\udfff d" in answers[1], answers
+    cells = [json.loads(line) for line in (folder / "cells.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert len(cells) == 4 and cells[0]["output"] == "a \\ud800 b\n", cells
+    assert (folder / "cells" / "003.py").read_text(encoding="utf-8") == "x = 'e \\ud800 f'"
+    shutil.rmtree(folder.parent)
+
+
 def test_script_mode():
     script = Path(tempfile.mkdtemp(prefix="hexashell-script-")) / "capture.py"
     script.write_text("# %% pictures\nimport json\nnp.save('head.npy', robot.image('head'))\nprint(robot.state())\n"

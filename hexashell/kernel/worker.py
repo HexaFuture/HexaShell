@@ -1,7 +1,7 @@
 """The sandboxed process that runs the model's Python cells.
 
-Started by :class:`hexashell.kernel.host.Kernel` with one end of a socket pair.  It imports its
-libraries, confines itself (see :mod:`.sandbox`), then serves "exec" requests: each cell runs in
+Started by :class:`hexashell.kernel.host.Kernel` with one end of a socket pair.  It confines itself
+(see :mod:`.sandbox`), imports its libraries, then serves "exec" requests: each cell runs in
 one persistent namespace (variables survive between cells), its output is captured, and every
 ``robot.*`` call is forwarded to the host and waits for the answer.
 
@@ -26,7 +26,7 @@ from multiprocessing.connection import Connection
 from pathlib import Path
 
 from . import wire
-from .sandbox import cell_builtins, landlock, seccomp_lockdown
+from .sandbox import cell_builtins, confine
 
 OUTPUT_CAP = 200_000
 #: Address space of the worker (numpy arrays included).
@@ -103,6 +103,8 @@ class Worker:
         self.cpu_s = cpu_s
         self.cell_index = 0
         self.call_id = 0
+        self.calling = False  # between a robot call's request and its answer
+        self.held: BaseException | None = None  # what a signal would have raised there: it comes after the answer
         from ..robot.proxy import Blocked, Dropped, NotExecuted, RobotError
         from ..robot.results import NotFound
 
@@ -121,39 +123,37 @@ class Worker:
         from ..robot.proxy import Blocked, Dropped, NotExecuted, RobotError
         from ..robot.results import NotFound
 
-        # robot calls do not count against the cell's computing time, and a timer signal must not
-        # fall between a request and its answer
-        remaining, _ = signal.setitimer(signal.ITIMER_PROF, 0)
+        self.calling = True
+        remaining, _ = signal.setitimer(signal.ITIMER_PROF, 0)  # robot calls do not count as computing time
         self.call_id += 1
         call_id = self.call_id
         try:
             wire.send(self.conn, ("call", call_id, name, args, kwargs))
-            while True:
+            msg = wire.recv_trusted(self.conn)
+            while msg[0] != "stop" and msg[1] != call_id:  # an answer to a call that was given up earlier
                 msg = wire.recv_trusted(self.conn)
-                kind = msg[0]
-                if kind == "stop":
-                    raise EpisodeStopped(msg[1])
-                if kind not in ("result", "error") or msg[1] != call_id:
-                    continue  # an answer to a call that was interrupted earlier
-                if kind == "result":
-                    return msg[2]
-                _, _, etype, text = msg
-                if etype == "NotFound":
-                    raise NotFound(text)
-                if etype == "NotExecuted":
-                    raise NotExecuted(text)
-                if etype == "Blocked":
-                    raise Blocked(text)
-                if etype == "Dropped":
-                    raise Dropped(text)
-                if etype == "ValueError":
-                    raise ValueError(text)
-                if etype == "TypeError":
-                    raise TypeError(text)
-                raise RobotError(text)
         finally:
             if remaining > 0:
                 signal.setitimer(signal.ITIMER_PROF, remaining)
+            self.calling = False
+        if msg[0] == "stop":
+            raise EpisodeStopped(msg[1])
+        if self.held is not None:
+            held, self.held = self.held, None
+            raise held
+        if msg[0] == "result":
+            return msg[2]
+        _, _, etype, text = msg
+        kinds = (NotFound, NotExecuted, Blocked, Dropped, ValueError, TypeError)
+        raise {kind.__name__: kind for kind in kinds}.get(etype, RobotError)(text)
+
+    def _signalled(self, signum, frame) -> None:
+        """The host's interrupt, or the end of the cell's computing time.  (Blocking the signals would not do:
+        they may reach any thread of the process, and this is called in the main one all the same.)"""
+        exc = KeyboardInterrupt() if signum == signal.SIGINT else CellTimeout()
+        if not self.calling:
+            raise exc
+        self.held = exc
 
     # -- cells -----------------------------------------------------------------------------------
     def run_cell(self, code: str) -> tuple[str, str | None, bool]:
@@ -167,11 +167,9 @@ class Worker:
         error = None
         stopped = False
 
-        def on_cpu_limit(signum, frame):
-            raise CellTimeout()
-
-        signal.signal(signal.SIGPROF, on_cpu_limit)
-        signal.signal(signal.SIGINT, signal.default_int_handler)
+        self.held = None
+        signal.signal(signal.SIGPROF, self._signalled)
+        signal.signal(signal.SIGINT, self._signalled)
         signal.setitimer(signal.ITIMER_PROF, self.cpu_s)
         try:
             tree = ast.parse(code, filename, "exec")
@@ -239,7 +237,14 @@ def main(argv: list[str]) -> None:
     conn = Connection(fd)
     workspace.mkdir(parents=True, exist_ok=True)
     os.chdir(workspace)
-    # libraries cells may import, loaded before confinement
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (256 << 20, 256 << 20))
+    resource.setrlimit(resource.RLIMIT_AS, (MEMORY_CAP, MEMORY_CAP))
+    # before numpy and OpenCV are loaded: they start threads of their own, which get the locks this way
+    _, note = confine(sorted({sys.prefix, sys.base_prefix, sys.exec_prefix, str(root / "hexashell"),
+                              "/usr/lib", "/usr/lib64", "/lib", "/lib64", "/usr/share/zoneinfo",
+                              "/etc/ld.so.cache", "/etc/localtime", "/dev/null", "/dev/urandom"}), [str(workspace)])
+    # libraries cells may import
     import json  # noqa: F401
     import math  # noqa: F401
     import random  # noqa: F401
@@ -247,18 +252,12 @@ def main(argv: list[str]) -> None:
 
     import numpy  # noqa: F401
     try:
-        import cv2  # noqa: F401
+        import cv2
+        cv2.setNumThreads(2)
     except Exception:  # noqa: BLE001
         pass
     from ..robot import proxy as _proxy, results  # noqa: F401
     importlib.import_module(proxy)  # the benchmark's robot, and the result types it returns
-
-    resource.setrlimit(resource.RLIMIT_FSIZE, (256 << 20, 256 << 20))
-    resource.setrlimit(resource.RLIMIT_AS, (MEMORY_CAP, MEMORY_CAP))
-    resource.setrlimit(resource.RLIMIT_NPROC, (resource.getrlimit(resource.RLIMIT_NPROC)[0],) * 2)
-    read_only = sorted({sys.prefix, sys.base_prefix, sys.exec_prefix, str(root / "hexashell"),
-                        "/usr", "/lib", "/lib64", "/etc", "/dev/null", "/dev/urandom"})
-    note = landlock(read_only, [str(workspace)]) + "; " + seccomp_lockdown()
     Worker(conn, workspace, cpu_s, note, proxy).serve()
 
 

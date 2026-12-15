@@ -160,6 +160,18 @@ BUSY = json.dumps({"error": {"type": "api_error", "message": "Timed out waiting 
                              "code": "connection_pool_timeout"}}).encode()
 
 
+def test_a_request_holds_text_that_utf8_cannot():
+    """Half a surrogate pair in the conversation must not end the episode: the request is sent without it."""
+    gate = FakeGateway()
+    gate.script = [(200, JSON, WHOLE)]
+    try:
+        gateway = llm.Gateway(gate.url, "key", "model", stream=False)
+        gateway.ask([{"role": "assistant", "content": "é \ud800 b"}], [], deadline=time.monotonic() + 20)
+        assert gate.bodies[0]["messages"] == [{"role": "assistant", "content": "é ? b"}]
+    finally:
+        gate.close()
+
+
 def test_a_long_run_of_busy_504s_is_waited_out(monkeypatch):
     """A busy gateway's 504 comes in runs; 15 in a row are waited out (the earlier limit was 10)."""
     monkeypatch.setattr(llm, "RETRY_PAUSE", (0.01, 1.0, 0.01))
