@@ -101,9 +101,11 @@ The following holds for every adapter.
 - `session.proxy` must be a module of the package `hexashell.` (checked by `kernel/host.py`). Its `Robot(call)` only
   forwards; every method is `return self._call(name, args, kwargs)`. A method's docstring is what the model reads with
   `help(robot.goto)`, and matters as much as the prompt.
-- Objects returned to a cell must be classes of `hexashell.robot.results` or `hexashell.benches.results`
-  (`_RESULT_MODULES` in `kernel/wire.py`); others cannot be restored in the sandbox. A new field goes on the existing
-  class, with a default that leaves existing output unchanged.
+- Objects returned to a cell are classes of `hexashell.robot.results` or `hexashell.benches.results`, because a cell hands
+  results on to later calls (a point, an outline, a dry run) and the host takes only plain values, arrays of numbers and
+  the classes of these two modules (`kernel/wire.py`). Passing any other object raises `TypeError` in the cell; a subclass
+  defined elsewhere goes back as its parent class from these modules. Fields hold only values of these types, too. A new
+  field goes on the existing class, with a default that leaves existing output unchanged.
 - The worker locks itself in before it imports numpy, OpenCV and the proxy. At import a proxy can therefore read only the
   policy environment, the system libraries and `hexashell/`, and can start no process or connection. It imports the result
   modules at its top; LIBERO's lines:

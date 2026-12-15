@@ -95,8 +95,10 @@
 
 - `session.proxy` 必须是 `hexashell.` 包里的模块（`kernel/host.py` 会检查）。它的 `Robot(call)` 只做转发，每个方法都是
   `return self._call(name, args, kwargs)`。方法的 docstring 就是模型通过 `help(robot.goto)` 看到的说明，和提示词同样重要。
-- 返回给 cell 的结果对象只能是 `hexashell.robot.results` 或 `hexashell.benches.results` 里的类（`kernel/wire.py` 的
-  `_RESULT_MODULES`），其他类在沙箱里无法还原。需要新字段时加在原类上，并给一个不改变现有输出的默认值。
+- 返回给 cell 的结果对象用 `hexashell.robot.results` 或 `hexashell.benches.results` 里的类，因为 cell 会把结果传给后面的调用
+  （一个点、一个轮廓、一次 dry run），而 host 只收普通值、数字数组和这两个模块里的类（`kernel/wire.py`）。传别的对象，cell 里报
+  `TypeError`；别处定义的子类按它在这两个模块里的父类传回。字段里也只放这些类型的值。需要新字段时加在原类上，并给一个不改变
+  现有输出的默认值。
 - worker 先上锁，再 import numpy、OpenCV 和 proxy 模块。因此 proxy 在 import 时只能读策略环境、系统库和 `hexashell/` 里的文件，
   不能起进程或联网。proxy 模块开头 import 结果模块，LIBERO 的写法：
 

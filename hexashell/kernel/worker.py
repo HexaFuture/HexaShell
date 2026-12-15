@@ -25,7 +25,6 @@ import traceback
 from multiprocessing.connection import Connection
 from pathlib import Path
 
-from . import wire
 from .sandbox import cell_builtins, confine
 
 OUTPUT_CAP = 200_000
@@ -122,13 +121,15 @@ class Worker:
     def _rpc(self, name, args, kwargs):
         from ..robot.proxy import Blocked, Dropped, NotExecuted, RobotError
         from ..robot.results import NotFound
+        from . import wire
 
-        self.calling = True
-        remaining, _ = signal.setitimer(signal.ITIMER_PROF, 0)  # robot calls do not count as computing time
         self.call_id += 1
         call_id = self.call_id
+        request = wire.pack(("call", call_id, name, tuple(args), dict(kwargs)))  # raises for what no call takes
+        self.calling = True
+        remaining, _ = signal.setitimer(signal.ITIMER_PROF, 0)  # robot calls do not count as computing time
         try:
-            wire.send(self.conn, ("call", call_id, name, args, kwargs))
+            self.conn.send_bytes(request)
             msg = wire.recv_trusted(self.conn)
             while msg[0] != "stop" and msg[1] != call_id:  # an answer to a call that was given up earlier
                 msg = wire.recv_trusted(self.conn)
@@ -201,8 +202,10 @@ class Worker:
         return out, error, stopped
 
     def serve(self) -> None:
+        from . import wire
+
         signal.signal(signal.SIGINT, signal.SIG_IGN)  # the host interrupts cells, never the loop
-        wire.send(self.conn, ("ready", os.getpid(), self.note))
+        self.conn.send_bytes(wire.pack(("ready", os.getpid(), self.note)))
         while True:
             try:
                 msg = wire.recv_trusted(self.conn)
@@ -211,7 +214,7 @@ class Worker:
             if msg[0] == "exec":
                 t0 = time.time()
                 out, err, stopped = self.run_cell(msg[1])
-                wire.send(self.conn, ("done", out, err, stopped, time.time() - t0))
+                self.conn.send_bytes(wire.pack(("done", out, err, stopped, time.time() - t0)))
             elif msg[0] == "quit":
                 return
 
@@ -225,7 +228,7 @@ def _cell_traceback(exc: BaseException, filename: str) -> str:
         for f in frames[-6:]:
             src = f"  {f.line.strip()}" if f.line else ""
             lines.append(f"  line {f.lineno}:{src}")
-    text = str(exc)
+    text = str(exc)[:OUTPUT_CAP]
     lines.append(f"{type(exc).__name__}: {text}" if text else type(exc).__name__)
     return "\n".join(lines)
 

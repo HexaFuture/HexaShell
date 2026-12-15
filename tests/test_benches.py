@@ -377,10 +377,7 @@ def test_results_print():
 
 
 def test_thing_masks_for_look():
-    import io
-    import pickle
-
-    from hexashell.kernel.wire import HostUnpickler
+    from hexashell.kernel.wire import pack, unpack
 
     def mask(i, cam):
         return RR.Mask(id=i, cam=cam, label="cup", score=0.9, pixels=np.zeros((2, 2), bool), box=(0, 0, 1, 1),
@@ -395,9 +392,9 @@ def test_thing_masks_for_look():
     assert [getattr(m, "id", None) for m in RR.mask_items([a, b.masks, (mask(4, "wrist"),)])] == [1, 3, 4]
     assert RR.mask_items(None) == [] and RR.mask_items(a) == [a]
     # the worker may send a Thing's masks back to the host
-    got = HostUnpickler(io.BytesIO(pickle.dumps(a.masks + b.masks))).load()
+    got = unpack(pack(a.masks + b.masks))
     assert [m.id for m in got] == [1, 2, 3]
-    got = HostUnpickler(io.BytesIO(pickle.dumps(a))).load()
+    got = unpack(pack(a))
     assert isinstance(got.masks, RR.Views) and got.masks["right"].id == 2
 
 

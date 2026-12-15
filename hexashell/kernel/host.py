@@ -113,7 +113,7 @@ class Kernel:
         msg = wire.recv_untrusted(self.conn)
         if msg[0] != "ready":
             raise RuntimeError(f"the cell worker sent {msg[0]!r} instead of 'ready'")
-        self.sandbox_note = str(msg[2]) if len(msg) > 2 else ""
+        self.sandbox_note = msg[2]
         self.log({"kind": "worker_start", "pid": msg[1], "start": self.starts, "sandbox": self.sandbox_note})
 
     def close(self) -> None:
@@ -191,24 +191,23 @@ class Kernel:
                 return CellResult("", f"SandboxError: the cell sent something the host does not accept ({exc}); "
                                   "the Python process was restarted: all variables are lost.",
                                   restarted=True, elapsed=time.monotonic() - t0, calls=calls)
-            kind = msg[0] if isinstance(msg, tuple) and msg else None
-            if kind == "done":
+            if msg[0] == "done":
                 _, out, err, stopped, elapsed = msg
                 if why and err and err.startswith("Interrupted"):
                     err = f"Interrupted: {why}"
                 return CellResult(_text(out), None if err is None else _text(err),
                                   stopped=bool(stopped) or stop_reason is not None, restarted=restarted,
                                   elapsed=time.monotonic() - t0, calls=calls)
-            if kind != "call" or len(msg) != 5:
+            if msg[0] != "call":
                 continue
             _, call_id, name, args, kwargs = msg
             if stop_reason is not None:
                 wire.send(self.conn, ("stop", stop_reason))
                 continue
             t_call = time.monotonic()
-            record = {"name": str(name), "t": round(t_call - t0, 3), "args": brief(args, kwargs)}
+            record = {"name": name, "t": round(t_call - t0, 3), "args": brief(args, kwargs)}
             try:
-                value = self.dispatch(str(name), tuple(args), dict(kwargs))
+                value = self.dispatch(name, args, kwargs)
                 wire.send(self.conn, ("result", call_id, value))
             except Stop as exc:
                 stop_reason = str(exc) or "the episode is over"

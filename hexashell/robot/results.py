@@ -1,8 +1,8 @@
 """Result types the ``robot.*`` calls return.
 
-They are plain data (they cross the process boundary between the host and the sandboxed worker
-by pickle) and they print as one compact line or a few: the model mostly reads what is printed,
-so the important facts come first and warnings lead.
+They are plain data (they cross between the host and the sandboxed worker, and back when a cell hands
+one to a later call: :mod:`hexashell.kernel.wire`) and they print as one compact line or a few: the model
+mostly reads what is printed, so the important facts come first and warnings lead.
 """
 
 from __future__ import annotations
