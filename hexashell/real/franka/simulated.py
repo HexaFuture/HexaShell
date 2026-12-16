@@ -14,6 +14,7 @@ import numpy as np
 from ..urai.capsules import Capsule, capsule_hit, pixel_rays
 from .arm import HAND_OPENING_M, READY_Q, TIP_PAST_TCP_M, TOOL_LENGTH_M, Fr3
 from .cameras import Picture
+from .driver import RobotFault, planned_joint_speed
 from .planner import TimedPath
 from .rig import CameraMount, Rig
 
@@ -41,6 +42,7 @@ class SimulatedDriver:
         self.mode = "sim"
         self.arm = arm
         self.q = np.array(READY_Q, float)
+        self.joint_speed_rad_s = planned_joint_speed(Rig.dynamics_factor)  # as on the robot with the rig's default
         self.max_width_m = HAND_OPENING_M
         self.width_m = HAND_OPENING_M
         self.time_scale = float(time_scale)
@@ -69,8 +71,6 @@ class SimulatedDriver:
                 self.block = self.arm.tcp(q)[:3, 3] + self.held_offset
 
     def follow(self, path: TimedPath, cancel: threading.Event) -> None:
-        from .driver import RobotFault
-
         if self.fault:
             raise RobotFault(self.fault)
         for i in range(1, len(path.q)):

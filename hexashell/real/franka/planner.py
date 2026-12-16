@@ -26,7 +26,8 @@ LINE_STEP_RAD = math.radians(3.0)
 LINE_JUMP_RAD = 0.25
 #: A swing's joint path is checked and followed at this many waypoints
 SWING_SAMPLES = 24
-#: Speeds the planner keeps to: the TCP's turn (rad/s) and each joint (rad/s; the first four are the larger joints)
+#: Speeds the planner keeps to: the TCP's turn (rad/s) and each joint (rad/s; the first four are the larger joints).
+#: The service lowers the joints' to what its driver can follow.
 TURN_SPEED_RAD_S = 0.6
 JOINT_SPEED_RAD_S = np.array([0.5, 0.5, 0.5, 0.5, 0.8, 0.8, 0.8])
 #: Speed up and slow down over this long at the ends of a path (s), from this share of the full speed
@@ -120,8 +121,9 @@ def goal_of(arm: Fr3, target: np.ndarray, current) -> np.ndarray:
     return solution.q
 
 
-def plan_line(arm: Fr3, current, target: np.ndarray, speed_m_s: float) -> TimedPath:
-    """A straight line of the TCP from where ``current`` puts it to ``target``."""
+def plan_line(arm: Fr3, current, target: np.ndarray, speed_m_s: float, joint_speed=JOINT_SPEED_RAD_S) -> TimedPath:
+    """A straight line of the TCP from where ``current`` puts it to ``target``; ``joint_speed`` is each joint's limit
+    (rad/s)."""
     current = np.asarray(current, float)
     start = arm.tcp(current)
     distance = float(np.linalg.norm(target[:3, 3] - start[:3, 3]))
@@ -143,10 +145,11 @@ def plan_line(arm: Fr3, current, target: np.ndarray, speed_m_s: float) -> TimedP
             raise Refusal(f"the straight line passes a singularity {where}")
         q = solution.q
         out.append(q)
-    return time_path(arm, np.array(out), speed_m_s, "line")
+    return time_path(arm, np.array(out), speed_m_s, joint_speed, "line")
 
 
-def plan_joints(arm: Fr3, current, goal, speed_m_s: float, kind: str = "swing") -> TimedPath:
+def plan_joints(arm: Fr3, current, goal, speed_m_s: float, joint_speed=JOINT_SPEED_RAD_S, *,
+                kind: str = "swing") -> TimedPath:
     """The joints interpolated directly from ``current`` to ``goal``."""
     current, goal = np.asarray(current, float), np.asarray(goal, float)
     out = [current + (goal - current) * (i / SWING_SAMPLES) for i in range(SWING_SAMPLES + 1)]
@@ -154,17 +157,17 @@ def plan_joints(arm: Fr3, current, goal, speed_m_s: float, kind: str = "swing") 
         problems = arm.problems(q)
         if problems:
             raise Refusal(f"a joint swing would put {problems[0]} {100 * i / SWING_SAMPLES:.0f}% of the way")
-    return time_path(arm, np.array(out), speed_m_s, kind)
+    return time_path(arm, np.array(out), speed_m_s, joint_speed, kind)
 
 
-def time_path(arm: Fr3, q: np.ndarray, speed_m_s: float, kind: str) -> TimedPath:
+def time_path(arm: Fr3, q: np.ndarray, speed_m_s: float, joint_speed: np.ndarray, kind: str) -> TimedPath:
     """Times for joint waypoints: each leg as long as its slowest limit needs, longer near the two ends."""
     poses = [arm.tcp(c) for c in q]
     legs = np.zeros(len(q) - 1)
     for i in range(len(legs)):
         travel = float(np.linalg.norm(poses[i + 1][:3, 3] - poses[i][:3, 3]))
         turn = angle_between(poses[i][:3, :3], poses[i + 1][:3, :3])
-        joints = float(np.max(np.abs(q[i + 1] - q[i]) / JOINT_SPEED_RAD_S))
+        joints = float(np.max(np.abs(q[i + 1] - q[i]) / joint_speed))
         legs[i] = max(travel / speed_m_s, turn / TURN_SPEED_RAD_S, joints, LEG_FLOOR_S)
     middle = np.cumsum(legs) - legs / 2
     from_end = np.minimum(middle, legs.sum() - middle)

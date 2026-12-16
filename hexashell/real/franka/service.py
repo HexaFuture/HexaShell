@@ -19,7 +19,7 @@ import numpy as np
 
 from ...geometry import homogeneous
 from ..urai.frames import rotation_rpy, rpy_of
-from .planner import Refusal, goal_of, plan_joints, plan_line
+from .planner import JOINT_SPEED_RAD_S, Refusal, goal_of, plan_joints, plan_line
 
 ARM = "arm"
 #: What a finished goto may be off by; the host's Move.ok compares with these
@@ -58,6 +58,7 @@ class FrankaService:
     def __init__(self, rig, driver, cameras: dict, *, allow_motion: bool = False):
         self.rig, self.driver, self.cameras = rig, driver, cameras
         self.arm = rig.arm()
+        self.joint_speed = np.minimum(JOINT_SPEED_RAD_S, driver.joint_speed_rad_s)
         self.allow_motion = allow_motion
         self.lock = threading.RLock()
         self.cancel_event = threading.Event()
@@ -167,16 +168,16 @@ class FrankaService:
             if primitive == "goto":
                 target = homogeneous(rotation_rpy(spec["rpy_deg"]), spec["xyz"])
                 if spec["motion"] == "line":
-                    path = plan_line(self.arm, q, target, speed)
+                    path = plan_line(self.arm, q, target, speed, self.joint_speed)
                 elif spec["motion"] == "swing":
-                    path = plan_joints(self.arm, q, goal_of(self.arm, target, q), speed)
+                    path = plan_joints(self.arm, q, goal_of(self.arm, target, q), speed, self.joint_speed)
                 else:
                     raise ValueError(f"unknown motion {spec['motion']!r}")
                 grip = [("grip", self._width(spec["opening_mm"]))] if "opening_mm" in spec else []
                 return [*grip, ("path", path)], self._path_summary(path)
             if primitive == "home":
                 goal = np.radians(spec["joints_deg"])
-                path = plan_joints(self.arm, q, goal, speed, kind="home")
+                path = plan_joints(self.arm, q, goal, speed, self.joint_speed, kind="home")
                 return [("path", path)], self._path_summary(path)
         except Refusal as exc:
             raise Conflict(str(exc)) from exc

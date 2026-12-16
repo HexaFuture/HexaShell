@@ -1,6 +1,7 @@
 """hexashell/real/franka: the FR3's kinematics against Franka's numbers, the planner's paths, the service over real
 HTTP with the kinematic simulator, whole episodes through the real client, host and sandboxed cells, and the driver's
-use of the real franky package (installed for the tests; nothing connects to a robot)."""
+use of franky: a stand-in that behaves as franky 2.0.0 does, and the real package (installed for the tests; nothing
+connects to a robot)."""
 
 from __future__ import annotations
 
@@ -15,16 +16,19 @@ import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import numpy as np
 import pytest
 
 from hexashell.geometry import angle_between
+from hexashell.real.franka import driver as franky_driver
 from hexashell.real.franka import planner, session
 from hexashell.real.franka.arm import READY_Q, Fr3, segment_distance
 from hexashell.real.franka.cameras import depth_metres
-from hexashell.real.franka.driver import RobotFault, fault_types, grip_command, joint_waypoint_motion
+from hexashell.real.franka.driver import (JOINT_SPEED_LIMIT_RAD_S, FrankyDriver, RobotFault, fault_types, grip_command,
+                                          joint_waypoint_motion, planned_joint_speed)
 from hexashell.real.franka.rig import load_rig, rig_from_dict
 from hexashell.real.franka.server import serve
 from hexashell.real.franka.service import FrankaService
@@ -209,12 +213,23 @@ def test_a_path_of_no_length_is_still_a_path():
     assert path.duration_s > 0 and np.allclose(path.q[-1], READY_Q, atol=1e-2)
 
 
+@pytest.mark.parametrize("factor", [0.05, 0.1, 0.3])
+def test_no_joint_is_planned_faster_than_the_robot_takes_it(factor):
+    arm, most = Fr3(), planned_joint_speed(factor)
+    start = planner.goal_of(arm, _down_at(0.4, -0.15, 0.25), READY_Q)
+    for path in (planner.plan_line(arm, start, _down_at(0.5, 0.15, 0.12), 0.25, most),
+                 planner.plan_joints(arm, start, READY_Q, 0.25, most)):
+        assert np.all(np.abs(np.diff(path.q, axis=0)) / np.diff(path.t)[:, None] <= most + 1e-9)
+        assert np.abs(path.dq).max() > 0 and np.all(np.abs(path.dq) <= most + 1e-9)
+
+
 # -- the service over HTTP ---------------------------------------------------------------------------------------
 @contextmanager
-def served(*, allow_motion=True, time_scale=0.02, token=None, block_xy=(0.45, 0.12)):
+def served(*, allow_motion=True, time_scale=0.02, token=None, block_xy=(0.45, 0.12), driver=None):
     rig = simulated_rig()
-    driver = SimulatedDriver(rig.arm(), time_scale=time_scale, block_xy=block_xy)
-    cameras = {name: SimulatedCamera(mount, driver) for name, mount in rig.cameras.items()}
+    scene = SimulatedDriver(rig.arm(), time_scale=time_scale, block_xy=block_xy)
+    driver = scene if driver is None else driver
+    cameras = {name: SimulatedCamera(mount, scene) for name, mount in rig.cameras.items()}
     service = FrankaService(rig, driver, cameras, allow_motion=allow_motion)
     server = serve(service, "127.0.0.1", 0, token)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -599,6 +614,262 @@ def test_opening_is_a_move_and_closing_a_grasp_that_takes_any_block():
             grip_command(arguments.pop("width_m"), 0.08, 0.08, **arguments)
 
 
+# franky 2.0.0 as its source has it (include/franky/robot.hpp, motion/waypoint_motion.hpp), without a robot
+class FrankyError(Exception):
+    pass
+
+
+class FakeRobot:
+    """franky's Robot where the driver leans on it:
+
+    - ``poll_motion`` is ``join_motion(0)``: True once the motion is over, the opposite of its docstring;
+    - ``join_motion`` raises what ended the motion, once; a motion whose end nobody collected breaks the next one;
+    - a waypoint faster than the dynamics factor allows ends the motion when its turn comes, with a plain RuntimeError;
+    - ``stop`` does nothing before the motion has begun, and ends it with an exception."""
+
+    def __init__(self, ip="", *, relative_dynamics_factor=1.0, realtime_config=None):
+        limit = np.array(JOINT_SPEED_LIMIT_RAD_S)
+        self.joint_velocity_limit = SimpleNamespace(get=lambda: limit)
+        self.most_rad_s = relative_dynamics_factor * limit
+        self.q, self.over, self.error = np.array(READY_Q), True, None
+        self.pace = 1.0  # times as fast as a real robot
+        self.stops, self.has_errors, self.lag_rad = 0, False, 0.0
+        self.begins_after_s, self.rejects, self.breaks_at, self.deaf_for = 0.0, False, None, 0
+
+    current_joint_state = property(lambda self: SimpleNamespace(position=self.q + self.lag_rad))
+    state = property(lambda self: SimpleNamespace(
+        q_d=self.q, robot_mode=SimpleNamespace(name="Idle"), current_errors=[], control_command_success_rate=1.0))
+
+    def _collect(self):
+        if self.error is not None:
+            error, self.error = self.error, None
+            raise error
+
+    def move(self, motion, asynchronous):
+        assert asynchronous and self.over
+        self._collect()
+        self.waypoints = np.array([self.q] + [q for q, _, _ in motion])
+        self.times = np.concatenate([[0.0], np.cumsum([leg_ms for _, _, leg_ms in motion])]) / 1000 / self.pace
+        fast = [i for i, (_, dq, _) in enumerate(motion) if np.any(np.abs(dq) > self.most_rad_s)]
+        self.ends_s = self.times[fast[0]] if fast else self.times[-1]
+        self.ends_with = RuntimeError("Motion planner failed with error code -100") if fast else None
+        if self.breaks_at is not None:
+            self.ends_s, self.ends_with = self.breaks_at * self.times[-1], RuntimeError("Motion planner failed, -111")
+        self.begins, self.over = time.monotonic() + self.begins_after_s, False
+
+    def _go(self):
+        if self.over:
+            return
+        now = min(max(time.monotonic() - self.begins, 0.0), self.ends_s)
+        self.q = np.array([np.interp(now, self.times, joint) for joint in self.waypoints.T])
+        if now >= self.ends_s:
+            self.over, self.error = True, self.ends_with
+
+    def join_motion(self, timeout=None):
+        end = math.inf if timeout is None else time.monotonic() + timeout
+        self._go()
+        while not self.over:
+            if time.monotonic() >= end:
+                return False
+            time.sleep(0.001)
+            self._go()
+        self._collect()
+        return True
+
+    def poll_motion(self):
+        return self.join_motion(0)
+
+    def stop(self):
+        self._go()
+        self.stops += 1
+        if self.over or time.monotonic() < self.begins:
+            if self.rejects:
+                raise FrankyError('Stop Move command rejected: command not possible in the current mode ("Idle")!')
+        elif self.stops > self.deaf_for:
+            self.over, self.error = True, FrankyError("Move command preempted!")
+
+
+class FakeHand:
+    """The hand, 80 mm open, and franky's connections to it: it ``serves`` "all", the "newest" or only the "first"."""
+
+    def __init__(self, serves="all", mute=False):
+        self.serves, self.mute, self.width, self.newest, self.aborted = serves, mute, 0.08, None, False
+
+    def connect(self, ip):
+        if self.serves == "first" and self.newest is not None:
+            raise FrankyError("the connection was closed")
+        return FakeGripper(self)
+
+
+class FakeGripper:
+    """One connection to the hand: ``stop`` on the one that a grasp runs on waits for the grasp."""
+
+    max_width = 0.08
+
+    def __init__(self, hand):
+        self.hand, self.busy = hand, False
+        hand.newest = id(self)
+
+    def __del__(self):
+        if self.hand.newest == id(self):
+            self.hand.newest = None
+
+    @property
+    def width(self):
+        if self.hand.serves == "newest" and self.hand.newest != id(self):
+            raise FrankyError("UDP receive: Timeout")
+        return self.hand.width
+
+    def grasp_async(self, width, speed, force, epsilon_inner, epsilon_outer):
+        hand, self.busy = self.hand, True
+        begun, hand.aborted, open_m = time.monotonic(), False, hand.width
+        until_shut = (open_m - width) / speed
+
+        def wait(timeout):
+            end = time.monotonic() + timeout
+            while True:
+                closed = time.monotonic() - begun
+                if not hand.mute and not hand.aborted:
+                    hand.width = open_m - speed * min(closed, until_shut)
+                if not hand.mute and (hand.aborted or closed >= until_shut):
+                    self.busy = False
+                    return True
+                if time.monotonic() >= end:
+                    return False
+                time.sleep(0.001)
+
+        def get():
+            if hand.aborted:
+                raise FrankyError("Command aborted!")
+            return True
+
+        return SimpleNamespace(wait=wait, get=get)
+
+    def stop(self):
+        end = time.monotonic() + 3.0
+        while (self.hand.mute or self.busy) and time.monotonic() < end:
+            time.sleep(0.001)
+        self.hand.aborted = not self.hand.mute
+
+
+def franky_with(monkeypatch, hand=None, **rig) -> FrankyDriver:
+    """The driver on the stand-in."""
+    franky = SimpleNamespace(
+        Exception=FrankyError, GripperException=FrankyError, Robot=FakeRobot, Gripper=(hand or FakeHand()).connect,
+        RelativeDynamicsFactor=float, RealtimeConfig=SimpleNamespace(Enforce=1, Ignore=0), Duration=int,
+        JointState=lambda q, dq: (q, dq), JointWaypoint=lambda state, minimum_time: (*state, minimum_time),
+        JointWaypointMotion=lambda waypoints, relative_dynamics_factor: waypoints)
+    monkeypatch.setitem(sys.modules, "franky", franky)
+    return FrankyDriver("192.0.2.1", **rig)
+
+
+def _short_path(driver, seconds=0.3):
+    start = driver.joints()
+    q = np.linspace(start, start + 0.2, 4)
+    return planner.TimedPath(q, np.linspace(0.0, seconds, 4), np.zeros_like(q), "swing")
+
+
+@pytest.mark.parametrize("rejects", [False, True])
+@pytest.mark.parametrize("after_s, begins_after_s", [(0.1, 0.0), (0.0, 0.1), (0.05, 0.1)])  # on the way; not yet begun
+def test_stop_stops_franky(monkeypatch, after_s, begins_after_s, rejects):
+    driver = franky_with(monkeypatch)
+    driver.robot.begins_after_s, driver.robot.rejects = begins_after_s, rejects
+    path, cancel = _short_path(driver), threading.Event()
+    threading.Timer(after_s, cancel.set).start()
+    driver.follow(path, cancel)  # no fault
+    assert driver.robot.over and driver.robot.stops
+    assert np.abs(driver.joints() - path.q[-1]).min() > 0.05  # it stopped on the way
+    driver.robot.begins_after_s = 0.0
+    following = _short_path(driver)
+    driver.follow(following, threading.Event())  # nothing of it is left for the next motion
+    assert np.allclose(driver.joints(), following.q[-1])
+
+
+def test_a_stop_is_repeated_until_the_arm_obeys(monkeypatch):
+    driver = franky_with(monkeypatch)
+    driver.robot.deaf_for = 5
+    path, cancel = _short_path(driver), threading.Event()
+    cancel.set()
+    driver.follow(path, cancel)
+    assert driver.robot.stops == 6 and driver.robot.over and np.abs(driver.joints() - path.q[-1]).min() > 0.05
+
+
+def test_what_counts_as_arrived(monkeypatch):
+    driver = franky_with(monkeypatch)
+    driver.robot.lag_rad = 0.003  # the measured joints of a real arm
+    path = _short_path(driver, 0.05)
+    driver.follow(path, threading.Event())
+    driver.robot.lag_rad = 0.0
+    driver.robot.breaks_at = 1.0  # franky's planner fails while it holds the goal
+    driver.follow(_short_path(driver, 0.05), threading.Event())
+    for breaks_at, has_errors in ((1.0, True), (0.9, False)):
+        driver.robot.breaks_at, driver.robot.has_errors = breaks_at, has_errors
+        with pytest.raises(RobotFault, match="-111"):
+            driver.follow(_short_path(driver, 0.05), threading.Event())
+    driver.robot.breaks_at = None
+    path = _short_path(driver, 0.05)
+    driver.robot.lag_rad = 0.05  # it was pushed away from where it was told to be
+    with pytest.raises(RobotFault, match="from its goal"):
+        driver.follow(path, threading.Event())
+
+
+@pytest.mark.parametrize("factor", [0.05, 0.1, 0.3])
+@pytest.mark.parametrize("motion", ["line", "swing"])
+def test_franky_takes_every_waypoint_the_service_plans(monkeypatch, factor, motion):
+    driver = franky_with(monkeypatch, dynamics_factor=factor)
+    driver.robot.pace = 50.0
+    with served(driver=driver) as (url, service, _):
+        client = _client(url)
+        for spec in (_goto(motion="swing", speed=0.25), dict(_goto(motion=motion, speed=0.25), xyz=[0.5, 0.15, 0.15])):
+            plan = client.plan(client.observe("external")["id"], {"arm": spec})
+            status = client.execute(plan)
+            assert status["execution"]["state"] == "completed", status["execution"]
+            assert np.allclose(status["arms"]["arm"]["xyz"], spec["xyz"], atol=2e-3)
+        client.close()
+
+
+def test_stop_over_http_reaches_franky(monkeypatch):
+    driver = franky_with(monkeypatch)
+    with served(driver=driver) as (url, service, _):
+        client = _client(url)
+        plan = client.plan(client.observe("external")["id"], {"arm": _goto()})
+        assert plan["duration_s"] > 2.0
+        client.request("POST", "/api/execute", {"preview_id": plan["id"]})
+        time.sleep(0.3)
+        begun = time.monotonic()
+        client.request("POST", "/api/cancel", {})
+        service.wait_idle(10)
+        assert time.monotonic() - begun < 1.0 and driver.robot.over and driver.robot.stops
+        state = client.state()
+        assert state["execution"]["state"] == "cancelled" and state["execution"]["error"] is None
+        assert np.linalg.norm(np.array(state["arms"]["arm"]["xyz"]) - (0.45, 0.0, 0.3)) > 0.02
+        client.close()
+
+
+@pytest.mark.parametrize("serves, two", [("all", True), ("newest", False), ("first", False)])
+def test_stop_reaches_the_closing_fingers(monkeypatch, capsys, serves, two):
+    driver = franky_with(monkeypatch, FakeHand(serves))
+    assert driver.gripper_width_m() == 0.08 and (driver.stopper is not driver.gripper) is two
+    assert ("one connection only" in capsys.readouterr().out) is not two
+    cancel = threading.Event()
+    threading.Timer(0.1, cancel.set).start()
+    begun = time.monotonic()
+    driver.grip(0.0, cancel)
+    if two:  # with one connection the stop waits until the grasp lets go of it: here, at its end
+        assert time.monotonic() - begun < 0.6 and driver.gripper_width_m() > 0.05
+
+
+@pytest.mark.parametrize("serves", ["all", "first"])
+def test_a_hand_that_never_answers_holds_nothing_up(monkeypatch, serves):
+    driver = franky_with(monkeypatch, FakeHand(serves, mute=True))
+    monkeypatch.setattr(franky_driver, "GRIPPER_DEADLINE_S", 0.1)
+    monkeypatch.setattr(franky_driver, "GRIPPER_STOP_S", 0.1)
+    begun = time.monotonic()
+    with pytest.raises(RobotFault, match="did not finish its grasp"):
+        driver.grip(0.0, threading.Event())
+    assert time.monotonic() - begun < 1.0
+
+
 def test_the_driver_builds_franky_motions_the_real_library_accepts():
     franky = pytest.importorskip("franky")
     arm = Fr3()
@@ -610,12 +881,12 @@ def test_the_driver_builds_franky_motions_the_real_library_accepts():
 
 def test_what_the_driver_calls_exists_on_the_real_library():
     franky = pytest.importorskip("franky")
-    for name in ("current_joint_state", "state", "has_errors", "move", "poll_motion", "join_motion", "stop",
-                 "recover_from_errors"):
+    for name in ("current_joint_state", "state", "has_errors", "move", "join_motion", "stop", "recover_from_errors",
+                 "joint_velocity_limit"):
         assert hasattr(franky.Robot, name), name
     for name in ("max_width", "width", "move_async", "grasp_async", "stop"):
         assert hasattr(franky.Gripper, name), name
-    for name in ("robot_mode", "current_errors", "control_command_success_rate"):
+    for name in ("robot_mode", "current_errors", "control_command_success_rate", "q_d"):
         assert hasattr(franky.RobotState, name), name
     assert hasattr(franky.BoolFuture, "wait") and hasattr(franky.BoolFuture, "get")
     assert {"Enforce", "Ignore"} <= set(franky.RealtimeConfig.__members__)

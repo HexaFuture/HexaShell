@@ -13,6 +13,8 @@ one pose: ``t_world_camera`` for a fixed one, ``t_flange_camera`` (fr3_link8 to 
 axes) for one on the hand.  ``t_world_base`` defaults to the identity.  ``table_z`` is measured, so it has no default.
 ``tool_length_m`` is the flange to the gripping centre and ``tip_past_tcp_m`` the centre to the finger tips: both
 depend on the fingers fitted, and a default would let the table check pass a finger that hits the table.
+``dynamics_factor`` is the share of the FR3's limits for joint speed, acceleration and jerk that a motion may use.  The
+plans keep to it: with a small one the joints, and not ``max_speed_m_s``, often set the pace.
 """
 
 from __future__ import annotations
