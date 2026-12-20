@@ -6,23 +6,43 @@
 </p>
 
 <p align="center">
-  <a href="hexashell_paper.pdf">📄 论文 PDF</a> ·
+  <a href="https://arxiv.org/pdf/2610.23479">📄 论文 PDF</a> ·
   <a href="https://hexafuture.ai">🌐 主页</a> ·
   <a href="https://github.com/HexaFuture/HexaShell">💻 项目</a>
 </p>
 
 <p align="center"><a href="README.md">English</a> · 简体中文</p>
 
-<p align="center"><img src="assets/paper-figure-1.png" alt="HexaShell 在四个仿真基准和真实机器人上的结果" width="960"></p>
+<p align="center"><img src="assets/paper-figure-1.png" alt="HexaShell 在 RoboDojo、RoboColiseum、RoboCasa365 和 RoboTwin 2.0 上的表现、共用工具及 HexaRUA-27B 训练结果" width="960"></p>
 
-<p align="center"><sub><b>HexaShell 在四个仿真基准上都超过了已发表的最好结果。</b>左：HexaShell 与各基准排行榜前三名的成功率（%）；
-每个标签给出 HexaShell 的成功率和前三名中的最好成绩。HexaShell 使用 GPT-6-Astra 并启用技能，RoboCasa365 的组合未见任务除外；
-RoboDojo 上使用 GPT-6.2-Astra，不使用技能。右：HexaShell 的组成部分和结果，未注明者均启用技能。RoboCasa365 的 79.5 中，组合未见任务
-不使用技能，因为基准的训练数据中没有这些任务的演示（这些任务也启用技能时为 85.6）；RoboColiseum 第二赛季的成绩审查中。下：在智能体赛道规则下的
-RoboDojo 成功率（%），依次为直接控制末端执行器的 GPT-6-Astra、基础模型 Qwen3.8-27B，以及经 SFT 和经 RL（GRPO）之后的
-<a href="#training">HexaModel-27B</a>。除 RoboColiseum 外，HexaShell 的结果均为自行评测；模型和协议见<a href="#results">结果</a>和<a href="hexashell_paper.pdf">论文</a>。</sub></p>
+<p align="center"><sub><b>HexaShell 在四个仿真基准上的表现。</b>左图对比 HexaShell 与各榜单中成绩最高的其他方法。RoboColiseum 采用百分制得分，其他基准采用成功率（%）。
+HexaShell 在 RoboDojo 和 RoboCasa365 上不使用技能，在 RoboColiseum 和 RoboTwin 2.0 上使用技能。
+右图展示共用工具、<a href="#results">评测结果</a>和 <a href="#training">HexaRUA-27B</a>。</sub></p>
 
 ---
+
+## 📰 新闻
+
+- 🚀 **即将发布** — 我们的 RUA 模型和技术报告。
+- 🎉 **2026-12-17** — 我们的 [HexaShell-0.5（URAI）论文](https://arxiv.org/abs/2609.39018)获 **ICLR 2027** 接收。
+- 🏆 **2026-12-14** — HexaShell 以 **54.08/100** 的总分登顶 [RoboColiseum 第二赛季排行榜](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all)，
+  领先第二名 Auriga 11.77 分（[分榜得分](#robocoliseum-eval)）。
+- 🔥 **2026-12-04** — 代码更新。新增 [Mind2Act World](#mind2act-eval) 的适配层和提示词（两台 ARX X5 机械臂，30 个任务，分为 Mind、Act
+  和 Mind2Act 三组）；其官方评测不允许使用技能，因此不使用技能。图 1、图 2、[论文](https://arxiv.org/pdf/2610.23479)和[引用](#citation)与论文的最新版本一致。
+- 🏆 **2026-11-30** — HexaShell 位列 **[RoboDojo-Agent\*](https://robodojo-benchmark.com/leaderboard#agent) 混合榜第一**，
+  官方评测得分 **89.80**，成功率 **87.52%**（不含 Open）。
+- 🔥 **2026-11-25** — 代码更新。新增适配层、提示词和技能：RoboColiseum 第一、第二赛季（智元 G2 与 G1、ARX 与 AgileX 机械臂、
+  Wuji 手），SIMPLE（宇树 G1），DexJoCo-X（Franka 机械臂与 Wuji 手），LIBERO-Pro 2.0，以及真实的 Franka FR3。新增一份
+  [指南](docs/adding_benchmarks_and_robots_zh.md)，编程智能体可以据此用一句话把 HexaShell 适配到新的基准或机器人。另附[微调后 27B 模型的结果](#training)。
+- 🏆 **2026-11-10** — HexaShell 位列 **[RoboColiseum 第一赛季排行榜](https://robocoliseum.ai/robocoliseum/leaderboard?season=season1&model_type=all)第一**，
+  总分 **98.45**（[详情](docs/more_results_zh.md#robocoliseum1)）。
+- 🔥 **2026-11-03** — HexaShell 发布：一个与任务无关的 harness，配有通用的感知与运动工具，运行于四个仿真基准和真实机器人上。
+  RoboDojo 排行榜上的上一版本 HexaShell-Preview 仍可通过分支
+  [`v1.0`](https://github.com/HexaFuture/HexaShell/tree/v1.0) 获取。
+- 🏆 **2026-11-01** — HexaShell 位列 **[RoboCasa365 排行榜](https://robocasa.ai/leaderboard.html)第一**。
+  这次[早期评测](#casa-earlier)使用任务技能和仿真器深度图，在 1,500 个回合中取得 85.6% 的成功率。
+- 🏆 **2026-10-19** — HexaShell-Preview（1.0）发布，位列 RoboDojo 排行榜第一：在 RoboDojo
+  官方评测中成功率为 46.9%，进度得分为 53.2。
 
 <a id="settings"></a>
 
@@ -35,22 +55,22 @@ HexaShell 把视觉语言模型接到机器人上：模型每一轮写一个 Pyt
 
 | 本体 | 基准或机器人 | 仿真器 | 相机 | HexaShell |
 |---|---|---|---|---|
-| **双臂** | [RoboDojo](#robodojo-eval)：两台 ARX X5 机械臂 | Isaac Sim | 头部与双腕，RGB | 成功率 **86.2%**，得分 89.0（智能体赛道规则，无技能，GPT-6.2-Astra） |
+| **双臂** | [RoboDojo](#robodojo-eval)：两台 ARX X5 机械臂 | Isaac Sim | 头部与双腕，RGB | 成功率 **93.2%**，得分 94.6（智能体赛道规则，无技能，GPT-6.3-Astra） |
 | | [RoboTwin 2.0](docs/more_results_zh.md#robotwin)：两台 ARX X5 机械臂 | SAPIEN | 头部与双腕，RGB | [结果](docs/more_results_zh.md#robotwin) |
 | | [Mind2Act World](#mind2act-eval)：两台 ARX X5 机械臂 | Isaac Sim | 头部与双腕，RGB | 按其官方评测的要求，不使用技能 |
-| **人形** | [RoboColiseum 第二赛季](#robocoliseum-eval)：智元 G2（移动底盘）、智元 G1；以及 ARX、AgileX 双臂机器人 | Genie Sim 3.6（Isaac Sim、Newton、libuipc、MuJoCo） | 头部与双腕，RGB-D | 有技能，总分 **53.4**（GPT-6.2-Astra；参赛结果审查中） |
+| **人形** | [RoboColiseum 第二赛季](#robocoliseum-eval)：智元 G2（移动底盘）、智元 G1、ARX 和 AgileX 双臂机器人 | Genie Sim 3.6（Isaac Sim、Newton、libuipc、MuJoCo） | 头部与双腕，RGB-D | **总榜第一**，得分 **54.1**（有技能，GPT-6.2-Astra） |
 | | [RoboColiseum 第一赛季](docs/more_results_zh.md#robocoliseum1)：智元 G2，双臂与腰部 | Genie Sim 3.5（Isaac Sim） | 头部与双腕，RGB-D | [结果](docs/more_results_zh.md#robocoliseum1) |
 | | [SIMPLE](#simple-eval)：宇树 G1，行走，三指手 | MuJoCo，由 Isaac Sim 渲染 | 可转动的视线相机，RGB-D | 有技能 **131/150** |
 | **单臂** | [LIBERO-Pro 2.0](docs/more_results_zh.md#liberopro2)：Franka Panda | MuJoCo | 前方与腕部，RGB | [结果](docs/more_results_zh.md#liberopro2) |
 | | [LIBERO-PRO](docs/more_results_zh.md#liberopro)：Franka Panda | MuJoCo | 前方与腕部，RGB-D | [结果](docs/more_results_zh.md#liberopro) |
-| **轮式底座机械臂** | [RoboCasa365](#robocasa-eval)：PandaOmron | MuJoCo | 左、右与腕部，RGB-D | 无技能 59.3，有技能 **85.6** |
+| **轮式底座机械臂** | [RoboCasa365](#robocasa-eval)：PandaOmron | MuJoCo | 左、右与腕部，RGB（双目估深） | 无技能 **79.2%**（GPT-6.2-Astra） |
 | **灵巧手** | [DexJoCo-X](#dexjoco-eval)：一条或两条 Franka Panda 机械臂，五指 20 关节的 Wuji 手 | MuJoCo | 场景与腕部，RGB-D | 无技能 286/300，有技能 **297/300** |
-| | [RoboColiseum 第二赛季](#robocoliseum-eval)的 `dexmanip` 榜：智元 G2 与两只 Wuji 手 | Genie Sim 3.6 | 头部与双腕，RGB-D | 同一次参赛，本榜 **42.7** |
+| | [RoboColiseum 第二赛季](#robocoliseum-eval)的 `dexmanip` 榜：智元 G2 与两只 Wuji 手 | Genie Sim 3.6 | 头部与双腕，RGB-D | 同一次参赛，本榜 **45.8** |
 | **真实机器人** | [两条 PiPER-X 机械臂](#real-robot-urai)，通过 URAI | – | 头部与双腕，RGB-D | 九个任务 **76/90**，无技能 |
 | | [Franka FR3](#real-robot-fr3) 单臂 | – | 外部与腕部，RGB-D | 五个任务 **41/50**，无技能 |
 
 <sub>除另行说明外使用 GPT-6-Astra，真实机器人上使用 Claude Opus 5.5。除 RoboColiseum 由其平台运行和评分外，均为自行评测。
-技能：每个任务一份可选的、约一页的指导。回合、协议和对比见[结果](#results)。</sub>
+技能是针对单个任务的可选指导，通常约一页。回合数、协议和对比见<a href="#results">结果</a>。</sub>
 
 ### 一句话适配到你的基准或机器人
 
@@ -73,32 +93,6 @@ HexaShell 把视觉语言模型接到机器人上：模型每一轮写一个 Pyt
 智能体会先给出这两份计划。适配计划确定任务、机器人、相机、各项上限、基准规则允许给智能体的输入、所用模板和要写的文件；
 学习计划确定哪些回合用于学习、验证和测试，分几轮，以及一轮的代价。你确认之后，它再编写适配层、测试和提示词。
 
-## 📰 新闻
-
-- 🔥 **2026-12-04** — 代码更新。新增 [Mind2Act World](#mind2act-eval) 的适配层和提示词（两台 ARX X5 机械臂，30 个任务，分为 Mind、Act
-  和 Mind2Act 三组）；其官方评测不允许使用技能，因此不使用技能。图 1、图 2、[论文](hexashell_paper.pdf)和[引用](#citation)与论文的最新版本一致。
-- 🔥 **2026-11-30** — HexaShell 位列 **[RoboDojo-Agent\*](https://robodojo-benchmark.com/leaderboard#agent) 第一**（RoboDojo 智能体赛道的排名）：
-  官方评测得分 **89.80**，成功率 **87.52%**（不含 Open 的平均）。
-- 🔥 **2026-11-25** — 代码更新。新增适配层、提示词和技能：RoboColiseum 第一、第二赛季（智元 G2 与 G1、ARX 与 AgileX 机械臂、
-  Wuji 手），SIMPLE（宇树 G1），DexJoCo-X（Franka 机械臂与 Wuji 手），LIBERO-Pro 2.0，以及真实的 Franka FR3。新增一份
-  [指南](docs/adding_benchmarks_and_robots_zh.md)，编程智能体可以据此用一句话把 HexaShell 适配到新的基准或机器人。给出智能体赛道规则下的
-  RoboDojo 结果：不使用技能，成功率 86.2%，得分 89.0。给出 [HexaModel-27B](#training)（用 harness 的回合微调的 Qwen3.8-27B）的
-  结果。图和结果与更新后的[论文](hexashell_paper.pdf)一致。
-- 🔥 **2026-11-10** — HexaShell 位列 **[RoboColiseum 第一赛季排行榜](https://robocoliseum.ai/robocoliseum/leaderboard?season=season1&model_type=all)第一**，
-  总分 98.45（[详情](docs/more_results_zh.md#robocoliseum1)）。
-- 🔥 **2026-11-03** — HexaShell 发布：一个与任务无关的 harness，配有通用的感知与运动工具，运行于四个仿真基准和真实机器人上。
-  RoboDojo 排行榜上的上一版本 HexaShell-Preview 仍可通过分支
-  [`v1.0`](https://github.com/HexaFuture/HexaShell/tree/v1.0) 获取。
-- 🔥 **2026-11-01** — HexaShell 位列 **[RoboCasa365 排行榜](https://robocasa.ai/leaderboard.html)第一**，总分 85.6
-  （atomic 91.1%，composite seen 85.0%，composite unseen 80.0%），领先于 Awomo-0.5I（64.4）、minionx（62.6）和
-  Awomo-0.5V（62.5）。它是该榜的智能体（agentic）类条目；该结果是我们在 pretrain50 划分上对 50 个任务、每个任务
-  30 个测试种子的自行评测，并非 RoboCasa 的官方协议（[详情](#casa-pretrain50)）。
-
-  <p align="center"><img src="assets/Robocasa_leaderboard.png" alt="RoboCasa365 排行榜，2026 年 11 月 1 日" width="820"></p>
-
-- **2026-10-19** — HexaShell-Preview（1.0）发布，位列 RoboDojo 排行榜第一：在 RoboDojo
-  官方评测中成功率为 46.9%，进度得分为 53.2。
-
 ## 🧩 概述
 
 基于视觉语言模型（VLM）的智能体已经能够通过编写代码来控制机器人。其中最强的系统要经过多轮试错，为每个任务编写代码。这类代码
@@ -113,25 +107,21 @@ API、智能体循环和沙箱为所有任务共享。模型每一轮写一个 P
   使用者来设计：每个动作在消耗步数之前都可以先试运行（dry run）检查，返回结果先报告问题，报错会说明应当改什么。观察和思考不消耗
   步数。在 420 个 RoboDojo 回合的配对消融中，当模型无法把像素变成三维位置时，无论有没有 SAM 3 的轮廓，成功率都从 67.8% 降到约
   41%。
-- **一个 harness，多种设置。** 同一套 API、循环和沙箱运行于[上表](#settings)中的基准和机器人。在论文的六个设置（四个仿真基准，
-  两类真实机器人）中，一个适配层为 350 到 3,000 行代码。使用 GPT-6-Astra、不使用技能时，HexaShell 在 RoboCasa365 上达到 59.3%；
-  在智能体赛道不允许技能的 RoboDojo 上，使用 GPT-6-Astra 达到 74.0%（RoboDojo 团队的智能体使用
-  同一模型为 20.4%），使用 GPT-6.2-Astra 达到 86.2%。在真实机器人上，它在 14 个任务的 140 个回合中成功 117 个。
-- **用简短的技能补足通用工具给不出的内容**：指令中没有明说的成功条件、只有接触才能得知的参数、步骤的顺序。使用技能后，HexaShell
-  在 RoboCasa365 上达到 85.6%，高于我们所知的排行榜和已发表的最好结果。在 RoboDojo 上仅技能不同的两次较早的运行中，1,020 个回合里有
-  234 个只在有技能时成功，37 个只在无技能时成功。
-- **从 harness 中学习的开放模型。** 由于各个设置共用同一套 API，三个基准的成功回合可以合成一个训练集。用它微调 Qwen3.8-27B 得到
-  [HexaModel-27B](#training)。
+- **一个 harness，多种设置。** 不使用技能时，HexaShell 在 RoboDojo 智能体赛道规则下的成功率为 93.2%（GPT-6.3-Astra），
+  在 RoboCasa365 上为 79.2%（GPT-6.2-Astra）。在真实机器人上，Claude Opus 5.5 在 14 个任务的 140 个回合中成功 117 个。
+- **任务技能**可以说明成功条件、通过接触才能确定的参数或操作顺序。启用技能后，HexaShell 在 RoboColiseum 第二赛季获得 54.1 分，
+  在 RoboTwin 2.0 随机化场景中的成功率为 96.8%。
+- **从仿真中学习。** 借助共用的 API，我们用三个基准的成功轨迹训练了 [HexaRUA-27B](#training)。
+  仅使用仿真轨迹进行监督微调后，模型在 30 个真机回合中成功 21 个。
 - **与 HexaShell-TaskTools 的对比**（1.0，分支 `v1.0`，在 RoboDojo 排行榜上名为 HexaShell-Preview）。这是我们智能体的上一版本，
   以为每个任务编写的工具来提供任务知识：每个失败的回合之后，由一个优化智能体编写或修复该任务的工具；769 轮优化留下了 327 条任务
   命令，约 78,000 行 Python，随后冻结。冻结后重新运行，这些工具在构建它们所用的 420 个开发回合中只通过了 152 个（36%）。下表为
-  RoboDojo 智能体赛道各维度和总体的成功率以及总得分；TaskTools 一行为 RoboDojo 官方评测，HexaShell 两行为我们自己的测试：
+  RoboDojo 智能体赛道各维度和总体的成功率以及总得分。TaskTools 由 RoboDojo 官方评测，HexaShell 由我们用相同模型在公开布局上评测。
 
   | 系统 | 每个任务编写的内容 | 成功率 | 得分 | Generalization | Precision | Long-Horizon | Memory |
   |---|---|---|---|---|---|---|---|
   | HexaShell-TaskTools（1.0），GPT-6-Astra | 327 条工具命令，约 78,000 行 Python | 44.8 | 52.0 | 34.5 | 32.0 | 31.5 | 81.0 |
-  | HexaShell，GPT-6-Astra | 无 | 74.0 | 79.0 | 66.4 | 67.1 | 64.2 | 98.3 |
-  | HexaShell，GPT-6.2-Astra | 无 | **86.2** | **89.0** | **75.0** | **82.5** | **87.9** | **99.4** |
+  | HexaShell，GPT-6-Astra | 无 | **74.0** | **79.0** | **66.4** | **67.1** | **64.2** | **98.3** |
 
   在种子 0 的 420 个公开回合上，这一排序同样成立：冻结的工具通过 157 个，HexaShell（GPT-6-Astra）无技能时通过 284 个，有技能时
   通过 351 个。两个版本在循环、感知、运动和提示词上也都不同，因此这一对比说明通用工具优于为每个任务编写的工具，但不能说明哪一项
@@ -144,9 +134,8 @@ API、智能体循环和沙箱为所有任务共享。模型每一轮写一个 P
 
 <p align="center"><img src="assets/paper-figure-2.png" alt="HexaShell 的工作原理" width="960"></p>
 
-<p align="center"><sub><b>总览。</b>同一个智能体和同一套工具服务于所有设置，不同的只有适配层和提示词中对机器人的描述。每一轮，模型
-（GPT、Claude 或 Qwen 模型）写一个 Python 单元，它在沙箱中运行并调用机器人 API。API 背后由感知和运动完成工作。蓝色箭头为调用，
-绿色箭头为结果。</sub></p>
+<p align="center"><sub><b>总览。</b>每种机器人都有对应的适配层和提示词描述。每一轮，模型编写一个在沙箱中运行的 Python 单元。
+机器人 API 将像素转换为三维位置并控制机械臂运动。蓝色箭头表示调用，绿色箭头表示返回给模型的结果。</sub></p>
 
 - **模型看到什么**：系统提示词（`prompts/<设置>/`，六部分：规则、世界、API、观察、行动、检查）；任务卡，包括指令、步数预算、起始位姿和
   起始图片，RoboDojo 还附有基准对该任务的官方描述和评分，开启技能时还有该任务的技能（`skills/`）；之后是每个单元的输出和它所请求的
@@ -160,27 +149,23 @@ API、智能体循环和沙箱为所有任务共享。模型每一轮写一个 P
 
 ## 📊 结果
 
-以下为我们自行评测的成功率（%），时间为 2026 年 10 月至 11 月，除另行说明外使用 `gpt-6-astra`。无技能时不为任何任务编写任何内容；
-有技能时把该任务的一页指导加入提示词。“其他结果”为各基准排行榜上的最好成绩，或论文报告的结果，各自基于其自身的回合与协议。
+RoboColiseum 采用百分制得分，其他基准采用成功率（%）。[论文](https://arxiv.org/pdf/2610.23479)列出了各榜单上的对比方法，
+各方法的评测回合和协议可能不同。
 
 | 基准 | 回合数 | 无技能 | 有技能 | 其他结果 |
 |---|---|---|---|---|
-| [RoboDojo](https://robodojo-benchmark.com/LeaderBoard)，智能体赛道：34 个任务，种子 0–2，布局 10–19（[详情](#robodojo-eval)） | 1,020 | **86.2**，得分 **89.0**（GPT-6.2-Astra）；74.0，得分 79.0（GPT-6-Astra） | 赛道不允许 | SOLVE 75.0，得分 79.5（带星号，不参与排名）；WorldScape-R²SI 37.3，得分 45.9（参与排名的最好条目） |
-| [RoboColiseum](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all) 第二赛季（Genie Sim 3.6）：四个榜上的 50 个任务，由平台运行和评分；总分 × 100（[详情](#robocoliseum-eval)） | – | – | **53.4**（GPT-6.2-Astra；审查中，尚未列入排行榜） | FF Omnimind 27.5；GPT-6.2 Astra（baseline）27.4（排行榜） |
-| [RoboCasa365](https://robocasa.ai/leaderboard.html)：50 个任务，pretrain50 划分的测试种子 20–49（[详情](#robocasa-eval)） | 1,500 | 59.3 | **85.6** | Awomo-0.5I 64.4（排行榜） |
+| [RoboDojo](https://robodojo-benchmark.com/leaderboard#agent)，智能体赛道 34 个任务，公开布局（[详情](#robodojo-eval)） | 1,020 | **93.2**，得分 **94.6**（GPT-6.3-Astra） | 赛道不允许 | HyperBrain-RSI\* 86.1，HERON-WorldRUA 82.8 |
+| [RoboColiseum 第二赛季](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all)，四个分榜共 50 个任务（[详情](#robocoliseum-eval)） | 1,200 | – | **54.1**（GPT-6.2-Astra） | Auriga 42.3，主办方的 GPT-6.2-Astra 基线 27.4 |
+| [RoboCasa365](https://robocasa.ai/leaderboard.html)，50 个任务，`pretrain50` 种子 20–39（[详情](#casa-pretrain50)） | 1,000 | **79.2**（GPT-6.2-Astra，双目估深） | – | Cog-WM LHMM 65.2 |
 | [SIMPLE](https://github.com/physical-superintelligence-lab/SIMPLE)（宇树 G1）：五个任务，官方测试回合（[详情](#simple-eval)） | 150 | – | 官方步数上限内 **87.3**，45 秒内 94.7 | – |
 | [DexJoCo-X](https://github.com/dexjoco-x/DexJoCo-X-public)（Wuji 手）：六个任务，各取官方测试种子的前 50 个（[详情](#dexjoco-eval)） | 300 | 95.3 | **99.0** | – |
 | 真实机器人：14 个任务 × 10 个回合（[详情](#real-robots)） | 140 | **83.6**（117/140；PiPER-X 76/90，Franka FR3 41/50；Claude Opus 5.5） | – | – |
 
-- **更多结果。** RoboTwin 2.0 和 LIBERO-Pro 2.0（首图四个基准中的两个）、RoboColiseum 第一赛季以及 LIBERO-PRO 见
-  [docs/more_results_zh.md](docs/more_results_zh.md)。
-- **设置。** RoboDojo 的两次运行和 RoboCasa365 的两次运行使用推理强度 `xhigh`，其余使用 `high`。在 DexJoCo-X 上，两列只在技能上
-  不同，回合相同；在 RoboCasa365 上两列在图片窗口上也不同。
-- **除 RoboColiseum 外，以上仿真结果均不是完整的官方评测。** 我们的 RoboDojo 测试使用公开布局，每个任务 30 个回合；RoboDojo 官方
-  评测每个任务 150 个回合，布局不公开。HexaShell 的官方评测已经提交，结果将补充于此。RoboCasa365 的官方协议（每个任务 50 个回合）
-  也尚未运行。
-- 排行榜日期：RoboDojo 为 11 月 18 日，RoboCasa365 为 11 月 1 日，RoboColiseum 为 11 月 25 日（均为 2026 年）。首图中，RoboDojo 上
-  带星号的条目在智能体赛道的规则生效前测试，不参与排名；RoboTwin 2.0 上 HumanWAM-Goal 的星号表示使用 GPT Image 2.5 生成的目标图像。
+- **评测协议。** RoboColiseum 由主办方运行和评分。我们在 RoboDojo 上使用每个任务 30 个公开回合，在 RoboCasa365 上使用每个任务
+  20 个回合，两者的官方协议分别为 150 和 50 个回合。以上三个基准的推理强度为 `xhigh`。SIMPLE 和 DexJoCo-X 使用 GPT-6-Astra，推理强度为 `high`。
+- **排行榜。** 论文采用 2026 年 12 月 15 日的 RoboDojo 和 RoboCasa365 榜单，以及 12 月 17 日的 RoboColiseum 榜单。
+  RoboDojo 用星号（\*）标记只参与混合排名的条目。
+- **更多结果。** 另见 [RoboTwin 2.0、LIBERO-Pro 2.0、LIBERO-PRO 和 RoboColiseum 第一赛季](docs/more_results_zh.md)。
 
 **感知的作用。** RoboDojo 种子 2 的 420 个回合，GPT-6-Astra，`high`，无技能，从 API 和提示词中去掉若干调用（成功率为五个维度的平均，
 含 Open）：
@@ -188,27 +173,31 @@ API、智能体循环和沙箱为所有任务共享。模型每一轮写一个 P
 | 感知 | SAM 3 轮廓 | 几何调用 | 相机模型 | 成功率 | 成功数 |
 |---|:-:|:-:|:-:|---|---|
 | 完整系统 | ✓ | ✓ | ✓ | **67.8** | 278 |
-| 没有 SAM 3 和几何调用 | – | – | ✓ | 63.2 | 256 |
+| 没有 SAM 3 | – | ✓ | ✓ | 62.8 | 257 |
 | 有 SAM 3，没有几何 | ✓ | – | – | 41.8 | 169 |
 | 只有图片 | – | – | – | 40.2 | 165 |
 
 <a id="training"></a>
 
-### HexaModel-27B
+### HexaRUA-27B
 
-对模型而言，机器人 API 是所有设置共用的动作空间，因此不同基准的回合无需在机器人之间转换即可合成一个训练集。我们用 HexaShell 的
-10,698 条成功轨迹微调 Qwen3.8-27B；这些轨迹由 GPT-6-Astra 和 Claude Opus 5.5 在 RoboDojo、RoboCasa365 和 RoboTwin 2.0 的训练回合
-上运行得到，并与通用指令数据一起训练。下表为测试回合上的成功率（%），不使用技能，没有任何训练轨迹使用这些测试回合：
+我们以 Qwen3.8-27B 为基础训练了机器人智能体模型（RUA）。监督微调（SFT）使用 HexaShell 在 RoboDojo、RoboCasa365 和 RoboTwin 2.0 上的 10,698 条成功轨迹和通用指令数据，
+随后在 RoboDojo 上用组相对策略优化（GRPO）进行强化学习。下表为[论文](https://arxiv.org/pdf/2610.23479)报告的无技能成功率（%）。
 
-| 模型 | RoboDojo | RoboCasa365 | RoboTwin 2.0 |
-|---|---|---|---|
-| Qwen3.8-27B | 13.1 | 5.3 | 43.2 |
-| HexaModel-27B-Dojo（仅用 RoboDojo 训练） | 32.3 | 14.4<sup>†</sup> | 52.3<sup>†</sup> |
-| **HexaModel-27B**（用三个基准训练） | **35.7** | **20.4** | **69.2** |
+| 模型 | RoboDojo 智能体赛道 | RoboCasa365 | RoboTwin 2.0 |
+|---|---:|---:|---:|
+| Qwen3.8-27B | 16.5 | 5.3 | 43.2 |
+| HexaRUA-27B-Dojo（仅用 RoboDojo 做 SFT） | 28.1 | 14.4 | 52.3 |
+| HexaRUA-27B（三个基准做 SFT） | 31.5 | **20.4** | **69.2** |
+| HexaRUA-27B（SFT + GRPO） | **39.6** | – | – |
 
-<sub>† 训练轨迹中没有该基准的回合。RoboDojo：1,260 个回合（42 个任务，种子 0–2，布局 30–39；其中三个任务为 20–29），五个维度的平均。
-RoboCasa365：上文的 1,500 个测试回合。RoboTwin 2.0：无技能的 [750 个测试回合](docs/more_results_zh.md#robotwin)。模型权重和训练数据
-不在本仓库中。</sub>
+- **RoboDojo。** 智能体赛道覆盖 34 个任务，成功率为四个维度的平均值。模型测试集共 1,020 个回合，使用种子 0–2、布局 30–39（三个任务使用 20–29）。
+  GRPO 将进度得分从 38.0 提升到 47.1。在 SFT 和 GRPO 共有的 1,018 个回合中，167 个由失败变为成功，79 个由成功变为失败。
+- **其他基准。** 模型测试使用 RoboCasa365 的 1,500 个回合（种子 20–49）和 [RoboTwin 2.0 的 750 个回合](docs/more_results_zh.md#robotwin)。
+- **真机迁移。** 在三台双臂 PiPER-X 上测试六个任务，每个任务五次。Qwen3.8-27B 成功 **3/30**，仅用仿真轨迹微调的 HexaRUA-27B
+  成功 **21/30**，用真机轨迹微调的 HexaRUA-27B-Real 成功 **23/30**。
+
+本仓库未包含模型权重和训练数据。
 
 ## 环境要求
 
@@ -316,14 +305,15 @@ RoboCasa 的改动列在 [THIRD_PARTY_VERSIONS.md](THIRD_PARTY_VERSIONS.md) 中�
 | 单个基准回合 | `python -m hexashell.benches.run ... --set name=value` | 覆盖以上所有设置 |
 | 模型密钥 | `~/.config/hexashell/api-key` 或 `$OPENAI_API_KEY` | 设置中的 `api_key_file` 可以指定另一个文件 |
 
-deploy.yml 中是我们在智能体赛道规则下的 RoboDojo 运行所用的设置：模型 `gpt-6.2-astra`，推理强度 `xhigh`，`max_tokens` 32000，
-技能关闭，图片窗口 90/60。GPT-6-Astra 的运行只改了模型（`HEXASHELL_MODEL=gpt-6-astra`）。两次较早的 RoboDojo 运行（GPT-6-Astra）
+`deploy.yml` 中 RoboDojo 的默认模型为 `gpt-6.2-astra`，推理强度 `xhigh`，`max_tokens` 32000，技能关闭，图片窗口 90/60。
+用 `HEXASHELL_MODEL=gpt-6.3-astra` 选择论文表 1 的模型。各次运行使用的 harness 和提示词版本有所不同。两次较早的 RoboDojo 运行（GPT-6-Astra）
 使用图片窗口 20/14，任务卡中带 wiki 的评分表（`ladder: true`），一次无技能，一次有技能（`skills: true` 会加入
 `skills/robodojo/<task>.md`，如果有；本仓库不含这些技能）。
 
-benches.yml 中模型为 `gpt-6.2-astra`，推理强度为 `high`，技能关闭，图片窗口 90/60；有技能的运行用 `--set skills=yes` 打开技能，
-用 `gpt-6-astra` 报告的运行可加 `--set model=gpt-6-astra` 复现。报告的 LIBERO-Pro 2.0 运行使用这些设置和 `gpt-6-astra`；RoboCasa365 有技能的运行以及 LIBERO-PRO 和 RoboTwin 2.0 的运行使用图片窗口 20/14（`images_max=20`、`images_low=14`），
-RoboCasa365 无技能的运行使用 50/30，RoboCasa365 的两次运行都设置 `reasoning_effort=xhigh`。
+`benches.yml` 默认使用 `gpt-6.2-astra`，推理强度为 `high`，技能关闭，图片窗口 90/60。论文表 1 的 RoboCasa365 结果使用
+`--set reasoning_effort=xhigh --set max_tokens=32000`。用 `--set model=gpt-6-astra` 选择 GPT-6-Astra，用 `--set skills=yes` 开启技能。
+LIBERO-PRO 和 RoboTwin 2.0 使用图片窗口 20/14（`images_max=20`、`images_low=14`）。[早期 RoboCasa365 对比实验](#casa-earlier)
+使用推理强度 `xhigh`，有技能时图片窗口为 20/14，无技能时为 50/30。
 
 `two_hands: true` 会加上 `robot.both`，它在同一组动作中移动双臂，代价是用时取较长的那个动作（RoboDojo；在 URAI 机器人上始终可用）。
 报告的运行中它是关闭的。
@@ -380,8 +370,8 @@ bash scripts/robodojo.sh summarize
 
 `--action-type joint` 是必需的（HexaShell 发送关节目标）；检查点名称不会被使用。策略本身不需要 GPU。
 `robodojo.sh benchmark` 可以对某个种子运行全部或部分任务，也可以分布到多块 GPU 上（`--gpu-ids`；见其 `--help`）。
-每个回合都是与模型最多 100 次回复、90 分钟的对话（deploy.yml），因此完整协议（34 个任务共 5,100 个回合）代价很高，我们自己没有
-运行过。HexaShell 已提交 RoboDojo 官方评测，结果将补充于此。
+完整协议覆盖 34 个任务，共 5,100 个回合。每个回合最多 100 次模型回复、90 分钟。2026 年 11 月 30 日，HexaShell 在官方
+[RoboDojo-Agent\* 混合榜](https://robodojo-benchmark.com/leaderboard#agent)的得分为 **89.80**，成功率为 **87.52%**。
 
 ### 我们在智能体赛道规则下的测试
 
@@ -390,36 +380,25 @@ bash scripts/robodojo.sh summarize
 （`obs["extra_info"]["detailed_instruction"]`），不给出任务名和维度；系统提示词（`prompts/robodojo/`）不含检查器的容差，也不含
 只适用于单个任务的建议。
 
-我们对 34 个任务各运行 30 个公开测试回合，共 1,020 个：种子 0–2 × 每个种子的布局 10–19（Generalization 任务：该任务的布局 10–14
-加上其 `_random` 变体的布局 10–14）。被 RoboDojo 判为物理不稳定而弃用的布局换成布局号 + 20。开发（提示词、工具、技能）使用种子 0、
-布局 0–9；这些回合也属于官方协议。下表为各维度和总体的成功率以及得分，按 RoboDojo 的方式计算（四个维度的平均），与 2026 年 11 月
-18 日的智能体赛道排行榜对比：
+我们对 34 个任务各运行 30 个公开测试回合，共 **1,020 个回合**。每个种子（0–2）使用布局 10–19，Generalization 的回合中，
+标准场景与加入杂物的场景各占一半。下表对比我们的评测与 2026 年 12 月 15 日榜单中的部分条目。后四列为各维度的成功率（%）。
 
 | 方法 | 得分 | 成功率 | Generalization | Precision | Long-Horizon | Memory |
 |---|---|---|---|---|---|---|
-| SOLVE\* | 79.5 | 75.0 | 63.0 | 81.5 | 61.0 | 94.3 |
-| Q0-Preview\* | 73.2 | 67.3 | 58.7 | 58.5 | 58.5 | 93.7 |
-| Agent-as-Policy\* | 63.5 | 54.4 | 56.2 | 44.8 | 31.8 | 85.0 |
-| GO-3 Nano Preview\* | 62.0 | 56.7 | 33.7 | 76.0 | 53.5 | 63.7 |
-| SenseNova-RoboRSI\* | 57.1 | 49.2 | 48.8 | 32.0 | 52.5 | 63.3 |
-| PyRUA-Lean\* | 53.9 | 48.4 | 43.2 | 38.3 | 43.8 | 68.3 |
-| JoyAI-VL\* | 48.7 | 41.2 | 26.8 | 36.0 | 26.0 | 76.0 |
-| WorldScape-R²SI | 45.9 | 37.3 | 35.8 | 15.5 | 34.3 | 63.7 |
-| EmbodiedEvo\* | 43.4 | 36.4 | 30.8 | 16.3 | 21.8 | 76.7 |
-| PhysicalRSI\* | 38.1 | 33.0 | 15.6 | 32.5 | 37.3 | 46.6 |
+| HyperBrain-RSI\* | 89.7 | 86.1 | 79.5 | 84.3 | 82.8 | 98.0 |
+| HERON-WorldRUA | 85.9 | 82.8 | 73.5 | 79.3 | 80.5 | 98.0 |
+| PyRUA-REAL\* | 81.4 | 76.8 | 55.3 | 92.0 | 73.0 | 86.7 |
 | GPT-6-Astra 智能体（RoboDojo 团队） | 27.6 | 20.4 | 30.5 | 4.0 | 8.3 | 38.7 |
-| HexaShell-TaskTools\*（榜上名为 HexaShell-Preview） | 52.0 | 44.8 | 34.5 | 32.0 | 31.5 | 81.0 |
 | HexaShell，GPT-6-Astra | 79.0 | 74.0 | 66.4 | 67.1 | 64.2 | 98.3 |
-| **HexaShell，GPT-6.2-Astra** | **89.0** | **86.2** | **75.0** | **82.5** | **87.9** | **99.4** |
+| HexaShell，GPT-6.2-Astra | 87.6 | 84.8 | 80.3 | 82.9 | 82.1 | 93.9 |
+| **HexaShell，GPT-6.3-Astra** | **94.6** | **93.2** | **88.6** | **92.5** | **92.1** | **99.4** |
 
-<sub>\* 被 RoboDojo 标记为使用了规则所排除的输入，例如针对任务的程序或检查器条件；在规则生效前测试，不参与排名。排行榜各行为
-RoboDojo 的官方评测，布局不公开；HexaShell 的两行为我们自己在上述 1,020 个公开回合上的评测。</sub>
+<sub>\* 只参与 RoboDojo 混合排名。榜单条目使用隐藏布局，三行 HexaShell 结果均为我们在公开布局上的评测。</sub>
 
-- **成功数。** GPT-6-Astra 在 1,020 个回合中成功 731 个，GPT-6.2-Astra 在 1,019 个回合中成功 857 个：有一个回合
-  （pour_liquid_into_cup，种子 2，布局 11）因场景不稳定而未计入。在相同的 1,019 个回合上，GPT-6.2-Astra 多成功 168 个，
-  少成功 41 个。三个种子之间的标准差不到一个百分点。
-- **成功率。** RoboDojo 先对每个维度内的任务取平均，再对各维度取平均，其中 Generalization 为标准与杂物两半的平均，因此成功率与
-  成功回合的占比不同。
+- **成功率的计算。** RoboDojo 先在各维度内对任务取平均，再对四个维度取平均。Generalization 中标准场景与杂物场景权重相同。
+  按此计算，GPT-6.3-Astra 的成功率为 **93.2%**。按回合计则为 941/1,020（92.3%）。
+- **逐回合对比。** GPT-6-Astra 成功 731 个回合，GPT-6.2-Astra 成功 854 个。与 GPT-6.2-Astra 相比，GPT-6.3-Astra
+  有 122 个回合由失败变为成功，35 个由成功变为失败。GPT-6.3-Astra 同时使用了更新的 harness 和提示词。
 
 <a id="robodojo-skills"></a>
 
@@ -523,7 +502,7 @@ python eval/report.py results/demo               # 每个任务的成功、进�
 
 **第二赛季**（Genie Sim 3.6）：四个榜上的 50 个计分任务，`finemanip`（8 个任务，智元 G2）、`wbc`（8 个，G2 移动底盘）、`crsemb`
 （24 个，四种机器人：智元 G2、智元 G1、ARX 和 AgileX）和 `dexmanip`（10 个，G2 与两只 Wuji 手），运行于 Isaac Sim（45 个任务）、
-libuipc（3 个）、Newton（1 个）和 MuJoCo（1 个）。赛季仍在进行。
+libuipc（3 个）、Newton（1 个）和 MuJoCo（1 个）。
 
 ```bash
 source config/env.sh
@@ -533,36 +512,24 @@ HEXASHELL_SKILLS=1 $HEXASHELL_PYTHON -m hexashell.benches.robocoliseum.run \
 # 线上：一个任务跑完全部四个榜
 $HEXASHELL_PYTHON -m hexashell.benches.robocoliseum.challenge login
 $HEXASHELL_PYTHON -m hexashell.benches.robocoliseum.challenge submit --name <name>    # 加 --yes 才会提交
-export HEXASHELL_MODEL=gpt-6.2-astra HEXASHELL_REASONING_EFFORT=high                  # 参赛所用的模型
+export HEXASHELL_MODEL=gpt-6.2-astra HEXASHELL_REASONING_EFFORT=xhigh                 # 参赛所用的模型
 bash hexashell/benches/robocoliseum/online.sh 4 results/online_season2
 ```
 
-| 分数 × 100，2026 年 11 月 25 日 | 总分 | Dexterous Manipulation（`dexmanip`） | Precision Manipulation（`finemanip`） | Whole-Body Coordination（`wbc`） | Cross-Embodiment Transfer（`crsemb`） |
-|---|---|---|---|---|---|
-| **HexaShell**，GPT-6.2-Astra，有技能（审查中） | **53.41** | **42.66** | **68.14** | **50.96** | **51.88** |
-| FF Omnimind | 27.46 | 38.86 | 32.05 | 24.61 | 14.34 |
-| GPT-6.2 Astra（baseline） | 27.37 | 16.07 | 40.68 | 31.01 | 21.74 |
-| Xiaomi-Robotics-1 | 19.69 | 34.01 | 7.44 | 30.18 | 7.15 |
-| Claude Fable 5.2（baseline） | 18.30 | 3.73 | 33.04 | 18.42 | 17.99 |
+HexaShell 在[第二赛季排行榜](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all)位列**总榜第一**。
+主办方对 50 个任务共评测 **1,200 个回合**。下表列出总榜前五名的百分制得分，总分为四个分榜得分的平均值。
 
-我们的参赛结果由平台运行和评分（2026 年 11 月 24 日完成），正在审查，尚未列入[排行榜](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all)；其余各行为排行榜的前四个条目。
-一个榜的分数为其各任务的平均，总分为四个榜的平均。
+| 方法 | 总分 | 精细操作 | 跨本体 | 全身控制 | 灵巧操作 |
+|---|---:|---:|---:|---:|---:|
+| **HexaShell**，GPT-6.2-Astra，有技能 | **54.08** | **68.11** | **55.38** | 47.00 | 45.84 |
+| Auriga | 42.31 | 60.67 | 37.06 | **51.46** | 20.07 |
+| FF Omnimind | 27.46 | 32.05 | 14.34 | 24.61 | 38.86 |
+| GPT-6.2-Astra（主办方基线） | 27.37 | 40.68 | 21.74 | 31.01 | 16.07 |
+| Gemini 4 Neon（主办方基线） | 24.43 | 48.30 | 27.23 | 14.21 | 7.98 |
 
-供审查参赛结果（线上任务 1931）：
-
-- **代码。** 参赛回合由本仓库的代码运行：适配层 `hexashell/benches/robocoliseum/`，以及 `hexashell/` 中共享的模块。与实际运行的代码
-  相比，本次公开的代码只在注释、帮助文字、本地路径以及第二赛季用不到的部分上有差别。运行期间更新过一次与平台的连接
-  （`link.py`、`tunnel.py`），以处理某个任务上仿真器的停滞和失败的模型请求；提示词和技能没有变化。
-- **模型与预算。** GPT-6.2-Astra，推理强度 `high`，使用技能；每个回合至多 80 次回复（`wbc` 为 160 次）、240 分钟；同时运行四个回合；
-  物体轮廓来自 SAM 3。
-- **模型能看到什么。** 基准给出的指令和各步骤文字、机器人及其起始位姿、基准如何评判一个回合、各相机的图片，以及机器人 API 的调用
-  根据图片和机器人读数算出的结果；基准提供深度和标定时也会用到它们（原生运行时两者都不提供）。图片和读数来自平台仿真器发来的
-  请求，智能体不能以其他方式访问仿真器。
-- **提示词和技能**与参赛时逐字相同：`prompts/robocoliseum/`（其中有 Wuji 手和原生运行时的变体）和 `skills/robocoliseum/`。技能在实例
-  0、5 上学习，在实例 1、6 上检查（部分任务还用了我们自己的布局），每个任务所用的版本按本地测试实例的结果选定（见
-  [skills/README.md](skills/README.md)）。平台的回合可能包含技能学习时用过的实例。
-- **重跑的任务。** 平台的仿真器修复之后，主办方重置了七个任务：智元 G1 上的六个和 `wok_flip`；这些任务用相同的提示词和技能重新
-  运行，分数以第二次为准。
+[论文](https://arxiv.org/pdf/2610.23479)中的得分保留一位小数，总分为 54.1。参赛时使用 GPT-6.2-Astra（推理强度 `xhigh`）、SAM 3 和任务技能。
+仿真器提供任务指令、阶段说明、图像与机器人读数，部分任务还提供深度和标定信息。
+详见[适配层](hexashell/benches/robocoliseum/)、[提示词](prompts/robocoliseum/)、[技能](skills/robocoliseum/)和[技能选取说明](skills/README.md)。
 
 `python -m hexashell.benches.robocoliseum.batch` 在多台机器上规划、运行并汇总本地批量运行；`challenge` 还可以查看账号、配额、
 已提交的任务及其分数、失败任务的日志和公开排名。两个模块的文件开头都写有用法。请使用你自己的账号和模型密钥。
@@ -574,8 +541,8 @@ bash hexashell/benches/robocoliseum/online.sh 4 results/online_season2
 移植版不加修改地使用 RoboCasa 的厨房、任务和成功判定，通过 robosuite 的控制器驱动：50 个目标任务（18 个原子任务、
 16 个已见组合任务、16 个未见组合任务）中的 PandaOmron 机器人，三台 512 × 512 的 RGB 相机（左、右、腕部）。
 `robot.drive` 移动底座。智能体没有深度相机：深度由左右两幅图像估计（立体匹配，`hexashell/vision/stereo.py`），并换算到
-腕部相机的视角；机器人自身的像素根据关节读数由其模型绘制。本 README 中我们的结果由较早的版本得到，那时读取仿真器的深度
-相机，原子任务最多 40 次回复。
+腕部相机的视角。机器人自身的像素根据关节读数由其模型绘制。[论文主结果](#casa-pretrain50)采用双目估深，
+[早期技能对比实验](#casa-earlier)使用仿真器提供的深度图。
 
 ### 官方协议
 
@@ -618,8 +585,25 @@ python3 scripts/bench_score.py results/casa_official     # 各组成功率与加
 厨房，种子 `s` 对应厨房 `s % 50`；种子 0–9 用于学习，10–19 用于验证，20–49 用于测试。我们的
 RoboCasa365 技能（不在本仓库中）在种子 0–9 上编写，在 10–19 上检验。这些厨房都在官方划分的抽取范围内。
 
-我们的测试为 50 个任务 × 种子 20–49（每个任务 30 个回合），使用本仓库代码和提示词的一个较早版本（深度取自仿真器的深度相机，
-原子任务最多 40 次回复）和我们的技能，推理强度 `xhigh`，无技能和有技能各一次：
+#### 双目估深，无技能
+
+HexaShell 使用 GPT-6.2-Astra 测试 50 个任务，在 1,000 个回合中成功 **792 个（79.2%）**。两批测试的种子分别为 20–29 和 30–39。
+原子任务最多回复 60 次，组合任务 100 次，每个回合限时 120 分钟。两批均使用双目估深。第一批用渲染器的分割结果排除机器人自身的像素，
+第二批用机器人模型和关节读数计算遮罩。
+
+| 任务组 | 成功回合数 | 成功率 |
+|---|---:|---:|
+| 原子任务（18 个） | 304/360 | 84.4% |
+| 已见组合任务（16 个） | 229/320 | 71.6% |
+| 未见组合任务（16 个） | 259/320 | 80.9% |
+| **总体** | **792/1,000** | **79.2%** |
+
+<a id="casa-earlier"></a>
+
+#### 早期技能对比实验，使用仿真器深度图
+
+使用 GPT-6-Astra（推理强度 `xhigh`）在种子 20–49 上分别运行无技能和有技能两组实验，每组 1,500 个回合。
+早期版本从仿真器读取深度图，原子任务最多回复 40 次。两版实验的模型、代码、回复限制和图片窗口也有变化，成绩差异无法单独归因于深度来源。
 
 | 组 | 无技能 | 有技能 |
 |---|---|---|
@@ -641,60 +625,60 @@ RoboCasa365 技能（不在本仓库中）在种子 0–9 上编写，在 10–1
   取自仿真器或任务代码的内容；上面的运行没有用这一版重测。
 
 <details>
-<summary>逐任务结果（30 次中的成功数）</summary>
+<summary>两版实验逐任务成功数</summary>
 
-| 任务 | 组 | 无技能 | 有技能 |
-|---|---|---|---|
-| CloseBlenderLid | 原子 | 15 | 21 |
-| CloseFridge | 原子 | 20 | 26 |
-| CloseToasterOvenDoor | 原子 | 6 | 28 |
-| CoffeeSetupMug | 原子 | 15 | 26 |
-| NavigateKitchen | 原子 | 25 | 26 |
-| OpenCabinet | 原子 | 14 | 27 |
-| OpenDrawer | 原子 | 22 | 29 |
-| OpenStandMixerHead | 原子 | 14 | 28 |
-| PickPlaceCounterToCabinet | 原子 | 23 | 26 |
-| PickPlaceCounterToStove | 原子 | 29 | 28 |
-| PickPlaceDrawerToCounter | 原子 | 24 | 28 |
-| PickPlaceSinkToCounter | 原子 | 28 | 27 |
-| PickPlaceToasterToCounter | 原子 | 25 | 27 |
-| SlideDishwasherRack | 原子 | 24 | 28 |
-| TurnOffStove | 原子 | 27 | 28 |
-| TurnOnElectricKettle | 原子 | 28 | 30 |
-| TurnOnMicrowave | 原子 | 8 | 29 |
-| TurnOnSinkFaucet | 原子 | 7 | 30 |
-| DeliverStraw | 已见组合 | 23 | 28 |
-| GetToastedBread | 已见组合 | 25 | 25 |
-| KettleBoiling | 已见组合 | 29 | 28 |
-| LoadDishwasher | 已见组合 | 3 | 27 |
-| PackIdenticalLunches | 已见组合 | 9 | 13 |
-| PreSoakPan | 已见组合 | 6 | 30 |
-| PrepareCoffee | 已见组合 | 21 | 24 |
-| RinseSinkBasin | 已见组合 | 4 | 26 |
-| ScrubCuttingBoard | 已见组合 | 2 | 30 |
-| SearingMeat | 已见组合 | 20 | 28 |
-| SetUpCuttingStation | 已见组合 | 21 | 25 |
-| StackBowlsCabinet | 已见组合 | 29 | 28 |
-| SteamInMicrowave | 已见组合 | 10 | 17 |
-| StirVegetables | 已见组合 | 20 | 28 |
-| StoreLeftoversInBowl | 已见组合 | 20 | 25 |
-| WashLettuce | 已见组合 | 1 | 26 |
-| ArrangeBreadBasket | 未见组合 | 25 | 23 |
-| ArrangeTea | 未见组合 | 18 | 16 |
-| BreadSelection | 未见组合 | 23 | 28 |
-| CategorizeCondiments | 未见组合 | 24 | 26 |
-| CuttingToolSelection | 未见组合 | 15 | 30 |
-| GarnishPancake | 未见组合 | 14 | 27 |
-| GatherTableware | 未见组合 | 10 | 23 |
-| HeatKebabSandwich | 未见组合 | 6 | 10 |
-| MakeIceLemonade | 未见组合 | 19 | 19 |
-| PanTransfer | 未见组合 | 24 | 25 |
-| PortionHotDogs | 未见组合 | 27 | 27 |
-| RecycleBottlesByType | 未见组合 | 30 | 30 |
-| SeparateFreezerRack | 未见组合 | 3 | 18 |
-| WaffleReheat | 未见组合 | 22 | 25 |
-| WashFruitColander | 未见组合 | 9 | 30 |
-| WeighIngredients | 未见组合 | 24 | 27 |
+| 任务 | 组 | GPT-6.2-Astra，双目，无技能（共 20 次） | GPT-6-Astra，无技能（共 30 次） | GPT-6-Astra，有技能（共 30 次） |
+|---|---|---:|---:|---:|
+| CloseBlenderLid | 原子 | 15 | 15 | 21 |
+| CloseFridge | 原子 | 19 | 20 | 26 |
+| CloseToasterOvenDoor | 原子 | 17 | 6 | 28 |
+| CoffeeSetupMug | 原子 | 17 | 15 | 26 |
+| NavigateKitchen | 原子 | 19 | 25 | 26 |
+| OpenCabinet | 原子 | 20 | 14 | 27 |
+| OpenDrawer | 原子 | 17 | 22 | 29 |
+| OpenStandMixerHead | 原子 | 13 | 14 | 28 |
+| PickPlaceCounterToCabinet | 原子 | 18 | 23 | 26 |
+| PickPlaceCounterToStove | 原子 | 20 | 29 | 28 |
+| PickPlaceDrawerToCounter | 原子 | 18 | 24 | 28 |
+| PickPlaceSinkToCounter | 原子 | 20 | 28 | 27 |
+| PickPlaceToasterToCounter | 原子 | 16 | 25 | 27 |
+| SlideDishwasherRack | 原子 | 18 | 24 | 28 |
+| TurnOffStove | 原子 | 16 | 27 | 28 |
+| TurnOnElectricKettle | 原子 | 20 | 28 | 30 |
+| TurnOnMicrowave | 原子 | 13 | 8 | 29 |
+| TurnOnSinkFaucet | 原子 | 8 | 7 | 30 |
+| DeliverStraw | 已见组合 | 18 | 23 | 28 |
+| GetToastedBread | 已见组合 | 17 | 25 | 25 |
+| KettleBoiling | 已见组合 | 20 | 29 | 28 |
+| LoadDishwasher | 已见组合 | 15 | 3 | 27 |
+| PackIdenticalLunches | 已见组合 | 4 | 9 | 13 |
+| PreSoakPan | 已见组合 | 14 | 6 | 30 |
+| PrepareCoffee | 已见组合 | 19 | 21 | 24 |
+| RinseSinkBasin | 已见组合 | 7 | 4 | 26 |
+| ScrubCuttingBoard | 已见组合 | 9 | 2 | 30 |
+| SearingMeat | 已见组合 | 15 | 20 | 28 |
+| SetUpCuttingStation | 已见组合 | 17 | 21 | 25 |
+| StackBowlsCabinet | 已见组合 | 20 | 29 | 28 |
+| SteamInMicrowave | 已见组合 | 12 | 10 | 17 |
+| StirVegetables | 已见组合 | 17 | 20 | 28 |
+| StoreLeftoversInBowl | 已见组合 | 14 | 20 | 25 |
+| WashLettuce | 已见组合 | 11 | 1 | 26 |
+| ArrangeBreadBasket | 未见组合 | 19 | 25 | 23 |
+| ArrangeTea | 未见组合 | 18 | 18 | 16 |
+| BreadSelection | 未见组合 | 19 | 23 | 28 |
+| CategorizeCondiments | 未见组合 | 18 | 24 | 26 |
+| CuttingToolSelection | 未见组合 | 17 | 15 | 30 |
+| GarnishPancake | 未见组合 | 19 | 14 | 27 |
+| GatherTableware | 未见组合 | 8 | 10 | 23 |
+| HeatKebabSandwich | 未见组合 | 11 | 6 | 10 |
+| MakeIceLemonade | 未见组合 | 13 | 19 | 19 |
+| PanTransfer | 未见组合 | 20 | 24 | 25 |
+| PortionHotDogs | 未见组合 | 19 | 27 | 27 |
+| RecycleBottlesByType | 未见组合 | 20 | 30 | 30 |
+| SeparateFreezerRack | 未见组合 | 11 | 3 | 18 |
+| WaffleReheat | 未见组合 | 17 | 22 | 25 |
+| WashFruitColander | 未见组合 | 15 | 9 | 30 |
+| WeighIngredients | 未见组合 | 15 | 24 | 27 |
 
 </details>
 
@@ -952,7 +936,7 @@ python -m hexashell.real.franka --url http://127.0.0.1:7861 --task 'Put the red 
 ```bibtex
 @misc{gao2026hexashelluniversalharnessrobot,
       title={HexaShell: A Universal Harness for Robot Coding Agents in Simulation and the Real World},
-      author={Hongcheng Gao and Jianshu Zeng and Alex Zhou and Shijia Ge and Xuan Shangguan and Yazhe Wang and Yexing Wan and Zelin Zheng and Jay Zhu and Xiping Li and Di Wu and Yongli Wang and Lingyu He and Zhiqi Jia and Sihang Wu and Xiao He},
+      author={Hongcheng Gao and Jianshu Zeng and Alex Zhou and Shijia Ge and Zelin Zheng and Xuan Shangguan and Yazhe Wang and Jay Zhu and Yexing Wan and Xiping Li and Di Wu and Yongli Wang and Lingyu He and Zhiqi Jia and Sihang Wu and Xiao He},
       year={2026},
       eprint={2610.23479},
       archivePrefix={arXiv},

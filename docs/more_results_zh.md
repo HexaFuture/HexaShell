@@ -12,15 +12,14 @@ LIBERO-PRO 为自行评测；RoboColiseum 由其平台运行和评分。无技�
 | 基准 | 回合数 | 无技能 | 有技能 | 其他结果 |
 |---|---|---|---|---|
 | [RoboColiseum](https://robocoliseum.ai/robocoliseum/leaderboard?season=season1&model_type=all) 第一赛季（智元 G2，Genie Sim 3.5）：四个榜，由平台运行和评分；总分 × 100（[详情](#robocoliseum1)） | – | – | **第一**，总分 **98.45** | MXI SimWorld v0 Preview 96.56（排行榜） |
-| [RoboTwin 2.0](https://robotwin-platform.github.io/leaderboard)：50 个任务 × 15 个种子，随机化场景，未见指令（[详情](#robotwin)） | 750 | 84.9 | **96.8** | HumanWAM-Goal\* 86.5（排行榜）；OmniBrain-0 报告 90.4 |
-| [LIBERO-Pro 2.0](https://racingemperor.github.io/LIBERO-Pro2.0/leaderboard.html)：339 个测试实例，测试种子 152–161（[详情](#liberopro2)） | 3,390 | 75.6 | **90.8** | CloudRobo-WM 81.7（排行榜） |
+| [RoboTwin 2.0](https://robotwin-platform.github.io/leaderboard)：50 个任务 × 15 个种子，随机化场景，未见指令（[详情](#robotwin)） | 750 | 84.9 | **96.8** | Noe-0-Preview 87.4（排行榜）；OmniBrain-0 RSI 88.4（论文） |
+| [LIBERO-Pro 2.0](https://racingemperor.github.io/LIBERO-Pro2.0/leaderboard.html)：339 个测试实例，测试种子 152–161（[详情](#liberopro2)） | 3,390 | 75.6 | **90.8** | Fi-1-Preview 84.7（排行榜） |
 | [LIBERO-PRO](https://github.com/Zxy-MLlab/LIBERO-PRO)：156 个任务 × 10 个初始状态（[详情](#liberopro)） | 1,560 | 78.3（验证状态 10–19） | **96.7**（测试状态 20–29） | HarnessPAI 96.5；ASPIRE 使用 GPT-6-Astra 为 96.0（论文，各自的子集） |
 
 - 在 RoboTwin 2.0 和 LIBERO-Pro 2.0 上，两列只在技能上不同，回合相同；在 LIBERO-PRO 上，两列的回合也不同。
 - 在 RoboTwin 2.0 上，我们运行随机化设置，每个任务 15 个回合；官方评测有两种设置，每种设置每个任务 100 个回合。在 LIBERO-Pro 2.0
   上，我们运行了基准示例评测 30 个种子中的十个。
-- 排行榜日期：LIBERO-Pro 2.0 为 2026 年 11 月 17 日，RoboColiseum 和 RoboTwin 2.0 为 11 月 25 日。HumanWAM-Goal 的星号表示使用 GPT
-  Image 2.5 生成的目标图像。
+- RoboColiseum 第一赛季采用 2026 年 11 月 25 日的榜单，RoboTwin 2.0 采用 12 月 2 日的榜单，LIBERO-Pro 2.0 采用 12 月 17 日的榜单。
 
 <a id="robocoliseum1"></a>
 
@@ -140,26 +139,26 @@ python3 scripts/bench_score.py results/libero2_test      # 排行榜的各项分
 任务的命名为 `<suite>_t<i>_<case>`；测试任务为 spatial 的 0 和 8、object 的 1 和 8、goal 的 3 和 6、libero_10 的 5 和 8。
 `skills/liberopro2/` 中每个任务有一份技能，用于它的所有扰动。一个格子（cell）是一种扰动下的一个套件；与排行榜相同，Base 为四个
 无扰动格子的平均，Static 和 Dynamic 分别为 87 个和 80 个格子的平均，各类别为其格子的平均，Overall 为全部 167 个有扰动格子的平均
-（成功率，%；排行榜条目截至 2026 年 11 月 17 日，各自基于其自身的回合）：
+（成功率按百分比计，榜单截至 2026 年 12 月 17 日）。各方法使用各自的评测回合。Fi-1-Preview 每个测试实例运行一个回合，共 339 个回合。
 
-| | HexaShell，无技能 | HexaShell，有技能 | CloudRobo-WM | Lingbot-VA | MolmoAct2 |
+| | HexaShell，无技能 | HexaShell，有技能 | Fi-1-Preview | Noe-0-Preview | CloudRobo-WM |
 |---|---|---|---|---|---|
-| Base | 83.8 | **100.0** | 99.6 | 98.5 | – |
-| **Static** | 74.7 | **90.3** | 77.8 | 68.7 | 71.2 |
-| – Condition | 68.5 | **85.0** | 73.3 | 52.2 | 63.8 |
-| – Environment | 77.9 | **94.1** | 88.5 | 86.1 | 85.0 |
-| – Observation | 78.8 | **97.1** | 60.7 | 35.7 | 65.1 |
-| – Execution | 77.5 | **88.8** | 30.4 | 86.7 | 0.0 |
-| – Robot | 73.8 | 83.1 | 96.9 | **98.3** | 85.0 |
-| – Language | 86.2 | **100.0** | 98.8 | 97.1 | 94.6 |
-| **Dynamic** | 76.6 | **91.4** | 86.0 | 81.8 | 76.9 |
-| – Condition | 67.1 | **81.0** | 67.8 | 77.3 | 58.6 |
-| – Environment | 82.1 | **97.9** | 86.9 | 81.5 | 74.2 |
-| – Observation | 81.9 | **99.1** | 94.2 | 90.5 | 90.3 |
-| – Execution | 75.0 | 86.2 | **99.6** | 96.8 | 90.4 |
-| – Robot | 82.1 | **97.5** | 92.5 | 59.3 | 79.0 |
-| – Language | 85.0 | **100.0** | 98.8 | 96.7 | 94.2 |
-| **Overall** | 75.6 | **90.8** | 81.7 | 75.0 | 73.9 |
+| Base | 83.8 | **100.0** | **100.0** | 99.6 | 99.6 |
+| **Static** | 74.7 | **90.3** | 83.3 | 79.7 | 77.3 |
+| – Condition | 68.5 | **85.0** | 77.4 | 79.7 | 72.3 |
+| – Environment | 77.9 | **94.1** | 91.1 | 83.7 | 93.0 |
+| – Observation | 78.8 | **97.1** | 79.2 | 75.1 | 49.4 |
+| – Execution | 77.5 | **88.8** | 37.5 | 5.0 | 30.4 |
+| – Robot | 73.8 | 83.1 | **100.0** | 99.2 | 96.9 |
+| – Language | 86.2 | **100.0** | **100.0** | **100.0** | 98.8 |
+| **Dynamic** | 76.6 | **91.4** | 86.3 | 85.1 | 84.3 |
+| – Condition | 67.1 | **81.0** | 77.1 | 66.5 | 68.4 |
+| – Environment | 82.1 | **97.9** | 83.3 | 84.0 | 75.0 |
+| – Observation | 81.9 | **99.1** | 84.4 | 96.4 | 94.7 |
+| – Execution | 75.0 | 86.2 | 91.7 | 95.3 | **98.6** |
+| – Robot | 82.1 | 97.5 | **100.0** | 93.6 | 92.5 |
+| – Language | 85.0 | **100.0** | **100.0** | 99.6 | 98.8 |
+| **Overall** | 75.6 | **90.8** | 84.7 | 82.3 | 80.7 |
 
 - **成功数。** 3,390 个回合中，无技能成功 2,572 个，有技能成功 3,090 个；技能使 573 个回合由失败变为成功，55 个由成功变为失败。
   在全部 20 个测试种子上（只有有技能的版本运行过），总成功率为 90.9（6,780 个回合中成功 6,191 个）。

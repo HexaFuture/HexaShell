@@ -5,26 +5,46 @@
 </p>
 
 <p align="center">
-  <a href="hexashell_paper.pdf">📄 Paper PDF</a> ·
+  <a href="https://arxiv.org/pdf/2610.23479">📄 Paper PDF</a> ·
   <a href="https://hexafuture.ai">🌐 Homepage</a> ·
   <a href="https://github.com/HexaFuture/HexaShell">💻 Project</a>
 </p>
 
 <p align="center">English · <a href="README_zh.md">简体中文</a></p>
 
-<p align="center"><img src="assets/paper-figure-1.png" alt="HexaShell on four simulated benchmarks and real robots" width="960"></p>
+<p align="center"><img src="assets/paper-figure-1.png" alt="HexaShell results on RoboDojo, RoboColiseum, RoboCasa365 and RoboTwin 2.0, shared tools and HexaRUA-27B training results" width="960"></p>
 
-<p align="center"><sub><b>HexaShell exceeds the best published result on each of four simulated benchmarks.</b> Left:
-success rates (%) of HexaShell and of the top three leaderboard entries; each label gives HexaShell's rate and the best of
-the three. HexaShell uses GPT-6-Astra with skills, except on RoboCasa365's composite unseen tasks, and GPT-6.2-Astra
-without skills on RoboDojo. Right: its components and results, with skills unless marked. RoboCasa365's 79.5 counts the
-composite unseen tasks without skills, since the benchmark's training data has no demonstrations of them (85.6 with
-skills on these too); RoboColiseum Season II's score is under review. Bottom: RoboDojo success rates (%) of GPT-6-Astra
-with direct end-effector control, of the base model Qwen3.8-27B, and of <a href="#training">HexaModel-27B</a> after SFT
-and after RL (GRPO) under the agent track's rules. HexaShell's results are our own evaluations, except RoboColiseum's;
-models and protocols are explained in <a href="#results">Results</a> and in the <a href="hexashell_paper.pdf">paper</a>.</sub></p>
+<p align="center"><sub><b>HexaShell on four simulated benchmarks.</b> The left panel compares HexaShell with the best other
+entry on each leaderboard. RoboColiseum reports a score out of 100. The other benchmarks report success rates (%).
+HexaShell uses skills on RoboColiseum and RoboTwin 2.0 and runs without them on RoboDojo and RoboCasa365.
+The right panel shows the shared tools, <a href="#results">results</a> and <a href="#training">HexaRUA-27B</a>.</sub></p>
 
 ---
+
+## 📰 News
+
+- 🚀 **Coming soon** — Our RUA model and technical report.
+- 🎉 **2026-12-17** — Our paper on [HexaShell-0.5 (URAI)](https://arxiv.org/abs/2609.39018) was accepted at **ICLR 2027**.
+- 🏆 **2026-12-14** — HexaShell took **first place** on the [RoboColiseum Season II leaderboard](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all)
+  with **54.08/100** overall, 11.77 points ahead of Auriga ([scores by board](#robocoliseum-eval)).
+- 🔥 **2026-12-04** — Code update. An adapter and a prompt for [Mind2Act World](#mind2act-eval) (two ARX X5 arms, 30 tasks
+  in three suites: Mind, Act and Mind2Act), without skills, since its official evaluation admits none. Figures 1 and 2,
+  the [paper](https://arxiv.org/pdf/2610.23479) and the [citation](#citation) follow the latest version of the paper.
+- 🏆 **2026-11-30** — HexaShell ranked **#1 on [RoboDojo-Agent\*](https://robodojo-benchmark.com/leaderboard#agent)**,
+  the mixed ranking. The official evaluation gave it a score of **89.80** and a success rate of **87.52%** (excluding Open).
+- 🔥 **2026-11-25** — Code update. New adapters, prompts and skills: RoboColiseum Seasons I and II (AgiBot G2 and G1, ARX
+  and AgileX arms, Wuji hands), SIMPLE (Unitree G1), DexJoCo-X (Franka arms with Wuji hands), LIBERO-Pro 2.0, and a real
+  Franka FR3. A [guide](docs/adding_benchmarks_and_robots.md) with which a coding agent adapts HexaShell to a new benchmark
+  or robot with one prompt. We also added [results for our fine-tuned 27B model](#training).
+- 🏆 **2026-11-10** — HexaShell is **#1 on the [RoboColiseum Season I leaderboard](https://robocoliseum.ai/robocoliseum/leaderboard?season=season1&model_type=all)**,
+  **98.45** overall ([details](docs/more_results.md#robocoliseum1)).
+- 🔥 **2026-11-03** — HexaShell is released: one task-agnostic harness with general tools for seeing and moving, on four
+  simulated benchmarks and on real robots. The earlier version HexaShell-Preview on the RoboDojo leaderboard stays
+  available on the branch [`v1.0`](https://github.com/HexaFuture/HexaShell/tree/v1.0).
+- 🏆 **2026-11-01** — HexaShell ranked **#1 on the [RoboCasa365 leaderboard](https://robocasa.ai/leaderboard.html)**.
+  This [earlier evaluation](#casa-earlier) used task skills and simulator depth on 1,500 episodes (85.6% success).
+- 🏆 **2026-10-19** — HexaShell-Preview (1.0) is released; it reaches the top of the RoboDojo
+  leaderboard: success rate 46.9%, progress score 53.2 in RoboDojo's official evaluation.
 
 <a id="settings"></a>
 
@@ -38,23 +58,23 @@ add the calls they need. There is no trained policy and no demonstration data.
 
 | Body | Benchmark or robot | Simulator | Cameras | HexaShell |
 |---|---|---|---|---|
-| **Two arms** | [RoboDojo](#robodojo-eval): two ARX X5 arms | Isaac Sim | head and wrists, RGB | **86.2%** success, score 89.0 (agent-track rules, no skills, GPT-6.2-Astra) |
+| **Two arms** | [RoboDojo](#robodojo-eval): two ARX X5 arms | Isaac Sim | head and wrists, RGB | **93.2%** success, score 94.6 (agent-track rules, no skills, GPT-6.3-Astra) |
 | | [RoboTwin 2.0](docs/more_results.md#robotwin): two ARX X5 arms | SAPIEN | head and wrists, RGB | [results](docs/more_results.md#robotwin) |
 | | [Mind2Act World](#mind2act-eval): two ARX X5 arms | Isaac Sim | head and wrists, RGB | without skills, as its official evaluation requires |
-| **Humanoid** | [RoboColiseum Season II](#robocoliseum-eval): AgiBot G2 driving its base, AgiBot G1; also the two-arm ARX and AgileX robots | Genie Sim 3.6 (Isaac Sim, Newton, libuipc, MuJoCo) | head and wrists, RGB-D | overall **53.4** with skills (GPT-6.2-Astra; entry under review) |
+| **Humanoid** | [RoboColiseum Season II](#robocoliseum-eval): AgiBot G2 driving its base, AgiBot G1; also the two-arm ARX and AgileX robots | Genie Sim 3.6 (Isaac Sim, Newton, libuipc, MuJoCo) | head and wrists, RGB-D | **#1** overall, **54.1** with skills (GPT-6.2-Astra) |
 | | [RoboColiseum Season I](docs/more_results.md#robocoliseum1): AgiBot G2, two arms and a waist | Genie Sim 3.5 (Isaac Sim) | head and wrists, RGB-D | [results](docs/more_results.md#robocoliseum1) |
 | | [SIMPLE](#simple-eval): Unitree G1, walking, three-finger hands | MuJoCo, rendered by Isaac Sim | movable gaze camera, RGB-D | **131/150** with skills |
 | **One arm** | [LIBERO-Pro 2.0](docs/more_results.md#liberopro2): Franka Panda | MuJoCo | front and wrist, RGB | [results](docs/more_results.md#liberopro2) |
 | | [LIBERO-PRO](docs/more_results.md#liberopro): Franka Panda | MuJoCo | front and wrist, RGB-D | [results](docs/more_results.md#liberopro) |
-| **Arm on a wheeled base** | [RoboCasa365](#robocasa-eval): PandaOmron | MuJoCo | left, right and wrist, RGB-D | 59.3 without skills, **85.6** with them |
+| **Arm on a wheeled base** | [RoboCasa365](#robocasa-eval): PandaOmron | MuJoCo | left, right and wrist, RGB (stereo depth) | **79.2%** without skills (GPT-6.2-Astra) |
 | **Dexterous hands** | [DexJoCo-X](#dexjoco-eval): one or two Franka Panda arms with five-finger, 20-joint Wuji hands | MuJoCo | scene and wrists, RGB-D | 286/300 without skills, **297/300** with them |
-| | [RoboColiseum Season II](#robocoliseum-eval), `dexmanip` board: AgiBot G2 with two Wuji hands | Genie Sim 3.6 | head and wrists, RGB-D | **42.7** on this board, same entry |
+| | [RoboColiseum Season II](#robocoliseum-eval), `dexmanip` board: AgiBot G2 with two Wuji hands | Genie Sim 3.6 | head and wrists, RGB-D | **45.8** on this board, same entry |
 | **Real robots** | [Two PiPER-X arms](#real-robot-urai) through URAI | – | head and wrists, RGB-D | **76/90** over nine tasks, no skills |
 | | [Franka FR3](#real-robot-fr3), single arm | – | external and wrist, RGB-D | **41/50** over five tasks, no skills |
 
 <sub>GPT-6-Astra unless stated; Claude Opus 5.5 on the real robots. The evaluations are our own, except RoboColiseum's,
-which its platform runs and scores. Skills: an optional page of guidance per task. Episodes, protocols and comparisons are
-in [Results](#results).</sub>
+which its platform runs and scores. A skill is an optional page of guidance for a task. See <a href="#results">Results</a>
+for episode counts, protocols and comparisons.</sub>
 
 ### Adapt it to your benchmark or robot with one sentence
 
@@ -82,35 +102,6 @@ benchmark's rules let the agent be given, the template and the files; the learni
 learning, for validation and for the test, how many rounds there are, and what a round costs. After your confirmation it
 writes the adapter, its tests and the prompt.
 
-## 📰 News
-
-- 🔥 **2026-12-04** — Code update. An adapter and a prompt for [Mind2Act World](#mind2act-eval) (two ARX X5 arms, 30 tasks
-  in three suites: Mind, Act and Mind2Act), without skills, since its official evaluation admits none. Figures 1 and 2,
-  the [paper](hexashell_paper.pdf) and the [citation](#citation) follow the latest version of the paper.
-- 🔥 **2026-11-30** — HexaShell is **#1 on [RoboDojo-Agent\*](https://robodojo-benchmark.com/leaderboard#agent)**, the
-  ranking of RoboDojo's agent track: in the official evaluation it scores **89.80** with a success rate of **87.52%**
-  (average without Open).
-- 🔥 **2026-11-25** — Code update. New adapters, prompts and skills: RoboColiseum Seasons I and II (AgiBot G2 and G1, ARX
-  and AgileX arms, Wuji hands), SIMPLE (Unitree G1), DexJoCo-X (Franka arms with Wuji hands), LIBERO-Pro 2.0, and a real
-  Franka FR3. A [guide](docs/adding_benchmarks_and_robots.md) with which a coding agent adapts HexaShell to a new benchmark
-  or robot with one prompt. RoboDojo under the rules of its agent track: 86.2% success, score 89.0, without skills. The results of
-  [HexaModel-27B](#training), Qwen3.8-27B fine-tuned on episodes of the harness. Figures and results follow the updated
-  [paper](hexashell_paper.pdf).
-- 🔥 **2026-11-10** — HexaShell is **#1 on the [RoboColiseum Season I leaderboard](https://robocoliseum.ai/robocoliseum/leaderboard?season=season1&model_type=all)**,
-  96.47 overall, 98.45 after a rerun of the manipulation board ([details](docs/more_results.md#robocoliseum1)).
-- 🔥 **2026-11-03** — HexaShell is released: one task-agnostic harness with general tools for seeing and moving, on four
-  simulated benchmarks and on real robots. The earlier version HexaShell-Preview on the RoboDojo leaderboard stays
-  available on the branch [`v1.0`](https://github.com/HexaFuture/HexaShell/tree/v1.0).
-- 🔥 **2026-11-01** — HexaShell is **#1 on the [RoboCasa365 leaderboard](https://robocasa.ai/leaderboard.html)**, 85.6
-  overall (atomic 91.1%, composite seen 85.0%, composite unseen 80.0%), ahead of Awomo-0.5I (64.4), minionx (62.6)
-  and Awomo-0.5V (62.5). It is the leaderboard's agentic entry; the result is our own evaluation of the 50 tasks on
-  30 test seeds each of the pretrain50 split, not RoboCasa's official protocol ([details](#casa-pretrain50)).
-
-  <p align="center"><img src="assets/Robocasa_leaderboard.png" alt="RoboCasa365 leaderboard, 1 November 2026" width="820"></p>
-
-- **2026-10-19** — HexaShell-Preview (1.0) is released; it reaches the top of the RoboDojo
-  leaderboard: success rate 46.9%, progress score 53.2 in RoboDojo's official evaluation.
-
 ## 🧩 Overview
 
 Agents built on vision language models (VLMs) can control robots by writing code. The strongest of them write code for
@@ -128,30 +119,24 @@ the records of earlier runs and a person reviews.
   checked with a dry run before it consumes steps, results report problems first, and errors state what to change. Looking
   and thinking cost no steps. In a paired ablation on 420 RoboDojo episodes, the success rate falls from 67.8% to about 41%
   when the model has no way to turn pixels into 3-D positions, whether or not it has the outlines of SAM 3.
-- **One harness for many settings.** The same API, loop and sandbox run on the benchmarks and robots of the
-  [table above](#settings). In the six settings of the paper (four simulated benchmarks,
-  two kinds of real robot) an adapter takes 350 to 3,000 lines of code. With GPT-6-Astra and without skills, HexaShell
-  reaches 59.3% on RoboCasa365; on RoboDojo, whose agent track admits no skills, it reaches 74.0% with GPT-6-Astra, the
-  model with which the RoboDojo team's agent reaches 20.4%, and 86.2% with GPT-6.2-Astra. On real robots it succeeds in 117
-  of 140 episodes across 14 tasks.
-- **Short skills for what general tools cannot supply**: a success condition that the instruction leaves open, a parameter
-  that only contact reveals, the order of steps. With them HexaShell reaches 85.6% on RoboCasa365, above the best
-  leaderboard and published results we found. In two earlier runs on RoboDojo that differ only in the skills, 234 of 1,020
-  episodes succeed only with them and 37 only without.
-- **An open model that learns from the harness.** Because every setting shares the API, successful episodes of three
-  benchmarks form one training set. Fine-tuned on it, Qwen3.8-27B becomes [HexaModel-27B](#training).
+- **One harness for many settings.** Without skills, HexaShell reaches 93.2% success on RoboDojo under the agent
+  track's rules (GPT-6.3-Astra) and 79.2% on RoboCasa365 (GPT-6.2-Astra). On real robots, Claude Opus 5.5 completes
+  117 of 140 episodes across 14 tasks.
+- **Task skills** can describe a success condition, a parameter learned through contact or the order of steps.
+  With skills, HexaShell scores 54.1 on RoboColiseum Season II and reaches 96.8% success on RoboTwin 2.0 in randomized scenes.
+- **Learning from simulation.** The shared API lets us train [HexaRUA-27B](#training) on successful episodes from three
+  benchmarks. After supervised fine-tuning on simulated trajectories, the model completes 21 of 30 real-robot episodes.
 - **Against HexaShell-TaskTools** (1.0, branch `v1.0`, listed as HexaShell-Preview on the RoboDojo leaderboard), an earlier
   version of our agent that supplied task knowledge as tools written for each task. After each failed episode, an optimizer
   agent wrote or repaired the task's tools; its 769 rounds left 327 task commands in about 78,000 lines of Python, which
   were then frozen. Re-run after freezing, they pass only 152 of the 420 development episodes on which they were built
-  (36%). RoboDojo's agent track, success rate by dimension and overall, score overall; TaskTools' row is RoboDojo's official
-  evaluation, HexaShell's rows are our own test runs:
+  (36%). The table shows the agent track's progress score and success rates (%) overall and by dimension. RoboDojo
+  evaluated TaskTools on hidden layouts. We evaluated HexaShell on public layouts with the same model.
 
   | System | Written per task | Success rate | Score | Generalization | Precision | Long-Horizon | Memory |
   |---|---|---|---|---|---|---|---|
   | HexaShell-TaskTools (1.0), GPT-6-Astra | 327 tool commands, ~78,000 lines of Python | 44.8 | 52.0 | 34.5 | 32.0 | 31.5 | 81.0 |
-  | HexaShell, GPT-6-Astra | nothing | 74.0 | 79.0 | 66.4 | 67.1 | 64.2 | 98.3 |
-  | HexaShell, GPT-6.2-Astra | nothing | **86.2** | **89.0** | **75.0** | **82.5** | **87.9** | **99.4** |
+  | HexaShell, GPT-6-Astra | nothing | **74.0** | **79.0** | **66.4** | **67.1** | **64.2** | **98.3** |
 
   The ranking also holds on 420 public episodes of seed 0: the frozen tools pass 157, HexaShell (GPT-6-Astra) 284 without
   skills and 351 with them. The two versions also differ in the loop, perception, motion and prompt, so this shows that
@@ -165,10 +150,9 @@ earlier versions of the skills and prompts) are not included.
 
 <p align="center"><img src="assets/paper-figure-2.png" alt="How HexaShell works" width="960"></p>
 
-<p align="center"><sub><b>Overview.</b> The same agent and tools serve every setting; only the adapters and the prompt's
-description of the robot change. At each turn the model (a GPT, Claude or Qwen model) writes one Python cell, which runs
-in a sandbox and calls the robot API. Behind the API, perception and motion do the work. Blue arrows are calls, green
-arrows results.</sub></p>
+<p align="center"><sub><b>Overview.</b> Each robot has its own adapter and prompt description. At each turn the model writes a Python cell that runs in a
+sandbox. The robot API converts pixels to 3D positions and moves the arms. Blue arrows show calls and green arrows
+show results returned to the model.</sub></p>
 
 - **What the model sees**: the system prompt (`prompts/<setting>/`, six parts: rules, world, API, seeing, acting,
   checking); a task card with the instruction, the step budget, the start pose and the start pictures, on RoboDojo also
@@ -186,31 +170,25 @@ arrows results.</sub></p>
 
 ## 📊 Results
 
-Success rates (%) of our own evaluations, October–November 2026, with `gpt-6-astra` unless stated. Without skills, nothing
-is written for any task; with skills, the task's page of guidance is added to the prompt. "Other results": the best entry
-of the benchmark's leaderboard or results reported in papers, each on its own episodes and protocol.
+The table reports success rates (%) except for RoboColiseum, which reports scores out of 100. The
+[paper](https://arxiv.org/pdf/2610.23479) compares our results with leaderboard entries. Each benchmark has its own
+evaluation protocol, and the test episodes can differ between methods.
 
 | Benchmark | Episodes | Without skills | With skills | Other results |
 |---|---|---|---|---|
-| [RoboDojo](https://robodojo-benchmark.com/LeaderBoard), agent track: 34 tasks, seeds 0–2, layouts 10–19 ([details](#robodojo-eval)) | 1,020 | **86.2**, score **89.0** (GPT-6.2-Astra); 74.0, score 79.0 (GPT-6-Astra) | not admitted by the track | SOLVE 75.0, score 79.5 (starred: not ranked); WorldScape-R²SI 37.3, score 45.9 (the best ranked entry) |
-| [RoboColiseum](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all) Season II (Genie Sim 3.6): 50 tasks on four boards, run and scored by the platform; overall score × 100 ([details](#robocoliseum-eval)) | – | – | **53.4** (GPT-6.2-Astra; under review, not on the leaderboard yet) | FF Omnimind 27.5; GPT-6.2 Astra (baseline) 27.4 (leaderboard) |
-| [RoboCasa365](https://robocasa.ai/leaderboard.html): 50 tasks, test seeds 20–49 of the pretrain50 split ([details](#robocasa-eval)) | 1,500 | 59.3 | **85.6** | Awomo-0.5I 64.4 (leaderboard) |
+| [RoboDojo](https://robodojo-benchmark.com/leaderboard#agent), 34 agent-track tasks on public layouts ([details](#robodojo-eval)) | 1,020 | **93.2**, score **94.6** (GPT-6.3-Astra) | disallowed | HyperBrain-RSI\* 86.1, HERON-WorldRUA 82.8 |
+| [RoboColiseum Season II](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all), 50 tasks across four boards ([details](#robocoliseum-eval)) | 1,200 | – | **54.1** (GPT-6.2-Astra) | Auriga 42.3, organizers' GPT-6.2-Astra baseline 27.4 |
+| [RoboCasa365](https://robocasa.ai/leaderboard.html), 50 tasks, `pretrain50` seeds 20–39 ([details](#casa-pretrain50)) | 1,000 | **79.2** (GPT-6.2-Astra, stereo depth) | – | Cog-WM LHMM 65.2 |
 | [SIMPLE](https://github.com/physical-superintelligence-lab/SIMPLE) (Unitree G1): five tasks, the official test episodes ([details](#simple-eval)) | 150 | – | **87.3** within the official step limits, 94.7 within 45 s | – |
 | [DexJoCo-X](https://github.com/dexjoco-x/DexJoCo-X-public) (Wuji hands): six tasks, the first 50 official test seeds of each ([details](#dexjoco-eval)) | 300 | 95.3 | **99.0** | – |
 | Real robots: 14 tasks × 10 episodes ([details](#real-robots)) | 140 | **83.6** (117/140; PiPER-X 76/90, Franka FR3 41/50; Claude Opus 5.5) | – | – |
 
-- **More results.** RoboTwin 2.0 and LIBERO-Pro 2.0, two of the four benchmarks of the first figure, RoboColiseum Season I
-  and LIBERO-PRO are in [docs/more_results.md](docs/more_results.md).
-- **Settings.** The two RoboDojo runs and the two RoboCasa365 runs use reasoning effort `xhigh`, all others `high`. On
-  DexJoCo-X the two columns differ only in the skills and ran on the same episodes; on RoboCasa365 they also differ in the
-  picture window.
-- **None of the simulated results is a full official evaluation**, except RoboColiseum's. Our RoboDojo test uses public
-  layouts and 30 episodes per task; RoboDojo's official evaluation has 150 per task on layouts that are not public.
-  HexaShell has been submitted to it, and its result will be added here. RoboCasa365's official protocol (50 episodes per
-  task) is also still to be run.
-- Leaderboards as of 18 November 2026 (RoboDojo), 1 November (RoboCasa365) and 25 November (RoboColiseum). In the first
-  figure, RoboDojo's starred entries were tested before the rules of the agent track and are not ranked there, and the star
-  of HumanWAM-Goal on RoboTwin 2.0 marks goal images generated by GPT Image 2.5.
+- **Evaluation protocols.** RoboColiseum's organizers ran and scored the submission. Our RoboDojo test uses 30 public
+  episodes per task and our RoboCasa365 test uses 20. The official protocols use 150 and 50 respectively. These three
+  results use reasoning effort `xhigh`. SIMPLE and DexJoCo-X use GPT-6-Astra at `high`.
+- **Leaderboards.** The paper uses the 15 December 2026 standings for RoboDojo and RoboCasa365 and 17 December for
+  RoboColiseum. RoboDojo marks entries that only join the mixed ranking with an asterisk (\*).
+- **More results.** See [RoboTwin 2.0, LIBERO-Pro 2.0, LIBERO-PRO and RoboColiseum Season I](docs/more_results.md).
 
 **What perception contributes.** RoboDojo, the 420 episodes of seed 2, GPT-6-Astra at `high`, no skills, with calls removed
 from the API and from the prompt (success rate over five dimensions, with Open):
@@ -218,29 +196,36 @@ from the API and from the prompt (success rate over five dimensions, with Open):
 | Perception | SAM 3 outlines | Geometry calls | Camera models | Success rate | Successes |
 |---|:-:|:-:|:-:|---|---|
 | Full system | ✓ | ✓ | ✓ | **67.8** | 278 |
-| Without SAM 3 and geometry calls | – | – | ✓ | 63.2 | 256 |
+| Without SAM 3 | – | ✓ | ✓ | 62.8 | 257 |
 | SAM 3 without geometry | ✓ | – | – | 41.8 | 169 |
 | Pictures only | – | – | – | 40.2 | 165 |
 
 <a id="training"></a>
 
-### HexaModel-27B
+### HexaRUA-27B
 
-For a model, the robot API is an action space shared by every setting, so episodes of different benchmarks can be pooled
-into one training set without converting between robots. We fine-tuned Qwen3.8-27B on 10,698 successful trajectories of
-HexaShell, run by GPT-6-Astra and Claude Opus 5.5 on training episodes of RoboDojo, RoboCasa365 and RoboTwin 2.0, together
-with general instruction data. Success rates (%) without skills, on test episodes that no training trajectory uses:
+We trained a robot-use agent (RUA) from Qwen3.8-27B. For supervised fine-tuning (SFT), we combined 10,698 successful
+HexaShell trajectories from RoboDojo, RoboCasa365 and RoboTwin 2.0 with general instruction data. We then used group relative policy
+optimization (GRPO) on RoboDojo. The [paper](https://arxiv.org/pdf/2610.23479) reports the following success rates (%)
+without task skills.
 
-| Model | RoboDojo | RoboCasa365 | RoboTwin 2.0 |
-|---|---|---|---|
-| Qwen3.8-27B | 13.1 | 5.3 | 43.2 |
-| HexaModel-27B-Dojo (trained on RoboDojo alone) | 32.3 | 14.4<sup>†</sup> | 52.3<sup>†</sup> |
-| **HexaModel-27B** (trained on all three) | **35.7** | **20.4** | **69.2** |
+| Model | RoboDojo, agent track | RoboCasa365 | RoboTwin 2.0 |
+|---|---:|---:|---:|
+| Qwen3.8-27B | 16.5 | 5.3 | 43.2 |
+| HexaRUA-27B-Dojo (SFT on RoboDojo alone) | 28.1 | 14.4 | 52.3 |
+| HexaRUA-27B (SFT on all three) | 31.5 | **20.4** | **69.2** |
+| HexaRUA-27B (SFT + GRPO) | **39.6** | – | – |
 
-<sub>† No training trajectory from this benchmark. RoboDojo: 1,260 episodes (42 tasks, seeds 0–2, layouts 30–39; 20–29 for
-three tasks), over its five dimensions. RoboCasa365: the 1,500 test episodes above. RoboTwin 2.0: the
-[750 test episodes](docs/more_results.md#robotwin) without skills. The weights and the training data are not part of this
-repository.</sub>
+- **RoboDojo.** The agent track averages four dimensions across 34 tasks. The model test set has 1,020 episodes on
+  seeds 0–2 and layouts 30–39 (20–29 for three tasks). GRPO raises the progress score from 38.0 to 47.1. Of the
+  1,018 episodes shared by the SFT and GRPO runs, 167 changed from failure to success and 79 from success to failure.
+- **Other benchmarks.** The model tests use 1,500 RoboCasa365 episodes (seeds 20–49) and
+  [750 RoboTwin 2.0 episodes](docs/more_results.md#robotwin).
+- **Transfer to real robots.** On six tasks with five trials each across three dual-arm PiPER-X robots, Qwen3.8-27B
+  completed **3/30** trials. HexaRUA-27B fine-tuned on simulated trajectories alone completed **21/30** and
+  HexaRUA-27B-Real fine-tuned on real-robot trajectories completed **23/30**.
+
+The model weights and training data are not included in this repository.
 
 ## Requirements
 
@@ -355,17 +340,17 @@ default paths). Versions, and our changes to RoboCasa, are listed in [THIRD_PART
 | One benchmark episode | `python -m hexashell.benches.run ... --set name=value` | overrides all of the above |
 | The model's key | `~/.config/hexashell/api-key` or `$OPENAI_API_KEY` | `api_key_file` in the settings names another file |
 
-deploy.yml holds the settings of our RoboDojo runs under the agent track's rules: model `gpt-6.2-astra`, effort
-`xhigh`, `max_tokens` 32000, skills off, a picture window of 90/60. The GPT-6-Astra run changed only the model
-(`HEXASHELL_MODEL=gpt-6-astra`). The two earlier RoboDojo runs (GPT-6-Astra) used a window of 20/14 and the wiki's
+For RoboDojo, `deploy.yml` defaults to `gpt-6.2-astra`, effort `xhigh`, `max_tokens` 32000, skills off and a 90/60 picture
+window. Set `HEXASHELL_MODEL=gpt-6.3-astra` for the model in Table 1 of the paper. The runs used different versions of the
+harness and prompt. Two earlier runs with GPT-6-Astra used a 20/14 window and the wiki's
 scoring table in the task card (`ladder: true`), without and with skills (`skills: true` adds
 `skills/robodojo/<task>.md` where there is one; none are included).
 
-benches.yml has model `gpt-6.2-astra`, effort `high`, skills off and a window of 90/60; runs with skills turn them on
-with `--set skills=yes`, and a run reported with `gpt-6-astra` is repeated with `--set model=gpt-6-astra`. The reported
-LIBERO-Pro 2.0 runs used these settings with `gpt-6-astra`; the RoboCasa365 run with skills and the LIBERO-PRO and
-RoboTwin 2.0 runs used a window of 20/14 (`images_max=20`, `images_low=14`), the RoboCasa365 run without skills 50/30,
-and both RoboCasa365 runs `reasoning_effort=xhigh`.
+`benches.yml` defaults to `gpt-6.2-astra`, effort `high`, skills off and a 90/60 picture window. For the RoboCasa365 result
+in Table 1, use `--set reasoning_effort=xhigh --set max_tokens=32000`. For results with GPT-6-Astra, select
+`--set model=gpt-6-astra`. Use `--set skills=yes` to enable skills. LIBERO-PRO and RoboTwin 2.0 used a 20/14 window
+(`images_max=20`, `images_low=14`). The [earlier RoboCasa365 runs](#casa-earlier) used effort `xhigh`, with a 20/14
+window with skills and 50/30 without.
 
 `two_hands: true` adds `robot.both`, which moves both arms in the same actions at the cost of the longer motion (RoboDojo;
 on the URAI robots it is always there). It was off in the reported runs.
@@ -446,9 +431,9 @@ bash scripts/robodojo.sh summarize
 
 `--action-type joint` is required (HexaShell sends joint targets); the checkpoint name is not used. The policy needs
 no GPU of its own. `robodojo.sh benchmark` runs all tasks or a selection for a seed, also spread over several GPUs
-(`--gpu-ids`; see its `--help`). Every episode is a conversation with the model of up to 100 replies and 90 minutes
-(deploy.yml), so the full protocol (5,100 episodes of the 34 tasks) is costly; we have not run it ourselves. HexaShell has
-been submitted to RoboDojo's official evaluation; its result will be added here.
+(`--gpu-ids`; see its `--help`). The full protocol covers 5,100 episodes for 34 tasks. Each episode allows up to 100 model
+replies and 90 minutes. On 30 November 2026, HexaShell scored **89.80** with **87.52%** success in the official
+[RoboDojo-Agent\* mixed ranking](https://robodojo-benchmark.com/leaderboard#agent).
 
 ### Our test under the agent track's rules
 
@@ -458,38 +443,29 @@ runs follow these rules. The task card gives the instruction and the official de
 (`obs["extra_info"]["detailed_instruction"]`), not the task's name or dimension, and the system prompt
 (`prompts/robodojo/`) leaves out the tolerances of checkers and advice that fits single tasks.
 
-We ran 30 public test episodes for each of the 34 tasks, 1,020 in all: seeds 0–2 × layouts 10–19 of each seed (a
-Generalization task: layouts 10–14 of the task and layouts 10–14 of its `_random` variant). Layouts that RoboDojo discarded
-as physically unstable were replaced by layout + 20. Development (prompts, tools, skills) used seed 0, layouts 0–9; these
-are also among the official protocol's episodes. Success rate per dimension and overall, and score, as RoboDojo computes
-them (the mean over the four dimensions), against the agent track's leaderboard of 18 November 2026:
+Our test uses 34 tasks × 30 public episodes, or **1,020 episodes**. Each seed (0–2) contributes layouts 10–19.
+For Generalization, half the episodes use the standard scene and half use the cluttered variant. The table compares
+our runs with selected entries from the 15 December 2026 leaderboard. The last four columns are success rates (%).
 
 | Method | Score | Success rate | Generalization | Precision | Long-Horizon | Memory |
 |---|---|---|---|---|---|---|
-| SOLVE\* | 79.5 | 75.0 | 63.0 | 81.5 | 61.0 | 94.3 |
-| Q0-Preview\* | 73.2 | 67.3 | 58.7 | 58.5 | 58.5 | 93.7 |
-| Agent-as-Policy\* | 63.5 | 54.4 | 56.2 | 44.8 | 31.8 | 85.0 |
-| GO-3 Nano Preview\* | 62.0 | 56.7 | 33.7 | 76.0 | 53.5 | 63.7 |
-| SenseNova-RoboRSI\* | 57.1 | 49.2 | 48.8 | 32.0 | 52.5 | 63.3 |
-| PyRUA-Lean\* | 53.9 | 48.4 | 43.2 | 38.3 | 43.8 | 68.3 |
-| JoyAI-VL\* | 48.7 | 41.2 | 26.8 | 36.0 | 26.0 | 76.0 |
-| WorldScape-R²SI | 45.9 | 37.3 | 35.8 | 15.5 | 34.3 | 63.7 |
-| EmbodiedEvo\* | 43.4 | 36.4 | 30.8 | 16.3 | 21.8 | 76.7 |
-| PhysicalRSI\* | 38.1 | 33.0 | 15.6 | 32.5 | 37.3 | 46.6 |
+| HyperBrain-RSI\* | 89.7 | 86.1 | 79.5 | 84.3 | 82.8 | 98.0 |
+| HERON-WorldRUA | 85.9 | 82.8 | 73.5 | 79.3 | 80.5 | 98.0 |
+| PyRUA-REAL\* | 81.4 | 76.8 | 55.3 | 92.0 | 73.0 | 86.7 |
 | GPT-6-Astra agent (RoboDojo team) | 27.6 | 20.4 | 30.5 | 4.0 | 8.3 | 38.7 |
-| HexaShell-TaskTools\* (listed as HexaShell-Preview) | 52.0 | 44.8 | 34.5 | 32.0 | 31.5 | 81.0 |
 | HexaShell, GPT-6-Astra | 79.0 | 74.0 | 66.4 | 67.1 | 64.2 | 98.3 |
-| **HexaShell, GPT-6.2-Astra** | **89.0** | **86.2** | **75.0** | **82.5** | **87.9** | **99.4** |
+| HexaShell, GPT-6.2-Astra | 87.6 | 84.8 | 80.3 | 82.9 | 82.1 | 93.9 |
+| **HexaShell, GPT-6.3-Astra** | **94.6** | **93.2** | **88.6** | **92.5** | **92.1** | **99.4** |
 
-<sub>\* Marked by RoboDojo for input that the rules exclude, such as task-specific programs or checker conditions; tested
-before the rules and not ranked. The leaderboard's rows are RoboDojo's official evaluation on layouts that are not public;
-HexaShell's two rows are our own, on the 1,020 public episodes above.</sub>
+<sub>\* Only included in RoboDojo's mixed ranking. Leaderboard entries use hidden layouts. The three HexaShell rows
+are our evaluations on public layouts.</sub>
 
-- **Counts.** GPT-6-Astra succeeds in 731 of 1,020 episodes, GPT-6.2-Astra in 857 of 1,019: one episode
-  (pour_liquid_into_cup, seed 2, layout 11) is left out, because its scene was unstable. On the same 1,019 episodes
-  GPT-6.2-Astra gains 168 and loses 41. The standard deviation over the three seeds is below one point.
-- **Rates.** RoboDojo averages the tasks of each dimension and then the dimensions, with Generalization the mean of its
-  standard and cluttered halves, so the rate differs from the share of successful episodes.
+- **How to read the rates.** RoboDojo averages success rates over tasks within each dimension, then over the four
+  dimensions. Generalization gives equal weight to standard and cluttered scenes. With GPT-6.3-Astra this gives
+  **93.2%**, with 941 successes in 1,020 episodes (92.3% by episode).
+- **Paired results.** GPT-6-Astra solved 731 episodes and GPT-6.2-Astra solved 854. The GPT-6.3-Astra run solved
+  122 episodes that GPT-6.2-Astra missed and missed 35 that it solved. The GPT-6.3-Astra run also used a newer
+  harness and prompt.
 
 <a id="robodojo-skills"></a>
 
@@ -597,7 +573,7 @@ validation or test instance only when the part is named (`--part`). Skills are o
 
 **Season II** (Genie Sim 3.6): 50 scored tasks on four boards, `finemanip` (8 tasks, AgiBot G2), `wbc` (8, G2 driving its
 base), `crsemb` (24 on four robots: AgiBot G2, AgiBot G1, ARX and AgileX) and `dexmanip` (10, G2 with two Wuji hands), in
-Isaac Sim (45 tasks), libuipc (3), Newton (1) and MuJoCo (1). The season is in progress.
+Isaac Sim (45 tasks), libuipc (3), Newton (1) and MuJoCo (1).
 
 ```bash
 source config/env.sh
@@ -607,41 +583,27 @@ HEXASHELL_SKILLS=1 $HEXASHELL_PYTHON -m hexashell.benches.robocoliseum.run \
 # online: one job plays all four boards
 $HEXASHELL_PYTHON -m hexashell.benches.robocoliseum.challenge login
 $HEXASHELL_PYTHON -m hexashell.benches.robocoliseum.challenge submit --name <name>    # --yes sends it
-export HEXASHELL_MODEL=gpt-6.2-astra HEXASHELL_REASONING_EFFORT=high                  # the model of our entry
+export HEXASHELL_MODEL=gpt-6.2-astra HEXASHELL_REASONING_EFFORT=xhigh                 # the model of our entry
 bash hexashell/benches/robocoliseum/online.sh 4 results/online_season2
 ```
 
-| Score × 100, 25 November 2026 | Overall | Dexterous Manipulation (`dexmanip`) | Precision Manipulation (`finemanip`) | Whole-Body Coordination (`wbc`) | Cross-Embodiment Transfer (`crsemb`) |
-|---|---|---|---|---|---|
-| **HexaShell**, GPT-6.2-Astra, with skills (under review) | **53.41** | **42.66** | **68.14** | **50.96** | **51.88** |
-| FF Omnimind | 27.46 | 38.86 | 32.05 | 24.61 | 14.34 |
-| GPT-6.2 Astra (baseline) | 27.37 | 16.07 | 40.68 | 31.01 | 21.74 |
-| Xiaomi-Robotics-1 | 19.69 | 34.01 | 7.44 | 30.18 | 7.15 |
-| Claude Fable 5.2 (baseline) | 18.30 | 3.73 | 33.04 | 18.42 | 17.99 |
+HexaShell placed **first overall** on the [Season II leaderboard](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all).
+The organizers evaluated **1,200 episodes** across 50 tasks. The table shows the top five entries on a 0–100 scale.
+The overall score is the mean of the four board scores.
 
-The platform ran and scored our entry (completed on 24 November 2026). It is under review and not on the
-[leaderboard](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all) yet; the other
-rows are the leaderboard's first four entries. A board's score is the mean of its tasks, the overall score the mean of the
-four boards.
+| Method | Overall | Fine manipulation | Cross-embodiment | Whole-body control | Dexterous manipulation |
+|---|---:|---:|---:|---:|---:|
+| **HexaShell**, GPT-6.2-Astra with skills | **54.08** | **68.11** | **55.38** | 47.00 | 45.84 |
+| Auriga | 42.31 | 60.67 | 37.06 | **51.46** | 20.07 |
+| FF Omnimind | 27.46 | 32.05 | 14.34 | 24.61 | 38.86 |
+| GPT-6.2-Astra (organizers' baseline) | 27.37 | 40.68 | 21.74 | 31.01 | 16.07 |
+| Gemini 4 Neon (organizers' baseline) | 24.43 | 48.30 | 27.23 | 14.21 | 7.98 |
 
-For the review of the submitted entry (online job 1931):
-
-- **Code.** The entry was played by this repository's code: the adapter `hexashell/benches/robocoliseum/` on the shared
-  modules of `hexashell/`. This release differs from it only in comments, help texts, local paths and parts that Season II
-  does not use. During the job the connection to the platform (`link.py`, `tunnel.py`) was updated once, for a hang of the
-  simulator on one task and for failed model requests; prompts and skills did not change.
-- **Model and budget.** GPT-6.2-Astra at reasoning effort `high`, with skills; at most 80 replies (160 on `wbc`) and 240
-  minutes per episode; four episodes at a time; object outlines from SAM 3.
-- **What the model sees.** The benchmark's instruction and stage texts, the robot and its start pose, how the benchmark
-  judges an episode, the cameras' pictures, and what the robot calls compute from the pictures and the robot's readings,
-  with depth and calibration where the benchmark sends them (the native runtimes send neither). Pictures and readings come
-  from the requests of the platform's simulator; the agent has no other access to it.
-- **Prompts and skills** are word for word those of the entry: `prompts/robocoliseum/` (with variants for the Wuji hands and
-  for the native runtimes) and `skills/robocoliseum/`. The skills were learned on instances 0 and 5, checked on instances 1
-  and 6 (and on layouts of our own for some tasks), and each task's version was chosen on our local test instances
-  ([skills/README.md](skills/README.md)). The platform's episodes may include instances the skills were learned on.
-- **Tasks played twice.** After the platform's simulator was fixed, the organizers reset seven tasks, the six on the AgiBot
-  G1 and `wok_flip`; they were played again with the same prompts and skills, and the score counts the second run.
+The [paper](https://arxiv.org/pdf/2610.23479) rounds scores to one decimal place (54.1 overall). HexaShell used
+GPT-6.2-Astra at `xhigh`, SAM 3 and task skills. The simulator sends the task instructions, stage descriptions,
+images and robot readings, with depth and calibration when available. See the
+[adapter](hexashell/benches/robocoliseum/), [prompts](prompts/robocoliseum/), [skills](skills/robocoliseum/)
+and [notes on skill selection](skills/README.md).
 
 `python -m hexashell.benches.robocoliseum.batch` plans, runs and reports local batches over several machines, and
 `challenge` also shows the account, the quota, the jobs, their scores, a failed job's log and the public ranking. Both
@@ -655,8 +617,8 @@ The port plays RoboCasa's kitchens, tasks and success checks unchanged, through 
 robot in the 50 target tasks (18 atomic, 16 composite seen, 16 composite unseen), three RGB cameras (left, right,
 wrist) at 512 × 512. `robot.drive` moves the base. The agent gets no depth camera: depth is estimated from the left
 and right pictures (stereo, `hexashell/vision/stereo.py`) and carried into the wrist camera's view, and the robot's
-own pixels are drawn from its joint readings and its model. Our results in this README were obtained with an earlier
-version that read the simulator's depth camera and allowed at most 40 replies for an atomic task.
+own pixels are drawn from its joint readings and its model. The [paper's main result](#casa-pretrain50) uses stereo
+depth. The [earlier skill comparison](#casa-earlier) uses depth images from the simulator.
 
 ### Official protocol
 
@@ -702,9 +664,28 @@ set, seed `s` in kitchen `s % 50`; seeds 0–9 for learning, 10–19 for validat
 skills (not in this repository) were written on seeds 0–9 and checked on 10–19. Its kitchens are among those the
 official split draws from.
 
-Our test of 50 tasks × seeds 20–49 (30 episodes per task), with an earlier version of this code and of its prompts (depth
-from the simulator's depth camera, at most 40 replies for an atomic task) and our skills, at reasoning effort `xhigh`,
-without and with skills:
+#### Stereo depth, without skills
+
+With GPT-6.2-Astra, HexaShell completed **792 of 1,000 episodes (79.2%)** across the 50 tasks. We ran seeds 20–29
+and 30–39 with up to 60 replies for atomic tasks, 100 for composite tasks and 120 minutes per episode. Both runs used
+stereo depth. For masking the robot's pixels, the first used the renderer's segmentation and the second used the
+robot model and joint readings.
+
+| Task group | Successes | Success rate |
+|---|---:|---:|
+| Atomic (18 tasks) | 304/360 | 84.4% |
+| Composite seen (16) | 229/320 | 71.6% |
+| Composite unseen (16) | 259/320 | 80.9% |
+| **Overall** | **792/1,000** | **79.2%** |
+
+<a id="casa-earlier"></a>
+
+#### Earlier skill comparison with simulator depth
+
+We ran GPT-6-Astra at `xhigh` on seeds 20–49, with and without skills (1,500 episodes each).
+This earlier harness used the simulator's depth camera and allowed 40 replies per atomic task.
+The model, code, reply limits and image windows also changed between versions, so the difference from the stereo
+result cannot be attributed to depth alone.
 
 | Group | Without skills | With skills |
 |---|---|---|
@@ -723,60 +704,60 @@ without and with skills:
 - With skills the weakest tasks were HeatKebabSandwich 10/30, PackIdenticalLunches 13/30, ArrangeTea 16/30,
   SteamInMicrowave 17/30, SeparateFreezerRack 18/30 and MakeIceLemonade 19/30.
 <details>
-<summary>Per task (successes out of 30)</summary>
+<summary>Per-task successes for both versions</summary>
 
-| Task | Group | Without skills | With skills |
-|---|---|---|---|
-| CloseBlenderLid | atomic | 15 | 21 |
-| CloseFridge | atomic | 20 | 26 |
-| CloseToasterOvenDoor | atomic | 6 | 28 |
-| CoffeeSetupMug | atomic | 15 | 26 |
-| NavigateKitchen | atomic | 25 | 26 |
-| OpenCabinet | atomic | 14 | 27 |
-| OpenDrawer | atomic | 22 | 29 |
-| OpenStandMixerHead | atomic | 14 | 28 |
-| PickPlaceCounterToCabinet | atomic | 23 | 26 |
-| PickPlaceCounterToStove | atomic | 29 | 28 |
-| PickPlaceDrawerToCounter | atomic | 24 | 28 |
-| PickPlaceSinkToCounter | atomic | 28 | 27 |
-| PickPlaceToasterToCounter | atomic | 25 | 27 |
-| SlideDishwasherRack | atomic | 24 | 28 |
-| TurnOffStove | atomic | 27 | 28 |
-| TurnOnElectricKettle | atomic | 28 | 30 |
-| TurnOnMicrowave | atomic | 8 | 29 |
-| TurnOnSinkFaucet | atomic | 7 | 30 |
-| DeliverStraw | composite seen | 23 | 28 |
-| GetToastedBread | composite seen | 25 | 25 |
-| KettleBoiling | composite seen | 29 | 28 |
-| LoadDishwasher | composite seen | 3 | 27 |
-| PackIdenticalLunches | composite seen | 9 | 13 |
-| PreSoakPan | composite seen | 6 | 30 |
-| PrepareCoffee | composite seen | 21 | 24 |
-| RinseSinkBasin | composite seen | 4 | 26 |
-| ScrubCuttingBoard | composite seen | 2 | 30 |
-| SearingMeat | composite seen | 20 | 28 |
-| SetUpCuttingStation | composite seen | 21 | 25 |
-| StackBowlsCabinet | composite seen | 29 | 28 |
-| SteamInMicrowave | composite seen | 10 | 17 |
-| StirVegetables | composite seen | 20 | 28 |
-| StoreLeftoversInBowl | composite seen | 20 | 25 |
-| WashLettuce | composite seen | 1 | 26 |
-| ArrangeBreadBasket | composite unseen | 25 | 23 |
-| ArrangeTea | composite unseen | 18 | 16 |
-| BreadSelection | composite unseen | 23 | 28 |
-| CategorizeCondiments | composite unseen | 24 | 26 |
-| CuttingToolSelection | composite unseen | 15 | 30 |
-| GarnishPancake | composite unseen | 14 | 27 |
-| GatherTableware | composite unseen | 10 | 23 |
-| HeatKebabSandwich | composite unseen | 6 | 10 |
-| MakeIceLemonade | composite unseen | 19 | 19 |
-| PanTransfer | composite unseen | 24 | 25 |
-| PortionHotDogs | composite unseen | 27 | 27 |
-| RecycleBottlesByType | composite unseen | 30 | 30 |
-| SeparateFreezerRack | composite unseen | 3 | 18 |
-| WaffleReheat | composite unseen | 22 | 25 |
-| WashFruitColander | composite unseen | 9 | 30 |
-| WeighIngredients | composite unseen | 24 | 27 |
+| Task | Group | GPT-6.2-Astra, stereo, no skills (/20) | GPT-6-Astra, no skills (/30) | GPT-6-Astra, skills (/30) |
+|---|---|---:|---:|---:|
+| CloseBlenderLid | atomic | 15 | 15 | 21 |
+| CloseFridge | atomic | 19 | 20 | 26 |
+| CloseToasterOvenDoor | atomic | 17 | 6 | 28 |
+| CoffeeSetupMug | atomic | 17 | 15 | 26 |
+| NavigateKitchen | atomic | 19 | 25 | 26 |
+| OpenCabinet | atomic | 20 | 14 | 27 |
+| OpenDrawer | atomic | 17 | 22 | 29 |
+| OpenStandMixerHead | atomic | 13 | 14 | 28 |
+| PickPlaceCounterToCabinet | atomic | 18 | 23 | 26 |
+| PickPlaceCounterToStove | atomic | 20 | 29 | 28 |
+| PickPlaceDrawerToCounter | atomic | 18 | 24 | 28 |
+| PickPlaceSinkToCounter | atomic | 20 | 28 | 27 |
+| PickPlaceToasterToCounter | atomic | 16 | 25 | 27 |
+| SlideDishwasherRack | atomic | 18 | 24 | 28 |
+| TurnOffStove | atomic | 16 | 27 | 28 |
+| TurnOnElectricKettle | atomic | 20 | 28 | 30 |
+| TurnOnMicrowave | atomic | 13 | 8 | 29 |
+| TurnOnSinkFaucet | atomic | 8 | 7 | 30 |
+| DeliverStraw | composite seen | 18 | 23 | 28 |
+| GetToastedBread | composite seen | 17 | 25 | 25 |
+| KettleBoiling | composite seen | 20 | 29 | 28 |
+| LoadDishwasher | composite seen | 15 | 3 | 27 |
+| PackIdenticalLunches | composite seen | 4 | 9 | 13 |
+| PreSoakPan | composite seen | 14 | 6 | 30 |
+| PrepareCoffee | composite seen | 19 | 21 | 24 |
+| RinseSinkBasin | composite seen | 7 | 4 | 26 |
+| ScrubCuttingBoard | composite seen | 9 | 2 | 30 |
+| SearingMeat | composite seen | 15 | 20 | 28 |
+| SetUpCuttingStation | composite seen | 17 | 21 | 25 |
+| StackBowlsCabinet | composite seen | 20 | 29 | 28 |
+| SteamInMicrowave | composite seen | 12 | 10 | 17 |
+| StirVegetables | composite seen | 17 | 20 | 28 |
+| StoreLeftoversInBowl | composite seen | 14 | 20 | 25 |
+| WashLettuce | composite seen | 11 | 1 | 26 |
+| ArrangeBreadBasket | composite unseen | 19 | 25 | 23 |
+| ArrangeTea | composite unseen | 18 | 18 | 16 |
+| BreadSelection | composite unseen | 19 | 23 | 28 |
+| CategorizeCondiments | composite unseen | 18 | 24 | 26 |
+| CuttingToolSelection | composite unseen | 17 | 15 | 30 |
+| GarnishPancake | composite unseen | 19 | 14 | 27 |
+| GatherTableware | composite unseen | 8 | 10 | 23 |
+| HeatKebabSandwich | composite unseen | 11 | 6 | 10 |
+| MakeIceLemonade | composite unseen | 13 | 19 | 19 |
+| PanTransfer | composite unseen | 20 | 24 | 25 |
+| PortionHotDogs | composite unseen | 19 | 27 | 27 |
+| RecycleBottlesByType | composite unseen | 20 | 30 | 30 |
+| SeparateFreezerRack | composite unseen | 11 | 3 | 18 |
+| WaffleReheat | composite unseen | 17 | 22 | 25 |
+| WashFruitColander | composite unseen | 15 | 9 | 30 |
+| WeighIngredients | composite unseen | 15 | 24 | 27 |
 
 </details>
 
@@ -1061,7 +1042,7 @@ benchmark batches (the latest record per task and seed) and compares runs task b
 ```bibtex
 @misc{gao2026hexashelluniversalharnessrobot,
       title={HexaShell: A Universal Harness for Robot Coding Agents in Simulation and the Real World},
-      author={Hongcheng Gao and Jianshu Zeng and Alex Zhou and Shijia Ge and Xuan Shangguan and Yazhe Wang and Yexing Wan and Zelin Zheng and Jay Zhu and Xiping Li and Di Wu and Yongli Wang and Lingyu He and Zhiqi Jia and Sihang Wu and Xiao He},
+      author={Hongcheng Gao and Jianshu Zeng and Alex Zhou and Shijia Ge and Zelin Zheng and Xuan Shangguan and Yazhe Wang and Jay Zhu and Yexing Wan and Xiping Li and Di Wu and Yongli Wang and Lingyu He and Zhiqi Jia and Sihang Wu and Xiao He},
       year={2026},
       eprint={2610.23479},
       archivePrefix={arXiv},
