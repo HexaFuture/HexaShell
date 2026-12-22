@@ -1,4 +1,4 @@
-<h1 align="center">HexaShell&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="assets/hexafuture-logo-dark.png"><source media="(prefers-color-scheme: light)" srcset="assets/hexafuture-logo-light.png"><img src="assets/hexafuture-logo-light.png" alt="HexaFuture" height="40" align="absmiddle"></picture></h1>
+<h1 align="center"><a href="assets/wechat-group.png"><img align="right" src="assets/wechat-group.png" width="114" alt="HexaShell 微信交流群，点击放大"></a>HexaShell <picture><source media="(prefers-color-scheme: dark)" srcset="assets/hexafuture-logo-dark.png"><source media="(prefers-color-scheme: light)" srcset="assets/hexafuture-logo-light.png"><img src="assets/hexafuture-logo-light.png" alt="HexaFuture" height="34" align="absmiddle"></picture></h1>
 
 <p align="center">
   <strong>A Universal Harness for Robot Coding Agents in Simulation and the Real World</strong><br>
@@ -8,10 +8,8 @@
 <p align="center">
   <a href="https://arxiv.org/pdf/2610.23479">📄 论文 PDF</a> ·
   <a href="https://hexafuture.ai">🌐 主页</a> ·
-  <a href="https://github.com/HexaFuture/HexaShell">💻 项目</a>
+  <a href="README.md">English</a> · 简体中文
 </p>
-
-<p align="center"><a href="README.md">English</a> · 简体中文</p>
 
 <p align="center"><img src="assets/paper-figure-1.png" alt="HexaShell 在 RoboDojo、RoboColiseum、RoboCasa365 和 RoboTwin 2.0 上的表现、共用工具及 HexaRUA-27B 训练结果" width="960"></p>
 
