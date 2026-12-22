@@ -60,7 +60,7 @@ add the calls they need. There is no trained policy and no demonstration data.
 |---|---|---|---|---|
 | **Two arms** | [RoboDojo](#robodojo-eval): two ARX X5 arms | Isaac Sim | head and wrists, RGB | **93.2%** success, score 94.6 (agent-track rules, no skills, GPT-6.3-Astra) |
 | | [RoboTwin 2.0](docs/more_results.md#robotwin): two ARX X5 arms | SAPIEN | head and wrists, RGB | [results](docs/more_results.md#robotwin) |
-| | [Mind2Act World](#mind2act-eval): two ARX X5 arms | Isaac Sim | head and wrists, RGB | without skills, as its official evaluation requires |
+| | [Mind2Act World](#mind2act-eval): two ARX X5 arms | Isaac Sim | head and wrists, RGB | **66.7%** with skills on public validation layouts (not admitted by its official evaluation) |
 | **Humanoid** | [RoboColiseum Season II](#robocoliseum-eval): AgiBot G2 driving its base, AgiBot G1; also the two-arm ARX and AgileX robots | Genie Sim 3.6 (Isaac Sim, Newton, libuipc, MuJoCo) | head and wrists, RGB-D | **#1** overall, **54.1** with skills (GPT-6.2-Astra) |
 | | [RoboColiseum Season I](docs/more_results.md#robocoliseum1): AgiBot G2, two arms and a waist | Genie Sim 3.5 (Isaac Sim) | head and wrists, RGB-D | [results](docs/more_results.md#robocoliseum1) |
 | | [SIMPLE](#simple-eval): Unitree G1, walking, three-finger hands | MuJoCo, rendered by Isaac Sim | movable gaze camera, RGB-D | **131/150** with skills |
@@ -181,11 +181,14 @@ evaluation protocol, and the test episodes can differ between methods.
 | [RoboCasa365](https://robocasa.ai/leaderboard.html), 50 tasks, `pretrain50` seeds 20–39 ([details](#casa-pretrain50)) | 1,000 | **79.2** (GPT-6.2-Astra, stereo depth) | – | Cog-WM LHMM 65.2 |
 | [SIMPLE](https://github.com/physical-superintelligence-lab/SIMPLE) (Unitree G1): five tasks, the official test episodes ([details](#simple-eval)) | 150 | – | **87.3** within the official step limits, 94.7 within 45 s | – |
 | [DexJoCo-X](https://github.com/dexjoco-x/DexJoCo-X-public) (Wuji hands): six tasks, the first 50 official test seeds of each ([details](#dexjoco-eval)) | 300 | 95.3 | **99.0** | – |
+| [Mind2Act World](https://github.com/Mind2Act/Mind2Act_World), 29 tasks × three difficulties, two public validation layouts each, CP07 left out ([details](#mind2act-eval)) | 174 | – | **66.7** (the official evaluation admits no skills) | – |
 | Real robots: 14 tasks × 10 episodes ([details](#real-robots)) | 140 | **83.6** (117/140; PiPER-X 76/90, Franka FR3 41/50; Claude Opus 5.5) | – | – |
 
 - **Evaluation protocols.** RoboColiseum's organizers ran and scored the submission. Our RoboDojo test uses 30 public
   episodes per task and our RoboCasa365 test uses 20. The official protocols use 150 and 50 respectively. These three
-  results use reasoning effort `xhigh`. SIMPLE and DexJoCo-X use GPT-6-Astra at `high`.
+  results use reasoning effort `xhigh`. SIMPLE, DexJoCo-X and Mind2Act World use GPT-6-Astra at `high`. Our Mind2Act
+  World evaluation uses public validation layouts with clean backgrounds; the official one uses hidden layouts, clean
+  and randomized, without skills.
 - **Leaderboards.** The paper uses the 15 December 2026 standings for RoboDojo and RoboCasa365 and 17 December for
   RoboColiseum. RoboDojo marks entries that only join the mixed ranking with an asterisk (\*).
 - **More results.** See [RoboTwin 2.0, LIBERO-Pro 2.0, LIBERO-PRO and RoboColiseum Season I](docs/more_results.md).
@@ -840,8 +843,10 @@ task:
 
 [Mind2Act World](https://github.com/Mind2Act/Mind2Act_World) has 30 tasks for two ARX X5 arms in Isaac Sim 5.1, in three
 suites of ten (Mind, Act and Mind2Act), each at three difficulties: 90 cells. The agent sees the head camera and the two
-wrist cameras (RGB, 640×480, no depth). The official evaluation runs on layouts that are not public and without skills,
-so HexaShell plays this benchmark without skills; there is no `skills/mind2act/`.
+wrist cameras (RGB, 640×480, no depth). The official evaluation runs on layouts that are not public and without skills;
+HexaShell's Harbor agent below runs without them. For our own evaluation, skills for 23 of the tasks are in
+[`skills/mind2act/`](skills/README.md), learned on the training layouts (`--part learn`) and checked on the validation
+layouts (`--part validation`).
 
 Set it up as the release's quick start describes: Isaac Sim 5.1's Python, the `release-v1.0.1` development assets
 unpacked (the folder then holds `train/` and `validation/`), and the release installed from its `main` branch (we use
@@ -868,6 +873,26 @@ cell (360 and 180); `--case` names single layouts. Records go to `$MIND2ACT_ROOT
   RECIPE of the cell, the camera models, and the two arm bases and the table height measured from the layout's station,
   as the official deployment gives its agent. Our launcher runs several layouts per batch and admits a GPU by its free
   memory; a layout whose spec names no cameras is run with the three cameras of the release's other specs.
+
+**Our evaluation with skills.** GPT-6-Astra at `high` with skills, on the validation layouts:
+
+```bash
+env -u DISPLAY -u XAUTHORITY $ISAAC_PYTHON -m hexashell.benches.mind2act.launch \
+    --batch val --gpus 0 --adapter-config mind2act_link.json --part validation \
+    --episode-set model=gpt-6-astra --episode-set reasoning_effort=high --episode-set skills=true
+```
+
+Of the 180 layouts, CP07's six are left out: the release runs CP07's validation layouts only in its end-to-end mode,
+not through an agent adapter. Two layouts whose Isaac worker did not start in time were run again. All layouts have
+clean backgrounds, since the development assets hold no randomized ones. A layout counts as a success when the
+100-point condition of its task is met: 116 of 174 (66.7%).
+
+| Suite | Easy | Medium | Hard | All |
+|---|---|---|---|---|
+| Mind | 19/20 | 19/20 | 19/20 | 57/60 (95.0) |
+| Act | 14/20 | 12/20 | 12/20 | 38/60 (63.3) |
+| Mind2Act, without CP07 | 9/18 | 8/18 | 4/18 | 21/54 (38.9) |
+| All | 42/58 | 39/58 | 35/58 | **116/174 (66.7)** |
 
 In Mind2Act's Harbor setup (the public `m2a-device/1.0` HTTP service), HexaShell runs as a Harbor agent; building and
 running it are described in [integrations/mind2act_harbor/README.md](integrations/mind2act_harbor/README.md).
@@ -1026,7 +1051,7 @@ benchmark batches (the latest record per task and seed) and compares runs task b
 | `prompts/robodojo/` | RoboDojo's system prompt in six parts: rules, world, API, seeing, acting, checking |
 | `prompts/robocasa/`, `libero/`, `liberopro2/`, `robotwin/`, `robocoliseum/`, `robocoliseum1/`, `simple/`, `dexjoco_x/`, `mind2act/`, `urai/`, `franka/` | the other settings' system prompts |
 | `prompts/ladders/` | RoboDojo's task descriptions and official scoring tables, from RoboProbe (see NOTICE; off under the agent track's rules) |
-| `skills/` | the skills: `liberopro2/` (8), `libero/` (71), `robotwin/` (50), `robocoliseum1/` (12), `robocoliseum/` (81), `simple/` (5), `dexjoco_x/` (3); see [skills/README.md](skills/README.md) |
+| `skills/` | the skills: `liberopro2/` (8), `libero/` (71), `robotwin/` (50), `robocoliseum1/` (12), `robocoliseum/` (81), `simple/` (5), `dexjoco_x/` (3), `mind2act/` (27: 23 tasks, three suites and a common page); see [skills/README.md](skills/README.md) |
 | `services/sam3_server.py` | the machine's shared SAM3 service |
 | `scripts/` | runs and batches (`run_one.sh`, `batch.sh`, `bench_batch.sh`, `bench_pool.py`, `liberopro2_lists.py`), scoring (`bench_score.py`), the SAM3 service, gateway checks, patches, environment setup (`setup/`) |
 | `eval/report.py` | summary of episode records: success, progress, turns, time, tokens, pictures |

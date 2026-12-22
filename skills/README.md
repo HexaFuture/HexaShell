@@ -41,7 +41,17 @@ counts such as "(7 eps)" are our own episodes.
   two; hammer_nail's was written after it and checked on validation seeds only. L1-L10 are the learning seeds and
   V1-V10 the validation seeds, in the order of `hexashell/benches/dexjoco_x/protocol.py`. Places are relative to the
   measured handle or camera.
+- `mind2act/`: Mind2Act World (`--episode-set skills=true` with `hexashell.benches.mind2act.launch`; the Harbor agent
+  runs without skills). A task card gets `common.md`, then its suite's page (`mind.md`, `act.md` or `mind2act.md`), then
+  `<TASK>.md` where there is one: 23 tasks have one; E2, F1, F2, M2, DR2, DR3 and PR1, solved in all six first-round
+  episodes without a clear waste, have none. Learned in rounds on two of the four learning layouts per cell of
+  [cases.json](../hexashell/benches/mind2act/cases.json): the first round without skills, the next ones with them, the
+  skills revised from each round's records. Nothing from the simulator's state or the scoring code was used;
+  numbers from the task card (such as a tolerance) are quoted as the card gives them. Checked on the validation layouts
+  (`--part validation`), whose records did not go into the skills. An episode is named by its difficulty and layout
+  (`e1` ... `h2`), with the task in front when it is another task's (`CP05-m1`) and the round before it from the
+  second round on (`r4 m2`); `t<n>` is a reply, and "untried" marks advice that no episode tested.
 
 RoboDojo's agent track admits no skills; those of our earlier RoboDojo runs with skills are not included, and neither are
-our RoboCasa365 skills or the records behind the skills. Mind2Act World's official evaluation runs without skills, so
-there is no `mind2act/`.
+our RoboCasa365 skills or the records behind the skills. Mind2Act World's official evaluation runs without skills;
+`mind2act/` is for our own evaluation.

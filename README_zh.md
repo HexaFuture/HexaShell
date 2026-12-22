@@ -57,7 +57,7 @@ HexaShell 把视觉语言模型接到机器人上：模型每一轮写一个 Pyt
 |---|---|---|---|---|
 | **双臂** | [RoboDojo](#robodojo-eval)：两台 ARX X5 机械臂 | Isaac Sim | 头部与双腕，RGB | 成功率 **93.2%**，得分 94.6（智能体赛道规则，无技能，GPT-6.3-Astra） |
 | | [RoboTwin 2.0](docs/more_results_zh.md#robotwin)：两台 ARX X5 机械臂 | SAPIEN | 头部与双腕，RGB | [结果](docs/more_results_zh.md#robotwin) |
-| | [Mind2Act World](#mind2act-eval)：两台 ARX X5 机械臂 | Isaac Sim | 头部与双腕，RGB | 按其官方评测的要求，不使用技能 |
+| | [Mind2Act World](#mind2act-eval)：两台 ARX X5 机械臂 | Isaac Sim | 头部与双腕，RGB | 有技能，公开验证布局上 **66.7%**（官方评测不允许技能） |
 | **人形** | [RoboColiseum 第二赛季](#robocoliseum-eval)：智元 G2（移动底盘）、智元 G1、ARX 和 AgileX 双臂机器人 | Genie Sim 3.6（Isaac Sim、Newton、libuipc、MuJoCo） | 头部与双腕，RGB-D | **总榜第一**，得分 **54.1**（有技能，GPT-6.2-Astra） |
 | | [RoboColiseum 第一赛季](docs/more_results_zh.md#robocoliseum1)：智元 G2，双臂与腰部 | Genie Sim 3.5（Isaac Sim） | 头部与双腕，RGB-D | [结果](docs/more_results_zh.md#robocoliseum1) |
 | | [SIMPLE](#simple-eval)：宇树 G1，行走，三指手 | MuJoCo，由 Isaac Sim 渲染 | 可转动的视线相机，RGB-D | 有技能 **131/150** |
@@ -159,10 +159,12 @@ RoboColiseum 采用百分制得分，其他基准采用成功率（%）。[论�
 | [RoboCasa365](https://robocasa.ai/leaderboard.html)，50 个任务，`pretrain50` 种子 20–39（[详情](#casa-pretrain50)） | 1,000 | **79.2**（GPT-6.2-Astra，双目估深） | – | Cog-WM LHMM 65.2 |
 | [SIMPLE](https://github.com/physical-superintelligence-lab/SIMPLE)（宇树 G1）：五个任务，官方测试回合（[详情](#simple-eval)） | 150 | – | 官方步数上限内 **87.3**，45 秒内 94.7 | – |
 | [DexJoCo-X](https://github.com/dexjoco-x/DexJoCo-X-public)（Wuji 手）：六个任务，各取官方测试种子的前 50 个（[详情](#dexjoco-eval)） | 300 | 95.3 | **99.0** | – |
+| [Mind2Act World](https://github.com/Mind2Act/Mind2Act_World)，29 个任务 × 三个难度，每格两个公开验证布局，不含 CP07（[详情](#mind2act-eval)） | 174 | – | **66.7**（官方评测不允许技能） | – |
 | 真实机器人：14 个任务 × 10 个回合（[详情](#real-robots)） | 140 | **83.6**（117/140；PiPER-X 76/90，Franka FR3 41/50；Claude Opus 5.5） | – | – |
 
 - **评测协议。** RoboColiseum 由主办方运行和评分。我们在 RoboDojo 上使用每个任务 30 个公开回合，在 RoboCasa365 上使用每个任务
-  20 个回合，两者的官方协议分别为 150 和 50 个回合。以上三个基准的推理强度为 `xhigh`。SIMPLE 和 DexJoCo-X 使用 GPT-6-Astra，推理强度为 `high`。
+  20 个回合，两者的官方协议分别为 150 和 50 个回合。以上三个基准的推理强度为 `xhigh`。SIMPLE、DexJoCo-X 和 Mind2Act World 使用 GPT-6-Astra，推理强度为 `high`。我们在 Mind2Act World 上使用公开验证布局，
+  只有干净背景；官方评测使用不公开的布局，包括干净和随机两种背景，且不使用技能。
 - **排行榜。** 论文采用 2026 年 12 月 15 日的 RoboDojo 和 RoboCasa365 榜单，以及 12 月 17 日的 RoboColiseum 榜单。
   RoboDojo 用星号（\*）标记只参与混合排名的条目。
 - **更多结果。** 另见 [RoboTwin 2.0、LIBERO-Pro 2.0、LIBERO-PRO 和 RoboColiseum 第一赛季](docs/more_results_zh.md)。
@@ -753,7 +755,8 @@ $HEXASHELL_PYTHON -m hexashell.benches.run --bench dexjoco_x --task hammer_nail 
 
 [Mind2Act World](https://github.com/Mind2Act/Mind2Act_World) 在 Isaac Sim 5.1 中有 30 个任务，机器人为两台 ARX X5 机械臂；任务分为
 Mind、Act 和 Mind2Act 三组，每组十个，每个任务有三个难度，共 90 格。智能体看到头部相机和两个腕部相机（RGB，640×480，无深度）。
-官方评测在不公开的布局上进行，且不使用技能，因此 HexaShell 在这个基准上不使用技能，也没有 `skills/mind2act/`。
+官方评测在不公开的布局上进行，且不使用技能；下文的 HexaShell Harbor 智能体也不使用技能。我们为自己的评测编写了技能，覆盖其中 23 个任务，
+放在 [`skills/mind2act/`](skills/README.md)：在训练布局（`--part learn`）上学习，在验证布局（`--part validation`）上检验。
 
 按发布版的快速上手说明安装：Isaac Sim 5.1 的 Python，解压 `release-v1.0.1` 开发资产（解压后的文件夹含 `train/` 和 `validation/`），
 并从其 `main` 分支安装发布版（我们用 9159b6f）。然后在仓库根目录运行：
@@ -775,6 +778,24 @@ env -u DISPLAY -u XAUTHORITY $ISAAC_PYTHON -m hexashell.benches.mind2act.launch 
 - **与官方评测的差异。** HexaShell 的接口（每次回复一个 Python 单元，调用机器人 API）取代官方智能体及其四个工具。模型得到该格的官方
   目标和 TASK RECIPE、相机模型，以及从布局的工位测得的两个机械臂底座和桌面高度，与官方部署提供给其智能体的信息相同。我们的启动器在
   一个批次中运行多个布局，按空闲显存接纳 GPU；规格中未写相机的布局，使用发布版其他规格中的三个相机运行。
+
+**我们使用技能的评测。** GPT-6-Astra，推理强度 `high`，使用技能，在验证布局上运行：
+
+```bash
+env -u DISPLAY -u XAUTHORITY $ISAAC_PYTHON -m hexashell.benches.mind2act.launch \
+    --batch val --gpus 0 --adapter-config mind2act_link.json --part validation \
+    --episode-set model=gpt-6-astra --episode-set reasoning_effort=high --episode-set skills=true
+```
+
+180 个布局中去掉了 CP07 的六个：发布版只在端到端模式下运行 CP07 的验证布局，不经过智能体适配层。有两个布局的 Isaac 进程未能按时启动，
+重新运行了一次。所有布局都是干净背景，因为开发资产中没有随机背景的布局。满足任务 100 分条件的布局算作成功：174 个中成功 116 个（66.7%）。
+
+| 组 | 简单 | 中等 | 困难 | 合计 |
+|---|---|---|---|---|
+| Mind | 19/20 | 19/20 | 19/20 | 57/60（95.0） |
+| Act | 14/20 | 12/20 | 12/20 | 38/60（63.3） |
+| Mind2Act（不含 CP07） | 9/18 | 8/18 | 4/18 | 21/54（38.9） |
+| 合计 | 42/58 | 39/58 | 35/58 | **116/174（66.7）** |
 
 在 Mind2Act 的 Harbor 环境（公开的 `m2a-device/1.0` HTTP 服务）中，HexaShell 作为 Harbor 智能体运行；构建和运行方法见
 [integrations/mind2act_harbor/README.md](integrations/mind2act_harbor/README.md)。
@@ -920,7 +941,7 @@ python -m hexashell.real.franka --url http://127.0.0.1:7861 --task 'Put the red 
 | `prompts/robodojo/` | RoboDojo 的系统提示词，分为六部分：规则、世界、API、观察、行动、检查 |
 | `prompts/robocasa/`、`libero/`、`liberopro2/`、`robotwin/`、`robocoliseum/`、`robocoliseum1/`、`simple/`、`dexjoco_x/`、`mind2act/`、`urai/`、`franka/` | 其他设置的系统提示词 |
 | `prompts/ladders/` | RoboDojo 的任务描述和官方评分表，来自 RoboProbe（见 NOTICE；按智能体赛道的规则关闭） |
-| `skills/` | 技能：`liberopro2/`（8）、`libero/`（71）、`robotwin/`（50）、`robocoliseum1/`（12）、`robocoliseum/`（81）、`simple/`（5）、`dexjoco_x/`（3）；见 [skills/README.md](skills/README.md) |
+| `skills/` | 技能：`liberopro2/`（8）、`libero/`（71）、`robotwin/`（50）、`robocoliseum1/`（12）、`robocoliseum/`（81）、`simple/`（5）、`dexjoco_x/`（3）、`mind2act/`（27：23 个任务、三组和一份通用说明）；见 [skills/README.md](skills/README.md) |
 | `services/sam3_server.py` | 本机共享的 SAM3 服务 |
 | `scripts/` | 单次与批量运行（`run_one.sh`、`batch.sh`、`bench_batch.sh`、`bench_pool.py`、`liberopro2_lists.py`）、评分（`bench_score.py`）、SAM3 服务、网关检查、补丁、环境安装（`setup/`） |
 | `eval/report.py` | 回合记录汇总：成功、进度、轮数、时间、token、图像 |

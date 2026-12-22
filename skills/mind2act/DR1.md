@@ -1,0 +1,7 @@
+# DR1
+- Find the belt's travel first (measure one parcel twice, a few steps apart), then close the fingers across it from above: pitch 90, yaw 90 or -90 for travel along x (yaw 0 closes along x). Closing along the travel, the moving parcel caught an open fingertip, costing a retry (m1, m2, h2).
+- Close about halfway up the parcel, between the surface it rests on (measure's "on something at z") and its top: all 23 such closes in r4 e1, e2, m1, m2 and h1 held first try. r4 h2 closed within about 1 cm of the belt: held up from below there four times (t21, t25, t31, t39), and 3 of 5 holds slipped out (t7, t27, t36).
+- Held up from below with the stop well under the parcel's top: the fingertips are on what it rests on. Go higher, even though the note says "grasp lower" (r4 h2 t31, t39 went lower and were blocked again; t40 went higher and held).
+- A "shifted" note with a narrower grip came before every drop (r4 h2 t7, t27, t35, t53; the next move lost the parcel each time): set it down and grip it again before carrying on.
+- Lay each parcel flat in the tray, not on another parcel (h1 had to spread two out again; r4 h1 laid seven side by side, done in 26 replies).
+- Let each arm fill the tray on its own side, well inside the rim. A drop spot out of the arm's reach: pick a nearer free spot, not a pose at the edge of reach (r4 h2 t52-t53: the parcel shifted on the way, slipped out over the rim and off the table; one episode).
