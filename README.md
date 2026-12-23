@@ -22,12 +22,13 @@ The right panel shows the shared tools, <a href="#results">results</a> and <a hr
 ## 📰 News
 
 - 🚀 **Coming soon** — Our RUA model and technical report.
+- 🔥 **2026-12-23** — **HexaShell 1.6** reduces episode time by about **50%** with the GPT-Astra API and by about **20%**
+  with our locally hosted, fine-tuned 27B model. The agent writes code for a whole phase in one call and checks
+  the most promising paths first to avoid unnecessary dry runs. HexaShell replaces older images with text captions
+  to send less data and executes complete Python statements as the model streams the rest of the code.
 - 🎉 **2026-12-17** — Our paper on [HexaShell-0.5 (URAI)](https://arxiv.org/abs/2609.39018) was accepted at **ICLR 2027**.
 - 🏆 **2026-12-14** — HexaShell took **first place** on the [RoboColiseum Season II leaderboard](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all)
   with **54.08/100** overall, 11.77 points ahead of Auriga ([scores by board](#robocoliseum-eval)).
-- 🔥 **2026-12-04** — Code update. An adapter and a prompt for [Mind2Act World](#mind2act-eval) (two ARX X5 arms, 30 tasks
-  in three suites: Mind, Act and Mind2Act), without skills, since its official evaluation admits none. Figures 1 and 2,
-  the [paper](https://arxiv.org/pdf/2610.23479) and the [citation](#citation) follow the latest version of the paper.
 - 🏆 **2026-11-30** — HexaShell ranked **#1 on [RoboDojo-Agent\*](https://robodojo-benchmark.com/leaderboard#agent)**,
   the mixed ranking. The official evaluation gave it a score of **89.80** and a success rate of **87.52%** (excluding Open).
 - 🔥 **2026-11-25** — Code update. New adapters, prompts and skills: RoboColiseum Seasons I and II (AgiBot G2 and G1, ARX
@@ -43,6 +44,13 @@ The right panel shows the shared tools, <a href="#results">results</a> and <a hr
   This [earlier evaluation](#casa-earlier) used task skills and simulator depth on 1,500 episodes (85.6% success).
 - 🏆 **2026-10-19** — HexaShell-Preview (1.0) is released; it reaches the top of the RoboDojo
   leaderboard: success rate 46.9%, progress score 53.2 in RoboDojo's official evaluation.
+
+## Our Related Work
+
+| Project | Paper | Code |
+|---|---|---|
+| **URAI (HexaShell-0.5)** | [Make Code as Policy Great Again: Frontier Agents Write, Call, and Evolve Robot Tools](https://arxiv.org/abs/2609.39018) · **Accepted at ICLR 2027** | [URAI](https://github.com/HexaFuture/URAI) |
+| **EmbodiedLab** | [EmbodiedLab: Beyond Manipulation, Benchmarking Embodied Agents That Act to Know](https://arxiv.org/abs/2610.35385) | [EmbodiedLab](https://github.com/HexaFuture/EmbodiedLab) |
 
 <a id="settings"></a>
 

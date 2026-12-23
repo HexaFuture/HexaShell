@@ -22,11 +22,12 @@ HexaShell 在 RoboDojo 和 RoboCasa365 上不使用技能，在 RoboColiseum 和
 ## 📰 新闻
 
 - 🚀 **即将发布** — 我们的 RUA 模型和技术报告。
+- 🔥 **2026-12-23** — **HexaShell 1.6** 发布。使用 GPT-Astra API 时，单局耗时减少约 **50%**，使用本地部署的微调版 27B 模型时减少约 **20%**。
+  智能体一次编写整个阶段的代码，减少模型调用，并优先尝试最有希望的路径，减少不必要的预检。
+  HexaShell 用文字注释替代部分旧图，减少图片传输，并在模型生成代码的同时流式执行已生成的完整 Python 语句。
 - 🎉 **2026-12-17** — 我们的 [HexaShell-0.5（URAI）论文](https://arxiv.org/abs/2609.39018)获 **ICLR 2027** 接收。
 - 🏆 **2026-12-14** — HexaShell 以 **54.08/100** 的总分登顶 [RoboColiseum 第二赛季排行榜](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all)，
   领先第二名 Auriga 11.77 分（[分榜得分](#robocoliseum-eval)）。
-- 🔥 **2026-12-04** — 代码更新。新增 [Mind2Act World](#mind2act-eval) 的适配层和提示词（两台 ARX X5 机械臂，30 个任务，分为 Mind、Act
-  和 Mind2Act 三组）；其官方评测不允许使用技能，因此不使用技能。图 1、图 2、[论文](https://arxiv.org/pdf/2610.23479)和[引用](#citation)与论文的最新版本一致。
 - 🏆 **2026-11-30** — HexaShell 位列 **[RoboDojo-Agent\*](https://robodojo-benchmark.com/leaderboard#agent) 混合榜第一**，
   官方评测得分 **89.80**，成功率 **87.52%**（不含 Open）。
 - 🔥 **2026-11-25** — 代码更新。新增适配层、提示词和技能：RoboColiseum 第一、第二赛季（智元 G2 与 G1、ARX 与 AgileX 机械臂、
@@ -41,6 +42,13 @@ HexaShell 在 RoboDojo 和 RoboCasa365 上不使用技能，在 RoboColiseum 和
   这次[早期评测](#casa-earlier)使用任务技能和仿真器深度图，在 1,500 个回合中取得 85.6% 的成功率。
 - 🏆 **2026-10-19** — HexaShell-Preview（1.0）发布，位列 RoboDojo 排行榜第一：在 RoboDojo
   官方评测中成功率为 46.9%，进度得分为 53.2。
+
+## 我们的相关工作
+
+| 项目 | 论文 | 代码 |
+|---|---|---|
+| **URAI（HexaShell-0.5）** | [Make Code as Policy Great Again: Frontier Agents Write, Call, and Evolve Robot Tools](https://arxiv.org/abs/2609.39018) · **ICLR 2027 接收** | [URAI](https://github.com/HexaFuture/URAI) |
+| **EmbodiedLab** | [EmbodiedLab: Beyond Manipulation, Benchmarking Embodied Agents That Act to Know](https://arxiv.org/abs/2610.35385) | [EmbodiedLab](https://github.com/HexaFuture/EmbodiedLab) |
 
 <a id="settings"></a>
 
