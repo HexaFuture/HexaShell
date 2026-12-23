@@ -1,0 +1,6 @@
+# Same world features as the upstream Harbor export. No staged_planning.
+rules: []
+skills: []
+tools: []
+features:
+  control_mode: false

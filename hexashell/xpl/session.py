@@ -87,6 +87,10 @@ class RoboDojoSession(Session):
 
     @property
     def step(self) -> int | None:
+        # RoboDojo sends trial_end instead of a fresh observation after the last action.
+        verdict = self.bridge.verdict
+        if verdict is not None and verdict.get("step") is not None:
+            return verdict["step"]
         return self.host.snap.step
 
     @property

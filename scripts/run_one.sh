@@ -15,7 +15,7 @@ mkdir -p "$here/logs"
 log="$here/logs/$name.log"
 cd "$ROBODOJO_ROOT"
 echo "[run_one] $name -> $log"
-ROBODOJO_LAYOUT_IDS=$layouts bash scripts/robodojo.sh eval --policy-dir XPolicyLab/policy/HexaShell \
+ROBODOJO_LAYOUT_IDS=$layouts bash scripts/robodojo.sh eval --policy-dir "XPolicyLab/policy/${HEXASHELL_DOJO_POLICY:-HexaShell}" \
     --task "$task" --ckpt no-checkpoint --policy-env "$POLICY_ENV" --eval-env "$EVAL_ENV" --env-cfg arx_x5 \
     --action-type joint --seed "$seed" --policy-gpu "$gpu" --env-gpu "$gpu" --eval-num "$eval_num" \
     > "$log" 2>&1

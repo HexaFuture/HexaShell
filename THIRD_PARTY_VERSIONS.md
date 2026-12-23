@@ -111,6 +111,15 @@ Online runs need no simulator of their own. Local runs:
 | Assets | Hugging Face dataset [Mind2Act-World/mind2act-dev-assets](https://huggingface.co/datasets/Mind2Act-World/mind2act-dev-assets) `8690686b`, `release-v1.0.1` |
 | Simulator | Isaac Sim 5.1 (CPython 3.11), RoboDojo's environment with the release on its path |
 
+## EmbodiedSWE
+
+| Component | Version |
+|---|---|
+| [EmbodiedSWE](https://github.com/EmbodiedSWE/EmbodiedSWE/tree/67f44e8a2ca51c3e133867e5e669377778e8f97d) | `67f44e8` (RoboBench, exporter and verifier) |
+| [Harbor](https://pypi.org/project/harbor/0.24.0/) | 0.24.0 on Python 3.12 |
+
+See the [setup guide](integrations/embodiedswe_harbor/README.md) for the separate PhysX and Newton task images.
+
 ## Real robots
 
 | Component | Version |

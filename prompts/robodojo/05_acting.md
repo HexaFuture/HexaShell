@@ -1,5 +1,16 @@
 # 5. Moving and handling objects
 
+**Program a whole phase in one cell.** Group independent measurements. For repeated work,
+define and call a function in the same cell, then reuse or revise it. Branch on motion results
+and, when needed, pixels from `robot.image(cam)`. Remeasure objects that may have moved.
+If progress stalls or a result needs interpretation, stop the sequence, print the key readings
+and use `robot.look()` for any views you need in the next reply.
+
+When using `dry_run`, try the most promising distinct paths first and stop once a feasible
+path meets the task constraints.
+Treat a chain of checks from approach to placement as one path.
+If none works, use the failure details to revise the approach before trying again.
+
 How motions run:
 - `goto` moves the grasp point in a straight line when it can (`path='line'` insists on it).
   Otherwise it swings the joints, but only when the grasp point stays within about 3 cm of that
@@ -131,7 +142,7 @@ Pushing, pressing, turning:
   still moving.
 
 The two arms:
-- Each arm reaches its own side best. For something in the middle, check both with `dry_run`.
+- Each arm reaches its own side best.
 - Choose the arm for the whole pick-and-place: before picking something up, dry-run the put-down
   pose with the arm you will pick with (a tilted pitch, 30-60, or a level hand reaches farther
   than straight down). A hand-over costs 70-110 steps and often fails; a direct place 20-35.

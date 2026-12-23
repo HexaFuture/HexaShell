@@ -82,12 +82,13 @@ model endpoint ⇄ Episode (runtime/episode.py): conversation, budgets, record
           simulator server (in the benchmark's own Python environment) or robot service (HTTP)
 ```
 
-There are three ways to connect:
+The four integration patterns differ in who controls execution.
 
 | Way | Who drives the loop | Existing adapters |
 |---|---|---|
 | HexaShell drives the simulator | Episode starts a simulator server; every robot call advances it by some steps | RoboCasa365, LIBERO-PRO, LIBERO-Pro 2.0, RoboTwin 2.0, SIMPLE, DexJoCo-X (`hexashell/benches/<bench>/`) |
 | The evaluator drives | the benchmark's own evaluator asks for actions at its own pace, and HexaShell answers | RoboDojo (XPolicyLab, `hexashell/xpl/`), RoboColiseum (`hexashell/benches/robocoliseum1/`, `hexashell/benches/robocoliseum/`) |
+| Programming task | The agent writes and tests a program in Harbor. A separate verifier runs each submission on the exported seeds. | [EmbodiedSWE](../integrations/embodiedswe_harbor/README.md) |
 | Real robot | a service on the robot's side plans and executes; HexaShell talks to it over HTTP only | URAI (`hexashell/real/urai/`), Franka FR3 (`hexashell/real/franka/`) |
 
 A simulator that can be reset and stepped from Python takes the first way ([Section 5](#5-a-benchmark-that-hexashell-drives)).
@@ -159,6 +160,7 @@ Rules:
 | a legged humanoid with a waist, two dexterous hands and a movable head camera, moved by a whole-body controller | SIMPLE (Unitree G1), `hexashell/benches/simple/` | shares `ArmSession`, `ArmHost` and `armserver.serve`; the server hands posture, walking, palm waypoints, fingers and gaze to SIMPLE's AMO or GR00T whole-body controller; result types in `benches.results` (`BodyMove`, `Walk`, `HandMove`, `Fingers`, `Gaze`) |
 | arms with five-fingered hands; each step takes a wrist pose increment and 20 finger joint targets | DexJoCo-X (Franka Panda + Wuji hand), `hexashell/benches/dexjoco_x/` | shares `ArmSession`, `ArmHost` and `armserver.serve`; the server solves the inverse kinematics and turns straight moves of a point on the hand, named hand shapes and single fingers into the official action of each step; contact is judged from the finger joints' proprioception only; result types in `benches.results` (`DexterousMove`, `DexterousFingers`, ...) |
 | the evaluator drives | RoboDojo, RoboColiseum | [Section 7](#7-a-benchmark-with-its-own-evaluator) |
+| submit a program with a `solve(env)` entry point | EmbodiedSWE | [Harbor adapter](../hexashell/benches/embodiedswe/) |
 | a real robot | `hexashell/real/urai/`, `hexashell/real/franka/` | [Section 11](#11-real-robots) |
 
 `arm.Arm` assumes MuJoCo's `model` and `data` and OSC_POSE delta actions. Another single arm on MuJoCo and OSC needs only

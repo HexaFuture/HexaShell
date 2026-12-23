@@ -3,7 +3,10 @@ polls the state of that one execution till it ends and never sends the motion ag
 
 from __future__ import annotations
 
+import json
+import os
 import time
+from pathlib import Path
 
 import httpx
 
@@ -40,11 +43,16 @@ class UraiClient:
 
     def execute(self, plan: dict) -> dict:
         """Run a plan to its end; the state then."""
+        marker = os.environ.get("HEXASHELL_BOARD_ACTION")
+        if marker:  # lets the board cancel only this plan if the agent is interrupted
+            Path(marker).write_text(json.dumps(plan["id"]))
         self.request("POST", "/api/execute", {"preview_id": plan["id"]})
         status = self.state()
         while status["execution"]["state"] in ("running", "cancelling"):
             time.sleep(0.02)
             status = self.state()
+        if marker:
+            Path(marker).unlink(missing_ok=True)
         self.log({"kind": "urai_execution", "preview_id": plan["id"], "execution": status["execution"]})
         return status
 

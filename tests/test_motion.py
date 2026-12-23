@@ -23,6 +23,44 @@ from hexashell.world import TABLE_Z
 V1, V2 = ik.SPEEDS["v1"], ik.SPEEDS["v2"]
 
 
+@pytest.mark.parametrize("arm", ["left", "right"])
+def test_jacobian_matches_the_cross_product_exactly(arm):
+    chain = arm_chain(arm)
+    rng = np.random.default_rng(37)
+    for q in [np.zeros(6), chain.low, chain.high, *rng.uniform(chain.low, chain.high, (8, 6))]:
+        frames = chain.frames(q)
+        for reach in (None, 0.0, chain.rig.tip_reach):
+            jac, tip = chain.jacobian(q, reach)
+            assert tip.tobytes() == chain.grasp_pose(q, reach).tobytes()
+            for i, (joint, frame) in enumerate(zip(chain.joints, frames)):
+                axis = frame[:3, :3] @ joint.axis
+                expected = np.r_[np.cross(axis, tip[:3, 3] - frame[:3, 3]), axis]
+                assert jac[:, i].tobytes() == expected.tobytes()
+
+
+def test_ik_cache_requires_an_exact_match_and_returns_fresh_solutions(monkeypatch):
+    from unittest.mock import Mock
+
+    chain = arm_chain("left")
+    q = (chain.low + chain.high) / 2
+    pose = chain.grasp_pose(q)
+    solve = Mock(wraps=ik.solve)
+    monkeypatch.setattr(ik, "solve", solve)
+    cached = ik.CachedSolver(capacity=2)
+    best, _ = cached(chain, pose, q, [q])
+    best.q[0] += 1
+    best.problems.append("changed")
+    again, found = cached(chain, pose.copy(), q.copy(), [q.copy()])
+    assert solve.call_count == 1 and any(again is s for s in found)
+    assert np.array_equal(again.q, q) and "changed" not in again.problems
+    delta = np.nextafter(q, 1.0)
+    cached(chain, pose, q, [delta])
+    cached(chain, pose, delta, [q])
+    cached(chain, pose, q, [q])  # evicted
+    cached(chain, np.nextafter(pose, 1.0), q, [q])
+    assert solve.call_count == 5
+
+
 def _down(chain, x, y, z):
     pose = homogeneous(rotation_of(90.0, 0.0, 0.0), (x, y, TABLE_Z + z))
     sol, _ = ik.solve(chain, pose, np.zeros(6))

@@ -145,17 +145,19 @@ class Kernel:
             pass
 
     # -- cells -------------------------------------------------------------------------------------
-    def run(self, code: str) -> CellResult:
+    def run(self, code: str, *, more: Callable[[], tuple[str, bool]] | None = None) -> CellResult:
+        """With ``more``, each update is a longer source prefix and whether more will follow."""
         restarted = False
         if self.proc is None or self.proc.poll() is not None:
             restarted = self.starts > 0
             self.start()
         t0 = time.monotonic()
-        wire.send(self.conn, ("exec", code))
+        wire.send(self.conn, ("exec", code, more is not None))
         calls: list[dict] = []
         last = t0
         interrupted_at = None
         why = ""
+        expired = False
         stop_reason = None
         while True:
             now = time.monotonic()
@@ -191,9 +193,24 @@ class Kernel:
                 return CellResult("", f"SandboxError: the cell sent something the host does not accept ({exc}); "
                                   "the Python process was restarted: all variables are lost.",
                                   restarted=True, elapsed=time.monotonic() - t0, calls=calls)
+            if msg[0] == "more" and more is not None:
+                # The worker has finished a prefix. Do not charge SSE latency as idle Python.
+                source, again = more()
+                last = time.monotonic()
+                if interrupted_at is not None or stop_reason is not None or last - t0 > self.total_s:
+                    source, again = code, False
+                    if stop_reason is None and not why:
+                        why = "the cell reached its time limit while waiting for more code."
+                        expired = True
+                # A late continuation after an interrupt must never start a new cell.
+                wire.send(self.conn, ("continue", source, again))
+                code = source
+                if not again:
+                    more = None
+                continue
             if msg[0] == "done":
                 _, out, err, stopped, elapsed = msg
-                if why and err and err.startswith("Interrupted"):
+                if why and (expired or err and err.startswith("Interrupted")):
                     err = f"Interrupted: {why}"
                 return CellResult(_text(out), None if err is None else _text(err),
                                   stopped=bool(stopped) or stop_reason is not None, restarted=restarted,

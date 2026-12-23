@@ -64,6 +64,7 @@ HexaShell 把视觉语言模型接到机器人上：模型每一轮写一个 Pyt
 | **轮式底座机械臂** | [RoboCasa365](#robocasa-eval)：PandaOmron | MuJoCo | 左、右与腕部，RGB（双目估深） | 无技能 **79.2%**（GPT-6.2-Astra） |
 | **灵巧手** | [DexJoCo-X](#dexjoco-eval)：一条或两条 Franka Panda 机械臂，五指 20 关节的 Wuji 手 | MuJoCo | 场景与腕部，RGB-D | 无技能 286/300，有技能 **297/300** |
 | | [RoboColiseum 第二赛季](#robocoliseum-eval)的 `dexmanip` 榜：智元 G2 与两只 Wuji 手 | Genie Sim 3.6 | 头部与双腕，RGB-D | 同一次参赛，本榜 **45.8** |
+| **编程任务** | [EmbodiedSWE](#embodiedswe-eval)，28 个任务 | PhysX 和 Newton | Harbor 容器中的 RoboBench API | [安装和验证](integrations/embodiedswe_harbor/README_zh.md) |
 | **真实机器人** | [两条 PiPER-X 机械臂](#real-robot-urai)，通过 URAI | – | 头部与双腕，RGB-D | 九个任务 **76/90**，无技能 |
 | | [Franka FR3](#real-robot-fr3) 单臂 | – | 外部与腕部，RGB-D | 五个任务 **41/50**，无技能 |
 
@@ -305,15 +306,19 @@ RoboCasa 的改动列在 [THIRD_PARTY_VERSIONS.md](THIRD_PARTY_VERSIONS.md) 中�
 | 单个基准回合 | `python -m hexashell.benches.run ... --set name=value` | 覆盖以上所有设置 |
 | 模型密钥 | `~/.config/hexashell/api-key` 或 `$OPENAI_API_KEY` | 设置中的 `api_key_file` 可以指定另一个文件 |
 
-`deploy.yml` 中 RoboDojo 的默认模型为 `gpt-6.2-astra`，推理强度 `xhigh`，`max_tokens` 32000，技能关闭，图片窗口 90/60。
+`deploy.yml` 中 RoboDojo 的默认模型为 `gpt-6.2-astra`，推理强度 `xhigh`，`max_tokens` 32000，技能关闭，图片窗口 20/10。
 用 `HEXASHELL_MODEL=gpt-6.3-astra` 选择论文表 1 的模型。各次运行使用的 harness 和提示词版本有所不同。两次较早的 RoboDojo 运行（GPT-6-Astra）
 使用图片窗口 20/14，任务卡中带 wiki 的评分表（`ladder: true`），一次无技能，一次有技能（`skills: true` 会加入
 `skills/robodojo/<task>.md`，如果有；本仓库不含这些技能）。
 
-`benches.yml` 默认使用 `gpt-6.2-astra`，推理强度为 `high`，技能关闭，图片窗口 90/60。论文表 1 的 RoboCasa365 结果使用
+`benches.yml` 默认使用 `gpt-6.2-astra`，推理强度为 `high`，技能关闭，图片窗口 20/10。论文表 1 的 RoboCasa365 结果使用
 `--set reasoning_effort=xhigh --set max_tokens=32000`。用 `--set model=gpt-6-astra` 选择 GPT-6-Astra，用 `--set skills=yes` 开启技能。
 LIBERO-PRO 和 RoboTwin 2.0 使用图片窗口 20/14（`images_max=20`、`images_low=14`）。[早期 RoboCasa365 对比实验](#casa-earlier)
 使用推理强度 `xhigh`，有技能时图片窗口为 20/14，无技能时为 50/30。
+
+两份配置原先的默认图片窗口为 90/60。现在窗口超限时保留开局图，对其他图片等距采样。设置 `HEXASHELL_IMAGES_MAX=0` 可关闭图片限制。
+在 RoboDojo 和 RoboColiseum 第二赛季，OpenAI 和 Skydive 的流式回复默认边生成边执行完整的 Python 语句。
+断流前执行的语句可能已改变仿真状态。设置 `HEXASHELL_STREAM_EXEC=0` 可等待完整回复。真机始终等待完整代码单元。
 
 `two_hands: true` 会加上 `robot.both`，它在同一组动作中移动双臂，代价是用时取较长的那个动作（RoboDojo；在 URAI 机器人上始终可用）。
 报告的运行中它是关闭的。
@@ -908,7 +913,18 @@ python -m hexashell.real.franka --url http://127.0.0.1:7861 --task 'Put the red 
 在其他机器人上运行 HexaShell，见
 [docs/adding_benchmarks_and_robots_zh.md](docs/adding_benchmarks_and_robots_zh.md)。
 
+<a id="embodiedswe-eval"></a>
+
+## 在 EmbodiedSWE 上评测
+
+HexaShell 在 Harbor 智能体容器中编写并试跑 `solution/solve.py`，官方验证器在独立容器内按导出的种子评测提交快照和最终程序。
+28 个任务包括 24 个 PhysX 任务和 4 个 Newton 任务。开发预算默认为 100 次回复、4 小时，同时受导出任务时限约束。
+环境准备、数据校验和单局运行方法见 [Harbor 接入说明](integrations/embodiedswe_harbor/README_zh.md)。
+
 ## 记录
+
+运行 `python -m hexashell.board --records 'results/dojo/*'` 可在本地浏览已有轨迹。
+启动 RoboDojo 和 RoboColiseum 第二赛季、回放和耗时分析的方法见[看板说明](docs/board_zh.md)。
 
 每个回合在 `results/` 下写一个文件夹（批量运行的写在 `results/<NAME>/` 下），RoboDojo 的命名为
 `<task>_s<seed>_l<layout>-<time>`，由 `hexashell.benches.run` 运行的基准为 `<task>_s<seed>-<time>`，RoboColiseum 以配置及其布局或
@@ -968,7 +984,7 @@ python -m hexashell.real.franka --url http://127.0.0.1:7861 --task 'Put the red 
 
 Apache License 2.0，见 [LICENSE](LICENSE)。[NOTICE](NOTICE) 列出了取自其他项目的文件、事实和思路（RoboDojo、RoboProbe、
 PyRUA-Lean、HexaShell-Preview、RoboCasa365 与 robosuite、LIBERO 与 LIBERO-PRO、LIBERO-Pro 2.0、RoboTwin、RPent、RoboColiseum 与
-Genie Sim、SIMPLE、HITCH、DexJoCo-X、Mind2Act World、URAI、franka_description、SAM3）。
+Genie Sim、SIMPLE、HITCH、DexJoCo-X、Mind2Act World、EmbodiedSWE、URAI、franka_description、SAM3）。
 
 RoboCasa 和 robosuite 仅以 git 子模块的形式包含，并附有一个针对 RoboCasa 的补丁。本仓库不包含任何仿真器、基准资产
 （场景、物体）或模型权重；它们各有自己的许可证。

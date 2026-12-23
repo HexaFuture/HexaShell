@@ -526,6 +526,7 @@ class Driver:
         self.now = first
         arms = rig.arms
         self.chains = {arm: arm_chain(arm, rig) for arm in arms}
+        self._solve_ik = ik.CachedSolver()
         self.start_q = {arm: first.arms[arm].joints.copy() for arm in arms}
         self.start_pose = {arm: slide(first.arms[arm].flange, rig.grasp_reach) for arm in arms}
         self.command = {arm: first.arms[arm].joints.copy() for arm in arms}
@@ -948,7 +949,7 @@ class Driver:
             options.append(("half a turn", flipped))
         best, found = None, []
         for label, goal in options:
-            sol, tried = ik.solve(self.chains[arm], goal, q_now, extra_seeds=[self.start_q[arm]])
+            sol, tried = self._solve_ik(self.chains[arm], goal, q_now, extra_seeds=[self.start_q[arm]])
             found += tried
             near = sol.clear and sol.pos_err <= NEAR_MISS_M and sol.rot_err <= math.radians(NEAR_MISS_DEG)
             rank = (0 if sol.reached and sol.clear else 1 if near else 2, ik.travel(q_now, sol.q))
@@ -1096,7 +1097,7 @@ class Driver:
         low = ik.lowest_z(rotation_of(*want), self.rig)
         lowest = None  # too low for these angles: then the lowest height that works comes first
         for z in (low, low + 0.002, low + 0.005, low + 0.01) if point[2] < low else ():
-            sol, _ = ik.solve(chain, homogeneous(rotation_of(*want), [point[0], point[1], z]), q_now)
+            sol, _ = self._solve_ik(chain, homogeneous(rotation_of(*want), [point[0], point[1], z]), q_now)
             if sol.reached and sol.clear:
                 lowest = f"z {z:.3f} (the lowest the fingertips clear the table at these angles)"
                 out.append(lowest)
@@ -1109,7 +1110,7 @@ class Driver:
             heights = [(text, last) for text, last in heights if last]
         for p in (60.0, 45.0, 30.0, 0.0):
             if p < pitch - 5.0:
-                sol, _ = ik.solve(chain, homogeneous(rotation_of(p, yaw, roll), point), q_now)
+                sol, _ = self._solve_ik(chain, homogeneous(rotation_of(p, yaw, roll), point), q_now)
                 if sol.reached and sol.clear:
                     out.append(f"pitch {p:.0f} at the same point")
                     break
@@ -1117,13 +1118,13 @@ class Driver:
         # said "nothing close" while yaw 0 was reachable)
         for turn in (90.0, -90.0, 45.0, -45.0, 180.0):
             other_yaw = (yaw + turn + 180.0) % 360.0 - 180.0
-            sol, _ = ik.solve(chain, homogeneous(rotation_of(pitch, other_yaw, roll), point), q_now)
+            sol, _ = self._solve_ik(chain, homogeneous(rotation_of(pitch, other_yaw, roll), point), q_now)
             if sol.reached and sol.clear:
                 out.append(f"yaw {other_yaw:.0f} at the same point and pitch")
                 break
         out += [text for text, last in heights if not last]
         other = "right" if arm == "left" else "left"
-        sol, _ = ik.solve(self.chains[other], homogeneous(rotation_of(*want), point), self.now.arms[other].joints)
+        sol, _ = self._solve_ik(self.chains[other], homogeneous(rotation_of(*want), point), self.now.arms[other].joints)
         # holding, the other arm gets there only by a hand-over, offered only when nothing else is
         # reachable (see HANDOVER_STEPS); it says what it costs (R1: 16 hand-overs in 12 episodes; in an
         # Open task 6 took 74-107 steps each, where a direct place at a tilted pitch takes 20-35)
@@ -1212,7 +1213,7 @@ class Driver:
     def _lands(self, arm: str, pose: np.ndarray, q_now) -> ik.Solution | None:
         """The solution goto would move to for ``pose`` when it lands well within REACH_M and REACH_DEG
         of it (exactly, or a near miss it still reports as reached once the arm has settled), else None."""
-        sol, _ = ik.solve(self.chains[arm], pose, q_now, extra_seeds=[self.start_q[arm]])
+        sol, _ = self._solve_ik(self.chains[arm], pose, q_now, extra_seeds=[self.start_q[arm]])
         if sol.clear and sol.pos_err <= 0.8 * REACH_M and sol.rot_err <= math.radians(0.8 * REACH_DEG):
             return sol
         return None

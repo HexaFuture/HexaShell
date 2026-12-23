@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HexaShell · 机器人工作台</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/board.js" defer></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3.8a1 1 0 0 1 1.5-.8l13 8.2a1 1 0 0 1 0 1.6l-13 8.2a1 1 0 0 1-1.5-.8z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+ <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+ <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3"/></symbol>
+ <symbol id="code" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 4l-4 16"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V3H4v13h1"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M6 5v14m13-14-9 7 9 7z"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+ <symbol id="adjust" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+ <symbol id="history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 1 6M3 4v7h6m3-4v5l3 2"/></symbol>
+ <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/></symbol>
+ <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></symbol>
+</svg>
+<header><div class="bar">
+ <svg class="brand" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 32 10v16l-14 8L4 26V10Z M4 10l14 8 14-8M18 18v16M11 6l14 8v8l-7 4-7-4v-8l14-8"/></svg>
+ <b>HexaShell</b><span class="divider"></span><span class="title">机器人工作台</span>
+ <span id="connection" class="connection">正在连接</span>
+ <button id="reportOpen" hidden><svg viewBox="0 0 24 24"><path d="M4 20V9m7 11V4m7 16v-7" stroke-width="3"/></svg>评测概览</button>
+ <button id="setupOpen" class="mobile"><svg><use href="#adjust"/></svg>配置</button>
+</div></header>
+<div id="notice" role="alert" hidden></div>
+<main>
+<aside id="side">
+ <section class="panel setup">
+  <div class="panelHead"><h2><svg><use href="#adjust"/></svg>新建任务</h2><button class="mobile" id="setupClose">关闭</button></div>
+  <form id="setup">
+   <div class="segments" id="platform"><button type="button" data-value="robodojo">Dojo</button><button type="button" data-value="robocoliseum">Coliseum</button><button type="button" data-value="real">真机</button></div>
+   <div id="simulation">
+    <label>任务<span id="taskCount"></span><select id="task"></select></label>
+    <div class="pair"><label><span id="groupLabel">Seed</span><select id="group"></select></label><label><span id="layoutLabel">Layout</span><select id="layout"></select></label></div>
+   </div>
+   <div id="hardware" hidden>
+    <label>设备<select id="robot"></select></label>
+    <label>自定义任务<textarea id="instruction" rows="4" maxlength="1500" placeholder="描述要操作的物体、位置和完成条件"></textarea></label>
+   </div>
+   <label>模型<select id="model"></select></label>
+   <div id="warning" hidden></div>
+   <button class="primary" id="launch"><svg><use href="#play"/></svg>启动任务</button>
+   <button type="button" id="returnRun" hidden>返回运行中的任务</button>
+  </form>
+ </section>
+ <section class="panel history">
+  <div class="panelHead"><h2><svg><use href="#history"/></svg>运行记录</h2><span id="total" class="count"></span></div>
+  <input id="filter" type="search" placeholder="搜索任务、模型或布局" aria-label="搜索运行记录">
+  <div id="runs"></div>
+ </section>
+</aside>
+<article>
+ <div id="summary">
+  <div class="overview">
+   <div class="breadcrumb"><span id="suite">HexaShell</span><span id="scene"></span><span id="status" class="badge"></span></div>
+   <h1 id="name">选择一条运行记录</h1>
+   <div id="goal">启动任务后，模型代码、相机画面与执行结果会显示在这里。</div>
+  </div>
+  <div class="actions"><button id="reuse" hidden>载入配置</button><button id="stopRun" class="danger" hidden><svg><use href="#stop"/></svg>停止运行</button></div>
+ </div>
+ <div id="metrics"><div>使用模型<strong id="modelName">—</strong></div><div>运行时长<strong id="elapsed">—</strong></div><div>模型回复<strong id="turns">—</strong></div><div>动作步数<strong id="steps">—</strong></div></div>
+ <div class="arena">
+  <section class="panel vision">
+   <div class="panelHead"><h2><svg><use href="#camera"/></svg>相机画面</h2><span id="viewLabel"></span>
+    <button class="icon" id="pop" title="放大画面" aria-label="放大画面"><svg><use href="#expand"/></svg></button>
+   </div>
+   <div id="cameraGrid">
+    <div id="viewport"><p id="noImage">等待相机画面</p><img hidden id="mainImage" alt="当前相机画面"><span id="frameLabel" hidden></span></div>
+    <div id="cameras" aria-label="其他视角"></div>
+   </div>
+   <div id="observations" hidden aria-label="模型观察图"></div>
+  </section>
+  <section class="panel source">
+   <div class="panelHead"><h2><svg><use href="#code"/></svg>模型代码</h2><span id="language">PYTHON</span><button class="icon" id="copyBtn" aria-label="复制代码" title="复制代码"><svg><use href="#copy"/></svg></button></div>
+   <div class="editor"><pre id="source" tabindex="0"></pre></div>
+   <div id="sourceFoot"><span id="codeState">等待模型</span><span id="modelTime"></span></div>
+  </section>
+  <section class="panel transport">
+   <div class="buttons"><button id="previous" title="上一段" aria-label="上一段"><svg><use href="#back"/></svg></button><button id="toggle" title="播放" aria-label="播放"><svg><use href="#play"/></svg></button><button id="forward" title="下一段" aria-label="下一段"><svg><use href="#next"/></svg></button></div>
+   <span id="index">0 / 0</span><input id="seek" type="range" min="0" max="0" value="0" aria-label="执行进度">
+   <select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+   <button id="follow" hidden>跟随实时</button>
+  </section>
+ </div>
+ <div class="details">
+  <section class="panel"><div class="panelHead"><h2><svg><use href="#list"/></svg>执行过程</h2><span id="callCount"></span></div><div id="calls" class="scroll"></div></section>
+  <section class="panel"><div class="panelHead"><h2><svg><use href="#terminal"/></svg>执行输出</h2><span id="duration"></span></div><pre id="output" class="scroll"></pre></section>
+ </div>
+ <div id="report" hidden></div>
+</article>
+</main>
+<dialog id="analysis">
+ <div class="panelHead"><h2>RoboDojo · 评测概览</h2><button id="reportClose">关闭</button></div>
+ <div id="audit"></div>
+ <div id="comparison" hidden>
+  <div class="compareHead"><h3>新旧耗时对比</h3>
+   <select id="compareSample" aria-label="配对样本"></select>
+   <select id="compareMode" aria-label="耗时分析"><option value="阶段">按阶段</option><option value="分解">按变化因素</option></select>
+  </div>
+  <p id="savings"></p>
+  <div class="tableWrap"><table><thead id="compareHead"></thead><tbody id="compareRows"></tbody></table></div>
+  <p id="compareNote" class="note"></p>
+ </div>
+ <h3>新版每局耗时分布</h3>
+ <div id="phases"></div>
+ <p class="note" id="scope"></p>
+ <h3>按任务查看</h3>
+ <div class="tableWrap"><table><thead><tr><th>任务</th><th>成功 / 已判分</th><th>平均耗时</th><th>新胜 / 旧胜</th><th>同布局配对</th></tr></thead><tbody id="scores"></tbody></table></div>
+</dialog>
+<dialog id="confirm"><h2>确认启动</h2><p id="safety"></p><p id="confirmGoal"></p><div class="actions"><button id="cancel">取消</button><button id="accept" class="primary">确认启动</button></div></dialog>
+<dialog id="lightbox"><button id="shut">关闭</button><img id="enlarged" alt="放大画面"></dialog>
+</body>
+</html>

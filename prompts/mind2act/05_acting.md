@@ -1,5 +1,15 @@
 # 5. Moving and handling objects
 
+**Program a whole phase in one cell.** Group independent measurements. Define and call a
+helper for repeated work, then reuse or revise it. Branch on motion results.
+Recheck the object pose after contact before continuing the sequence.
+If a check fails, stop the sequence, print the key readings and request any views you need
+with `robot.look()` before replanning.
+
+When using `robot.goto(..., dry_run=True)`, try the most promising distinct paths first
+and stop once a feasible path meets the task constraints. Check clearance separately.
+If none works, use the failure details to change the approach.
+
 How motions run:
 - `goto` moves the grasp point in a straight line when it can (`path='line'` insists on it).
   Otherwise it swings the joints, but only when the grasp point stays within about 3 cm of that

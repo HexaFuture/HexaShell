@@ -3,7 +3,7 @@
 # variable, e.g. HEXASHELL_MOTION=v2, HEXASHELL_SKILLS=1, HEXASHELL_MAX_TURNS=6 (booleans: 1, true,
 # yes or on). Two more are left at their defaults here: request_timeout_s (900) and script (a file of
 # cells run instead of asking the model, for offline tests; hexashell/runtime/script.py).
-# The values below are those of our RoboDojo test under the Agent Track rules: skills and the score ladder off, so the
+# Under the Agent Track rules we keep skills and the score ladder off, so the
 # only task-specific text the model gets is RoboDojo's official Description and Scoring (obs["extra_info"]
 # ["detailed_instruction"], RoboDojo fbfbbcb or later).  Our earlier test with skills (not included) set skills: true,
 # ladder: true, images_max: 20 and images_low: 14 (see the README).
@@ -21,6 +21,7 @@ gpu_id: null
 eval_batch: false
 
 # -- the agent ----------------------------------------------------------------------------------
+# skydive = PyRUA code mode via the configured chat gateway (docs/board.md).
 # api: openai = an OpenAI-compatible chat endpoint (<api_base>/chat/completions); anthropic = an
 # Anthropic Messages endpoint for Claude (<api_base>/messages, streamed; adaptive thinking whose
 # depth is reasoning_effort and whose summary is shown unless thinking_display is omitted).
@@ -36,6 +37,8 @@ thinking_display: summarized
 max_tokens: 32000
 # stream the replies (gateways often rate-limit non-streaming requests)
 stream: true
+# Set HEXASHELL_STREAM_EXEC=0 to wait for the complete reply before running Python.
+stream_exec: true
 # only for a self-hosted Qwen on vLLM (api openai): send each reply's reasoning back with it in the
 # history (a "reasoning" key, which vLLM renders into the chat template's <think> block), for a model
 # trained on conversations that kept it.  Keep it off for gpt-6-astra and other hosted models: they send
@@ -56,11 +59,11 @@ max_turns: 100
 budget_s: 5400
 nudges: 3
 # the conversation keeps at most images_max pictures and images_bytes_max bytes of them as sent (base64,
-# 4/3 of the JPEG; the gateway takes 8-10 MB per request); beyond either the oldest go, down to images_low
+# 4/3 of the JPEG; the gateway takes 8-10 MB per request); sample evenly down to images_low
 # and 70% of the bytes.  The 3 start pictures stay.  With Claude the replies after a dropped picture also
-# lose their thinking.
-images_max: 90
-images_low: 60
+# lose their thinking. Set images_max to 0 to disable both limits.
+images_max: 20
+images_low: 10
 images_bytes_max: 10000000
 jpeg_quality: 90
 # the model's context window in tokens, request and reply together: 256k (262144, the self-hosted 27B's

@@ -28,7 +28,7 @@ import numpy as np
 from .. import __version__
 from ..kernel.host import Kernel
 from . import card as cards
-from . import compaction
+from . import compaction, stream_exec
 from .conversation import Conversation
 from .llm import AnthropicGateway, Gateway, GatewayError
 from .records import Records
@@ -67,7 +67,7 @@ NUDGE = ("The episode is still running, so the task is not complete yet (it ends
 
 @dataclass
 class Settings:
-    #: "openai" (chat completions) or "anthropic" (Messages API, for Claude)
+    #: "openai", "skydive" (PyRUA code arm via chat completions) or "anthropic"
     api: str = "openai"
     api_base: str = "https://api.example.com/v1"
     api_key_file: str = "~/.config/hexashell/api-key"
@@ -88,9 +88,9 @@ class Settings:
     budget_s: float = 5400.0
     nudges: int = 3
     #: the picture window (runtime/conversation.py): at most images_max pictures and images_bytes_max bytes of
-    #: data URIs (as sent) per request; beyond either the oldest go, down to images_low and 70% of the bytes
-    images_max: int = 90
-    images_low: int = 60
+    #: data URIs (as sent) per request; sample evenly down to images_low and 70% of the bytes
+    images_max: int = 20  # 0 disables both picture limits, independently of context compaction
+    images_low: int = 10
     images_bytes_max: int = 10_000_000
     jpeg_quality: int = 90
     #: the model's context window in tokens, request and reply together: 256k (262,144, the self-hosted 27B's
@@ -111,6 +111,9 @@ class Settings:
     request_timeout_s: float = 900.0
     #: stream the replies (the gateway allows each user only a few non-streaming requests a minute)
     stream: bool = True
+    #: Run complete statements as the first Python call arrives (OpenAI SSE, Dojo and S2).
+    #: Earlier statements can have effects even if the rest of the reply is lost or malformed.
+    stream_exec: bool = True
     #: only for a self-hosted Qwen on vLLM (api openai): send each reply's reasoning back with it in the
     #: history (a "reasoning" key, which vLLM hands to the chat template as reasoning_content), as a model
     #: trained on whole conversations with their thinking expects.  Off by default; keep it off for
@@ -173,6 +176,8 @@ class Episode:
         self.conv: Conversation | None = None
         self.gateway: Gateway | None = None
         self.kernel: Kernel | None = None
+        self.live = None
+        self.stream_exec_active = False
         self.turn_pictures: list = []
         self.turns = 0
         self.cells = 0
@@ -222,13 +227,27 @@ class Episode:
                                             reasoning_effort=s.reasoning_effort, max_tokens=s.max_tokens,
                                             request_timeout_s=s.request_timeout_s, stream=s.stream, log=self.rec.event,
                                             ca_file=s.ca_file or None)
-        elif s.api == "openai":
-            self.gateway = Gateway(s.api_base, s.api_key(), s.model, reasoning_effort=s.reasoning_effort,
+        elif s.api in ("openai", "skydive"):
+            from .skydive import CodeGateway
+
+            gateway = CodeGateway if s.api == "skydive" else Gateway
+            self.gateway = gateway(s.api_base, s.api_key(), s.model, reasoning_effort=s.reasoning_effort,
                                    max_tokens=s.max_tokens, request_timeout_s=s.request_timeout_s, stream=s.stream,
                                    log=self.rec.event, ca_file=s.ca_file or None)
         else:
-            raise ValueError(f"unknown api {s.api!r}: use openai or anthropic")
-        self.kernel = Kernel(self.rec.workspace, session.dispatch, cpu_s=s.cell_cpu_s, idle_s=s.cell_idle_s,
+            raise ValueError(f"unknown api {s.api!r}: use openai, skydive or anthropic")
+        self.stream_exec_active = (s.stream_exec and s.api in ("openai", "skydive") and not s.script
+                                   and session.bench in ("robodojo", "robocoliseum")
+                                   and getattr(self.gateway, "stream", False))
+        dispatch = session.dispatch
+        if os.environ.get("HEXASHELL_BOARD_LIVE") == "1":
+            from ..board.live import Live
+
+            self.live = Live(self.rec, session)
+            dispatch = self.live.dispatch
+            self.rec.write_json("scene.json", dict(session.labels(), bench=session.bench,
+                                                   instruction=session.instruction, model=s.model))
+        self.kernel = Kernel(self.rec.workspace, dispatch, cpu_s=s.cell_cpu_s, idle_s=s.cell_idle_s,
                              total_s=s.cell_total_s, proxy=session.proxy, log=self.rec.event)
         self.kernel.start()
         text, self.used = session.card(s)
@@ -267,15 +286,21 @@ class Episode:
                 return
             dropped = self.conv.trim()
             if dropped:
-                self.rec.event({"kind": "pictures_dropped", "numbers": dropped, "total": self.conv.dropped,
+                self.rec.event({"kind": "pictures_dropped", "sampling": "uniform", "numbers": dropped,
+                                "total": self.conv.dropped,
                                 "thinking_cleared": self.conv.thinking_cleared})
             if self._compaction_due():
                 if not self._compact("context_limit"):
                     return
                 continue  # the limits again: the summary took time
+            self.turn_pictures = []
+            early = None
             try:
-                reply = self.gateway.ask(self.conv.wire(), self.tools, deadline=self.deadline,
-                                         stop=lambda: self.session.over)
+                if self.stream_exec_active:
+                    reply, early = stream_exec.ask(self)
+                else:
+                    reply = self.gateway.ask(self.conv.wire(), self.tools, deadline=self.deadline,
+                                             stop=lambda: self.session.over)
             except GatewayError as exc:
                 if exc.kind == "context" and self._can_compact():
                     # longer than the window after all (the estimate fell short): compact, and ask again
@@ -291,7 +316,7 @@ class Episode:
                 self.tokens[k] += reply.usage.get(k, 0)
             calls = [self._normalise(c, i) for i, c in enumerate(reply.calls)]
             self.conv.assistant(reply.text, calls, reply.raw_message.get("_blocks"),
-                                reply.reasoning if self.s.history_reasoning and self.s.api == "openai" else None)
+                                reply.reasoning if self.s.history_reasoning and self.s.api in ("openai", "skydive") else None)
             self._count(reply)
             self.rec.event({"kind": "reply", "turn": self.turns, "text": reply.text,
                             "reasoning": reply.reasoning, "calls": [c["function"]["name"] for c in calls],
@@ -305,9 +330,9 @@ class Episode:
                 self.conv.user(self.session.nudge_text())
                 self.rec.event({"kind": "nudge", "left": nudges})
                 continue
-            self.turn_pictures = []
-            for call in calls:
-                self.conv.tool(call["id"], self._answer(call))
+            for i, call in enumerate(calls):
+                answer = self._cell(*early) if i == 0 and early is not None else self._answer(call)
+                self.conv.tool(call["id"], answer)
             if self.turn_pictures:
                 pics = self.turn_pictures[-PICTURES_PER_TURN:]
                 skipped = len(self.turn_pictures) - len(pics)
@@ -467,12 +492,15 @@ class Episode:
                 "robot and the scene are as they were. Call robot.look() for current pictures.]")
 
     # -- cells -----------------------------------------------------------------------------------
-    def _cell(self, code: str) -> str:
+    def _cell(self, code: str, before=None, result=None) -> str:
         self.cells += 1
         number = self.cells
         session = self.session
-        before = session.step
-        result = self.kernel.run(code)
+        if result is None:
+            before = session.step
+            if self.live:
+                self.live.source(number, self.turns, code)
+            result = self.kernel.run(code)
         for c in result.calls:
             self.robot_calls[c["name"]] = self.robot_calls.get(c["name"], 0) + 1
         text = result.output
@@ -505,6 +533,9 @@ class Episode:
 
     def _attach(self, kind: str, image: np.ndarray, caption: str) -> None:
         self.turn_pictures.append(self._keep(self.conv.picture(image, caption, kind=kind)))
+        if self.live:
+            self.rec.event({"kind": "board_picture", "cell": self.live.current.get("cell", 0),
+                            "file": self.turn_pictures[-1].file})
 
     def _keep(self, pic):
         pic.file = self.rec.picture(pic.number, pic.kind, pic.data)
@@ -565,6 +596,7 @@ class Episode:
     def _settings_record(self) -> dict[str, Any]:
         s = {f.name: getattr(self.s, f.name) for f in fields(self.s)}
         s.pop("api_key_file", None)
+        s["stream_exec_active"] = self.stream_exec_active
         if self.gateway is not None:
             s["sent"] = self.gateway.settings()  # what every request carried
         return s

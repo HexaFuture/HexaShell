@@ -1,5 +1,10 @@
 # Simulator environments for the benchmarks
 
+For [EmbodiedSWE](../../integrations/embodiedswe_harbor/README.md), run `bash scripts/setup/setup_embodiedswe.sh`
+from the repo root with `HEXASHELL_EMBODIEDSWE_ROOT` set to the official checkout. This creates a Python 3.12
+Harbor environment on the host. The task images supply the simulators. Use the launcher's `--set script`
+option with `smoke_embodiedswe.py` to test an export without calling the agent model.
+
 RoboCasa365, LIBERO-PRO, LIBERO-Pro 2.0, RoboTwin 2.0, SIMPLE and DexJoCo-X each run in their own Python environment,
 separate from the policy's. The scripts here build four of them; LIBERO-Pro 2.0 and SIMPLE have installers of their
 own (below), and so has Genie Sim, which RoboColiseum's local runs need. By default everything goes inside the

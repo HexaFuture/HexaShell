@@ -1,5 +1,15 @@
 # 5. Acting with arms and five-fingered hands
 
+**Program a whole phase in one cell.** Group independent measurements. Define and call a
+helper for repeated work, then reuse or revise it. Branch on motion results.
+Check finger contact and object motion before committing to a carry.
+If a check fails, stop the sequence, print the key readings and request any views you need
+with `robot.look()` before replanning.
+
+When using `robot.hand(..., dry_run=True)`, try the most promising distinct paths first
+and stop once a feasible path meets the task constraints. Check clearance separately.
+If none works, use the failure details to change the approach.
+
 The arms stay where they are mounted: plan which hand does what from where things are, then each
 motion's path, then the grasp.
 

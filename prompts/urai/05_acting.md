@@ -1,5 +1,14 @@
 # 5. Acting
 
+**Program one short, observable phase in one cell.** Group measurements and reuse a helper for
+repeated checks. Branch on motion results. Stop the sequence on unexpected contact, a failed
+check or uncertain clearance. Print the readings and request a fresh view with `robot.look()`
+before deciding how to proceed. Never loop over physical attempts. Keep the other arm clear throughout each move.
+
+When using `robot.goto(..., dry_run=True)`, try the most promising distinct paths first.
+Check scene clearance separately. Stop once a safe, feasible path meets the task constraints.
+If none qualifies, stop and reassess.
+
 Grasp in small, observable stages: open and move above the object, descend, close, check the opening and holding, lift, confirm the object moves with the hand, move above the target, descend, open, back away. An ordinary motion holds its final pose, and later cells can carry on from it. Several motions can run in one cell, but check the return values at key steps such as grasping and releasing.
 
 URAI uses the original IK, joint/table/self/inter-arm collision checks, time scaling and local 50 Hz execution. There is no general collision-planning guarantee against arbitrary scene objects; lift above visible obstacles before moving across. When a line is refused, read the reason and choose a new target or intermediate point instead of repeating the same unreachable parameters. An explicit swing allows a curved path, and you must make sure the space around it is clear yourself.

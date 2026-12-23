@@ -157,11 +157,11 @@ class Worker:
         self.held = exc
 
     # -- cells -----------------------------------------------------------------------------------
-    def run_cell(self, code: str) -> tuple[str, str | None, bool]:
+    def run_cell(self, code: str, streaming: bool = False) -> tuple[str, str | None, bool]:
         """(output, error text or None, stopped)"""
         self.cell_index += 1
         filename = f"<cell {self.cell_index}>"
-        linecache.cache[filename] = (len(code), None, code.splitlines(True), filename)
+        from . import wire
         capture = _Capture()
         old_out, old_err = sys.stdout, sys.stderr
         sys.stdout = sys.stderr = capture
@@ -173,15 +173,31 @@ class Worker:
         signal.signal(signal.SIGINT, self._signalled)
         signal.setitimer(signal.ITIMER_PROF, self.cpu_s)
         try:
-            tree = ast.parse(code, filename, "exec")
-            tail = None
-            if tree.body and isinstance(tree.body[-1], ast.Expr):
-                tail = ast.Expression(tree.body.pop().value)
-            exec(compile(tree, filename, "exec"), self.ns)
-            if tail is not None:
-                value = eval(compile(tail, filename, "eval"), self.ns)
-                if value is not None:
-                    print(repr(value))
+            offset = lines = 0
+            while True:
+                linecache.cache[filename] = (len(code), None, code.splitlines(True), filename)
+                tree = ast.parse("\n" * lines + code[offset:], filename, "exec")
+                tail = None
+                if not streaming and tree.body and isinstance(tree.body[-1], ast.Expr):
+                    tail = ast.Expression(tree.body.pop().value)
+                exec(compile(tree, filename, "exec"), self.ns)
+                if tail is not None:
+                    value = eval(compile(tail, filename, "eval"), self.ns)
+                    if value is not None:
+                        print(repr(value))
+                if not streaming:
+                    break
+                # Same capture, namespace, traceback and CPU budget for every part of this cell.
+                offset, lines = len(code), code.count("\n")
+                remaining, _ = signal.setitimer(signal.ITIMER_PROF, 0)
+                self.conn.send_bytes(wire.pack(("more",)))
+                msg = wire.recv_trusted(self.conn)
+                if msg[0] != "continue":
+                    raise KeyboardInterrupt()
+                _, code, streaming = msg
+                if self.cpu_s and not remaining:
+                    raise CellTimeout()
+                signal.setitimer(signal.ITIMER_PROF, remaining)
         except CellTimeout:
             error = (f"CellTimeout: the cell used more than {self.cpu_s:.0f} s of computing time and was "
                      "stopped (robot calls do not count). Variables defined so far are kept.")
@@ -213,7 +229,7 @@ class Worker:
                 return
             if msg[0] == "exec":
                 t0 = time.time()
-                out, err, stopped = self.run_cell(msg[1])
+                out, err, stopped = self.run_cell(*msg[1:])
                 self.conn.send_bytes(wire.pack(("done", out, err, stopped, time.time() - t0)))
             elif msg[0] == "quit":
                 return

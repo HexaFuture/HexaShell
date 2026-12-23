@@ -43,6 +43,6 @@ Budget:
   rather than starting something that cannot be finished.
 
 Pictures:
-- The conversation keeps the three start pictures and the most recent others (at most 20 in all);
-  older ones are replaced by a note. Call `robot.look()` for a current picture rather than relying
+- The conversation keeps the three start pictures and recent views. Older views may be
+  replaced by their picture numbers and captions. Call `robot.look()` for a current picture rather than relying
   on an old one, and describe in your own words what you need to remember from a picture.

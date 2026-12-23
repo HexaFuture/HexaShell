@@ -1,0 +1,8 @@
+# HexaShell orchestration only, with the upstream Harbor host dependencies.
+harbor==0.24.0
+PyYAML==6.0.3
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+pillow==13.0.0
+httpx==0.28.1
+pytest==9.1.1

@@ -67,6 +67,7 @@ add the calls they need. There is no trained policy and no demonstration data.
 | **Arm on a wheeled base** | [RoboCasa365](#robocasa-eval): PandaOmron | MuJoCo | left, right and wrist, RGB (stereo depth) | **79.2%** without skills (GPT-6.2-Astra) |
 | **Dexterous hands** | [DexJoCo-X](#dexjoco-eval): one or two Franka Panda arms with five-finger, 20-joint Wuji hands | MuJoCo | scene and wrists, RGB-D | 286/300 without skills, **297/300** with them |
 | | [RoboColiseum Season II](#robocoliseum-eval), `dexmanip` board: AgiBot G2 with two Wuji hands | Genie Sim 3.6 | head and wrists, RGB-D | **45.8** on this board, same entry |
+| **Programming** | [EmbodiedSWE](#embodiedswe-eval), 28 tasks | PhysX and Newton | RoboBench API in Harbor | [Setup and verification](integrations/embodiedswe_harbor/README.md) |
 | **Real robots** | [Two PiPER-X arms](#real-robot-urai) through URAI | – | head and wrists, RGB-D | **76/90** over nine tasks, no skills |
 | | [Franka FR3](#real-robot-fr3), single arm | – | external and wrist, RGB-D | **41/50** over five tasks, no skills |
 
@@ -341,17 +342,23 @@ default paths). Versions, and our changes to RoboCasa, are listed in [THIRD_PART
 | One benchmark episode | `python -m hexashell.benches.run ... --set name=value` | overrides all of the above |
 | The model's key | `~/.config/hexashell/api-key` or `$OPENAI_API_KEY` | `api_key_file` in the settings names another file |
 
-For RoboDojo, `deploy.yml` defaults to `gpt-6.2-astra`, effort `xhigh`, `max_tokens` 32000, skills off and a 90/60 picture
+For RoboDojo, `deploy.yml` defaults to `gpt-6.2-astra`, effort `xhigh`, `max_tokens` 32000, skills off and a 20/10 picture
 window. Set `HEXASHELL_MODEL=gpt-6.3-astra` for the model in Table 1 of the paper. The runs used different versions of the
 harness and prompt. Two earlier runs with GPT-6-Astra used a 20/14 window and the wiki's
 scoring table in the task card (`ladder: true`), without and with skills (`skills: true` adds
 `skills/robodojo/<task>.md` where there is one; none are included).
 
-`benches.yml` defaults to `gpt-6.2-astra`, effort `high`, skills off and a 90/60 picture window. For the RoboCasa365 result
+`benches.yml` defaults to `gpt-6.2-astra`, effort `high`, skills off and a 20/10 picture window. For the RoboCasa365 result
 in Table 1, use `--set reasoning_effort=xhigh --set max_tokens=32000`. For results with GPT-6-Astra, select
 `--set model=gpt-6-astra`. Use `--set skills=yes` to enable skills. LIBERO-PRO and RoboTwin 2.0 used a 20/14 window
 (`images_max=20`, `images_low=14`). The [earlier RoboCasa365 runs](#casa-earlier) used effort `xhigh`, with a 20/14
 window with skills and 50/30 without.
+
+Both configurations now sample views evenly when the picture window fills, keeping the initial views pinned.
+The previous default was 90/60. Set `HEXASHELL_IMAGES_MAX=0` to disable picture limits.
+On RoboDojo and RoboColiseum Season II, OpenAI and Skydive streams can execute complete Python statements
+before the reply ends. An interrupted reply may already have moved the robot in simulation. Set
+`HEXASHELL_STREAM_EXEC=0` to wait for the full reply. Real robots always wait for a complete cell.
 
 `two_hands: true` adds `robot.both`, which moves both arms in the same actions at the cost of the longer motion (RoboDojo;
 on the URAI robots it is always there). It was off in the reported runs.
@@ -1017,7 +1024,20 @@ loopback; on another address it needs a token in `FRANKA_TOKEN`. Try a task on t
 To run HexaShell on another robot, see
 [docs/adding_benchmarks_and_robots.md](docs/adding_benchmarks_and_robots.md).
 
+<a id="embodiedswe-eval"></a>
+
+## Evaluating on EmbodiedSWE
+
+HexaShell writes and tests `solution/solve.py` in a Harbor agent container. The official verifier evaluates
+submitted snapshots and the final program in isolation across the exported seeds. The 28 tasks include
+24 PhysX and 4 Newton tasks. The default development budget is 100 replies and four hours, subject to the
+export's time limit. Follow the [Harbor guide](integrations/embodiedswe_harbor/README.md) to prepare the
+environment, validate the dataset and run an episode.
+
 ## Records
+
+Use `python -m hexashell.board --records 'results/dojo/*'` to browse existing episodes locally.
+The [board guide](docs/board.md) covers launching RoboDojo and RoboColiseum Season II, replay and timing analysis.
 
 Each episode writes a folder under `results/` (a batch's under `results/<NAME>/`), named
 `<task>_s<seed>_l<layout>-<time>` for RoboDojo, `<task>_s<seed>-<time>` for the benchmarks that `hexashell.benches.run`
@@ -1078,7 +1098,7 @@ benchmark batches (the latest record per task and seed) and compares runs task b
 
 Apache License 2.0, see [LICENSE](LICENSE). [NOTICE](NOTICE) lists the files, facts and ideas taken from other
 projects (RoboDojo, RoboProbe, PyRUA-Lean, HexaShell-Preview, RoboCasa365 and robosuite, LIBERO and LIBERO-PRO,
-LIBERO-Pro 2.0, RoboTwin, RPent, RoboColiseum and Genie Sim, SIMPLE, HITCH, DexJoCo-X, Mind2Act World, URAI,
+LIBERO-Pro 2.0, RoboTwin, RPent, RoboColiseum and Genie Sim, SIMPLE, HITCH, DexJoCo-X, Mind2Act World, EmbodiedSWE, URAI,
 franka_description, SAM3).
 
 RoboCasa and robosuite are included only as git submodules, with a patch to RoboCasa. No simulator, benchmark asset

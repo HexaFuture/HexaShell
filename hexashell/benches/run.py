@@ -1,7 +1,8 @@
 """One benchmark episode: ``python -m hexashell.benches.run --bench robocasa --task CloseFridge --seed 0``
 (or ``--bench libero --task libero_goal_swap_t3 --seed 0``, ``--bench robotwin --task adjust_bottle --seed 100000``,
 ``--bench liberopro2 --task libero_goal_t8_S15 --seed 0``, ``--bench simple --task bend_pick --seed 1001``,
-``--bench dexjoco_x --task hammer_nail --seed 101165``).
+``--bench dexjoco_x --task hammer_nail --seed 101165``, or
+``--bench embodiedswe --dataset <Harbor export> --task assembly.bulb``).
 
 Agent settings: the benchmark's limits (replies, time) as defaults, then ``config/benches.yml``
 (or ``--config``), then ``HEXASHELL_<NAME>`` environment variables, then ``--set name=value``.
@@ -23,10 +24,16 @@ from dataclasses import fields
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BENCHES = ("robocasa", "libero", "robotwin", "liberopro2", "simple", "dexjoco_x")
+BENCHES = ("robocasa", "libero", "robotwin", "liberopro2", "simple", "dexjoco_x", "embodiedswe")
 
 
 def bench_defaults(bench: str, task: str) -> dict:
+    if bench == "embodiedswe":
+        from .embodiedswe import protocol as P
+
+        if task != "all":
+            P.task_id(task)
+        return {"max_turns": P.REPLIES, "budget_s": P.EPISODE_S, "ladder": False, "skills": False}
     if bench == "robocasa":
         from .robocasa import protocol as P
 
@@ -122,6 +129,8 @@ def settings_for(bench: str, task: str, config: str | None, sets: list[str]):
             setattr(settings, name, value.strip().lower() in ("1", "true", "yes", "on"))
         else:
             setattr(settings, name, kind(value))
+    if bench == "embodiedswe":
+        settings.skills = settings.ladder = False
     return settings
 
 
@@ -129,7 +138,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m hexashell.benches.run", description=__doc__.splitlines()[0])
     ap.add_argument("--bench", required=True, choices=BENCHES)
     ap.add_argument("--task", required=True)
-    ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--seed", type=int, help="required except for EmbodiedSWE, which uses the exported seeds")
+    ap.add_argument("--dataset", help="EmbodiedSWE Harbor export directory")
+    ap.add_argument("--check", action="store_true", help="validate an EmbodiedSWE export without running it")
     ap.add_argument("--out", default=str(ROOT / "results" / "benches"))
     ap.add_argument("--config", default=str(ROOT / "config" / "benches.yml"))
     ap.add_argument("--python", default=None, help="the benchmark's Python")
@@ -144,10 +155,20 @@ def main(argv: list[str] | None = None) -> int:
 
     key = args.bench.upper()
     python = args.python or os.environ.get(f"HEXASHELL_{key}_PYTHON")
-    if not python:
-        ap.error(f"--python or $HEXASHELL_{key}_PYTHON: the {args.bench} environment's Python")
     env_file = args.env_file or os.environ.get(f"HEXASHELL_{key}_ENV") or None
     egl = args.egl if args.egl is not None else os.environ.get("HEXASHELL_EGL_DEVICE")
+    if args.bench == "embodiedswe":
+        from .embodiedswe.launch import launch
+
+        if args.sim_socket:
+            ap.error("EmbodiedSWE uses fresh Harbor containers and has no warm simulator")
+        return launch(args, python or sys.executable, env_file, egl)
+    if args.dataset or args.check:
+        ap.error("--dataset and --check are for EmbodiedSWE")
+    if args.seed is None:
+        ap.error("--seed is required")
+    if not python:
+        ap.error(f"--python or $HEXASHELL_{key}_PYTHON: the {args.bench} environment's Python")
     settings = settings_for(args.bench, args.task, args.config, args.set)
 
     from ..runtime.episode import Episode

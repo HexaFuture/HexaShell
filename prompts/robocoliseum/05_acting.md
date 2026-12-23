@@ -1,5 +1,16 @@
 # 5. Moving and handling objects
 
+**Program a whole phase in one cell.** Group independent measurements. For repeated work,
+define and call a function in the same cell, then reuse or revise it. Branch on motion results
+and, when needed, pixels from `robot.image(cam)`. Remeasure objects that may have moved.
+If progress stalls or a result needs interpretation, stop the sequence, print the key readings
+and use `robot.look()` for any views you need in the next reply.
+
+When using `dry_run`, try the most promising distinct paths first and stop once a feasible
+path meets the task constraints.
+Use `robot.reach` to narrow the angles if needed. Check clearance separately.
+If none works, use the failure details to revise the approach before trying again.
+
 How motions run:
 - `goto` moves the grasp point in a straight line when it can (`path='line'` insists on it).
   Otherwise it swings the joints, but only when the grasp point stays within about 3 cm of that
@@ -105,7 +116,7 @@ Pushing, pulling, pressing, turning:
   several points is one `goto` with a list of points, at an even pace with `speed=`.
 
 The two arms:
-- Each arm reaches its own side best. For something in the middle, check both with `dry_run`.
+- Each arm reaches its own side best. In the middle, try the arm best placed for the whole move.
   An instruction that names the arm to use means that arm.
 - Keep the arm that is not working clear of the other arm's path, the camera views you need and
   the objects: lifted and toward its own side is enough.

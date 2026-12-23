@@ -78,12 +78,13 @@
           仿真服务（基准自己的 Python 环境）或真机服务（HTTP）
 ```
 
-接入方式有三种：
+按执行方式，可以分为四类。
 
 | 方式 | 谁推进循环 | 现有例子 |
 |---|---|---|
 | HexaShell 驱动仿真 | Episode 启动一个仿真服务进程，每个 robot 调用推进若干仿真步 | RoboCasa365、LIBERO-PRO、LIBERO-Pro 2.0、RoboTwin 2.0、SIMPLE、DexJoCo-X（`hexashell/benches/<基准>/`） |
 | 评测程序驱动 | 基准的评测程序按自己的节奏索要动作，HexaShell 应答 | RoboDojo（XPolicyLab，`hexashell/xpl/`）、RoboColiseum（`hexashell/benches/robocoliseum1/`、`hexashell/benches/robocoliseum/`） |
+| 编程任务 | 智能体在 Harbor 容器中编写并试跑程序，独立验证器按导出的种子评测提交版本 | [EmbodiedSWE](../integrations/embodiedswe_harbor/README_zh.md) |
 | 真机 | 机器人一侧的服务负责规划和执行，HexaShell 只通过 HTTP 与它通信 | URAI（`hexashell/real/urai/`）、Franka FR3（`hexashell/real/franka/`） |
 
 能在 Python 里自行 reset 和 step 的仿真基准用第一种（[第 5 节](#5-hexashell-驱动的仿真基准)）；官方评测只能通过它自己的客户端运行时用第二种
@@ -146,6 +147,7 @@
 | 双足人形：有腰、两只灵巧手和可转的头部相机，由全身控制器执行身体命令 | SIMPLE（Unitree G1），`hexashell/benches/simple/` | 共用 `ArmSession`、`ArmHost` 和 `armserver.serve`；服务端把身体、行走、手掌路径点、手指和视线命令交给 SIMPLE 的 AMO 或 GR00T 全身控制器执行，结果类型在 `benches.results`（`BodyMove`、`Walk`、`HandMove`、`Fingers`、`Gaze`） |
 | 手臂加五指灵巧手，每步给手腕位姿增量和 20 个手指关节目标 | DexJoCo-X（Franka Panda + Wuji 灵巧手），`hexashell/benches/dexjoco_x/` | 共用 `ArmSession`、`ArmHost` 和 `armserver.serve`；服务端求逆运动学，把手上一点的直线运动、命名手型和逐指弯曲换成官方每步的动作，握住和碰到只从手指关节的本体感知判断，结果类型在 `benches.results`（`DexterousMove`、`DexterousFingers` 等） |
 | 评测程序自己推进 | RoboDojo、RoboColiseum | [第 7 节](#7-由评测程序驱动的基准) |
+| 提交以 `solve(env)` 为入口的程序 | EmbodiedSWE | [Harbor 适配代码](../hexashell/benches/embodiedswe/) |
 | 真机 | `hexashell/real/urai/`、`hexashell/real/franka/` | [第 11 节](#11-真机) |
 
 `arm.Arm` 假定 MuJoCo 的 `model`、`data` 和 OSC_POSE 增量动作。其他同样基于 MuJoCo 和 OSC 的单臂仿真，只需要写自己的 `control.py`；

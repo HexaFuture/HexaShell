@@ -58,7 +58,7 @@ def test_conversation_window():
         conv.user(f"turn {i}", [conv.picture(img, f"look {i}")])
     assert conv.live_counts()[0] == 8
     dropped = conv.trim()
-    assert dropped == [4, 5, 6, 7], dropped  # oldest unpinned, down to 4 live
+    assert dropped == [4, 5, 6, 7], dropped  # three pinned pictures and one slot for the latest
     assert conv.live_counts()[0] == 4
     wire = conv.wire()
     assert all("_picture" not in json.dumps(m) for m in wire)
@@ -68,6 +68,26 @@ def test_conversation_window():
     assert conv.trim() == []  # within limits now
     rec = conv.for_record()
     assert "base64" not in json.dumps(rec)
+
+
+def test_uniform_picture_window():
+    conv = conversation.Conversation("sys")
+    image = np.zeros((32, 32, 3), np.uint8)
+    conv.user("card", [conv.picture(image, "start", pinned=True) for _ in range(3)])
+    for n in range(4, 21):
+        conv.user("look", [conv.picture(image, f"frame {n}")])
+    assert conv.trim() == []  # exactly 20
+    for n in range(21, 33):
+        conv.user("look", [conv.picture(image, f"frame {n}")])
+        if n in (21, 32):
+            assert len(conv.trim()) == 11
+            live = [p["number"] for m in conv.for_record() if isinstance(m["content"], list)
+                    for p in m["content"] if p["type"] == "picture"]
+            assert live == ([1, 2, 3, 6, 9, 11, 14, 16, 19, 21] if n == 21
+                            else [1, 2, 3, 11, 19, 22, 25, 27, 30, 32])
+    assert "[picture 4: frame 4]" in json.dumps(conv.wire())
+    conv.images_max = conv.images_low = 2
+    assert len(conv.trim()) == 7 and conv.live_counts()[0] == 3  # pins win even without a free slot
 
 
 def test_conversation_window_bytes():
@@ -81,7 +101,7 @@ def test_conversation_window_bytes():
     assert conv.trim() == []  # 4 data URIs: at the limit
     conv.user("turn 4", [conv.picture(img, "look 4")])
     assert 5 * len(probe.data) < conv.bytes_max < conv.live_counts()[1]  # under it as JPEG, over it as sent
-    assert conv.trim() == [1, 2, 3]  # down to 70% of the bytes: 2 left
+    assert conv.trim() == [1, 2, 4]  # two evenly sampled pictures fit the byte budget
 
 
 def test_dropped_pictures_clear_later_thinking():
@@ -464,6 +484,49 @@ def test_session_defaults_keep_the_simulators_words():
     assert session.timing_note() == "the simulation stands still while you think."
     assert session.report(None) == {} and session.report({"status": "stuck", "summary": ""}) == {}
     assert Session.deadline_budgets == 2
+
+
+def test_picture_encoding_shared_only_for_identical_pixels():
+    image = np.zeros((20, 40, 3), dtype=np.uint8)
+    conv = conversation.Conversation("sys")
+    a, b = conv.picture(image, "first"), conv.picture(image.copy(), "again")
+    image[:] = 255
+    c = conv.picture(image, "changed")
+    assert a.data is b.data and c.data != a.data
+    conv.user("look", [a, b, c])
+    parts = conv.wire()[-1]["content"]
+    assert parts[2]["image_url"]["url"] is parts[4]["image_url"]["url"]
+    assert [p["number"] for p in conv.for_record()[-1]["content"] if p["type"] == "picture"] == [1, 2, 3]
+
+
+def test_picture_window_matches_sft_requests():
+    import fakes
+    from scripts.sft_views import views
+
+    script = [[fakes.python_call("robot.look('all')")] for _ in range(7)] + [[fakes.finish_call()]]
+    for limit in (20, 0):
+        env = {} if limit else {"HEXASHELL_IMAGES_MAX": "0", "HEXASHELL_IMAGES_BYTES_MAX": "1"}
+        folder, _, sent = _run_scripted(script, env=env)
+        try:
+            result = json.loads((folder / "result.json").read_text())
+            assert result["settings"]["images_max"] == limit
+            assert result["pictures"]["shown"] == 24
+            assert result["settings"]["images_low"] == 10
+            assert result["pictures"]["dropped"] == (11 if limit else 0)
+            counts = [sum(p["type"] == "image_url" for m in messages if isinstance(m["content"], list)
+                          for p in m["content"]) for messages in sent]
+            assert counts == [3, 6, 9, 12, 15, 18] + ([10, 13] if limit else [21, 24])
+            trained = []
+            for view in views(folder, inline=True, reasoning=False, check=True):
+                prefix = []
+                for message in view["messages"]:
+                    if message.pop("weight", 0):
+                        assert prefix == sent[len(trained)]
+                        trained.append(message)
+                    prefix.append(message)
+            assert len(trained) == len(sent) == 8
+        finally:
+            shutil.rmtree(folder.parent)
 
 
 if __name__ == "__main__":

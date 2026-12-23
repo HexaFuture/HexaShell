@@ -52,7 +52,7 @@ Budget:
 - When replies are nearly gone, finish what is closest to done rather than starting something new.
 
 Pictures:
-- The conversation keeps the three start pictures and the most recent others (up to about 90 in
-  all); older ones are replaced by a note. One reply shows at most 8 pictures (the earlier ones of
+- The conversation keeps the three start pictures and recent views. Older views may be
+  replaced by their picture numbers and captions. One reply shows at most 8 pictures (the earlier ones of
   that reply are left out). Call `robot.look()` for a current picture rather than relying on an old
   one, and describe in your own words what you need to remember from a picture.

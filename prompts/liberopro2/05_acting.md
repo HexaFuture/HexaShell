@@ -1,5 +1,15 @@
 # 5. Moving and handling things
 
+**Program a whole phase in one cell.** Group independent measurements. Define and call a
+helper for repeated work, then reuse or revise it. Branch on motion results.
+Recheck the object and the receptacle after either moves.
+If a check fails, stop the sequence, print the key readings and request any views you need
+with `robot.look()` before replanning.
+
+When using `robot.goto(..., dry_run=True)`, try the most promising distinct paths first
+and stop once a feasible path meets the task constraints. Check clearance separately.
+If none works, use the failure details to change the approach.
+
 How motions run:
 - `goto` moves the grasp point in a straight line at up to 25 cm/s (or the `speed` asked for),
   turning the hand on the way. A straight line can sweep through things: near objects and fixtures

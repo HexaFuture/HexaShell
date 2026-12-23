@@ -22,8 +22,8 @@ Every attempt is reported through ``log`` so the episode record shows where the 
 
 Replies are streamed by default (``stream=True``; the gateway allows each user only a few
 non-streaming requests a minute).  The pieces are put back together into the answer a
-non-streaming request would have returned, so nothing past ``_post`` can tell the two apart.  A
-stream that breaks off before its finish reason counts as a transient failure.
+non-streaming request would have returned. A broken stream can be retried only until the
+first piece of Python has been handed to the worker (optional, runtime/stream_exec.py).
 """
 
 from __future__ import annotations
@@ -143,14 +143,15 @@ class Gateway:
         return body
 
     def ask(self, messages: list[dict], tools: list[dict], *, deadline: float,
-            stop: Callable[[], bool] = lambda: False, tool_choice: str = "auto") -> Reply:
+            stop: Callable[[], bool] = lambda: False, tool_choice: str = "auto", stream_cell=None) -> Reply:
         """One reply.  ``deadline`` is a ``time.monotonic()`` instant; ``stop`` is polled while waiting.
         ``tool_choice`` "none" offers the tools but asks for text only (a compaction's summary).
 
         Raises :class:`GatewayError` when the request cannot succeed (or time / retries ran out).
         """
-        # "replace": half a surrogate pair (a model can write one) is nothing that UTF-8 can hold
-        payload = json.dumps(self.body(messages, tools, tool_choice), ensure_ascii=False).encode("utf-8", "replace")
+        # Replace half a surrogate pair, which cannot be encoded in UTF-8.
+        payload = json.dumps(self.body(messages, tools, tool_choice), ensure_ascii=False,
+                             separators=(",", ":")).encode("utf-8", "replace")
         failures = 0
         limited = 0
         broke = 0
@@ -166,7 +167,13 @@ class Gateway:
                 raise GatewayError("out of time before the model answered", "time")
             attempts += 1
             t0 = time.monotonic()
-            status, data, problem = self._post(payload, min(self.request_timeout_s, left))
+            timeout = min(self.request_timeout_s, left)
+            if stream_cell is None:
+                status, data, problem = self._post(payload, timeout)
+            else:
+                status, data, problem = self._post_stream(payload, timeout, stream_cell)
+                if stream_cell.cancelled:
+                    raise GatewayError("episode ended while reading the reply", "stopped")
             took = time.monotonic() - t0
             event = {"kind": "request", "attempt": attempts, "status": status, "seconds": round(took, 2),
                      "bytes": len(payload)}
@@ -189,6 +196,8 @@ class Gateway:
                 status, problem = 0, f"answer without choices: {str(data)[:300]}"
             event["error"] = (problem or "")[:500]
             self.log(event)
+            if stream_cell is not None and stream_cell.prefix:
+                return Reply("", [], "broken", {}, attempts=attempts, seconds=time.monotonic() - t_first)
             self.lost_s += took
             if status == 429:
                 limited += 1
@@ -226,9 +235,9 @@ class Gateway:
             return 0, None, f"{type(exc).__name__}: {exc}"
         return _whole(response)
 
-    def _post_stream(self, payload: bytes, timeout_s: float) -> tuple[int, Any, str | None]:
+    def _post_stream(self, payload: bytes, timeout_s: float, stream_cell=None) -> tuple[int, Any, str | None]:
         t0 = time.monotonic()
-        parts = self.pieces()
+        parts = self.pieces() if stream_cell is None else self.pieces(stream_cell)
         done = False
         try:
             with self._http.stream("POST", self.url, content=payload, timeout=timeout_s) as response:
@@ -238,6 +247,8 @@ class Gateway:
                 # The body is read to its end, past [DONE] (as the OpenAI SDK does): the gateway logs a
                 # stream the client closes before the server ends it as failed, complete answer or not.
                 for data in _sse_data(_lines(response.iter_bytes())):
+                    if stream_cell is not None and stream_cell.cancelled:
+                        break
                     if done:
                         if time.monotonic() - t0 > timeout_s:
                             break
@@ -342,7 +353,8 @@ def _sse_data(lines: Iterable[str]) -> Iterator[str]:
 class _Pieces:
     """A streamed answer, put back together into the shape of a non-streaming one."""
 
-    def __init__(self):
+    def __init__(self, stream_cell=None):
+        self.stream_cell = stream_cell
         self.text: list[str] = []
         self.reasoning: list[str] = []
         self.calls: dict[int, dict[str, Any]] = {}
@@ -384,7 +396,7 @@ class _Pieces:
             seen = [i for i, c in self.calls.items() if c["id"] and c["id"] == piece.get("id")]
             index = seen[0] if seen else (len(self.calls) if piece.get("id") or not self.calls else max(self.calls))
         call = self.calls.setdefault(index, {"id": None, "type": "function",
-                                             "function": {"name": "", "arguments": ""}})
+                                             "function": {"name": "", "arguments": []}})
         if piece.get("id"):
             call["id"] = piece["id"]
         if piece.get("type"):
@@ -393,14 +405,21 @@ class _Pieces:
         if function.get("name") and not call["function"]["name"]:
             call["function"]["name"] = function["name"]
         if isinstance(function.get("arguments"), str):
-            call["function"]["arguments"] += function["arguments"]
+            pieces = call["function"]["arguments"]
+            pieces.append(function["arguments"])
+            if self.stream_cell is not None and index == 0 and call["id"] and call["function"]["name"] == "python":
+                self.stream_cell.offer(call["id"], pieces)
 
     def answer(self) -> tuple[int, Any, str | None]:
         if self.finish is None:
             return 0, None, "the answer broke off before it was complete"
         message: dict[str, Any] = {"role": "assistant", "content": "".join(self.text) or None}
         if self.calls:
-            message["tool_calls"] = [self.calls[i] for i in sorted(self.calls)]
+            calls = [self.calls[i] for i in sorted(self.calls)]
+            for call in calls:
+                fn = call["function"]
+                fn["arguments"] = "".join(fn["arguments"])
+            message["tool_calls"] = calls
         if self.reasoning:
             message["reasoning_content"] = "".join(self.reasoning)
         return 200, {"choices": [{"index": 0, "message": message, "finish_reason": self.finish}],
@@ -536,7 +555,7 @@ class _MessagePieces:
 
     def __init__(self):
         self.blocks: dict[int, dict[str, Any]] = {}
-        self.json: dict[int, str] = {}  # tool-call arguments as they stream in
+        self.json: dict[int, list[str]] = {}  # tool-call arguments as they stream in
         self.stop: str | None = None
         self.usage: dict[str, Any] = {}
         self.model: str | None = None
@@ -563,7 +582,7 @@ class _MessagePieces:
             index = event.get("index", len(self.blocks))
             self.blocks[index] = dict(event.get("content_block") or {})
             if self.blocks[index].get("type") == "tool_use":
-                self.json[index] = ""
+                self.json[index] = []
         elif kind == "content_block_delta":
             index = event.get("index", 0)
             block = self.blocks.setdefault(index, {"type": "text", "text": ""})
@@ -576,7 +595,7 @@ class _MessagePieces:
             elif step == "signature_delta":
                 block["signature"] = block.get("signature", "") + delta.get("signature", "")
             elif step == "input_json_delta":
-                self.json[index] = self.json.get(index, "") + delta.get("partial_json", "")
+                self.json.setdefault(index, []).append(delta.get("partial_json", ""))
         elif kind == "message_delta":
             self.stop = (event.get("delta") or {}).get("stop_reason") or self.stop
             self.usage.update(event.get("usage") or {})
@@ -590,7 +609,7 @@ class _MessagePieces:
             block = self.blocks[index]
             kind = block.get("type")
             if kind == "tool_use":
-                arguments = self.json.get(index) or "{}"
+                arguments = "".join(self.json.get(index, ())) or "{}"
                 block["input"] = _json_object(arguments)
                 calls.append({"id": block.get("id"), "type": "function",
                               "function": {"name": block.get("name", ""), "arguments": arguments}})

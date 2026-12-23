@@ -49,6 +49,11 @@ export HEXASHELL_DEXJOCO_X_ENV=/path/to/HexaShell/.bench-data/dexjoco-x/env.sh
 # export GENIESIM_PYTHON=/path/to/HexaShell/.venvs/bench-geniesim35/bin/python
 # export HEXASHELL_GENIESIM36=/path/to/HexaShell/.bench-data/geniesim-3.6    # Season II, Genie Sim 3.6 (docker)
 
+# EmbodiedSWE uses Harbor 0.24.0 on Python 3.12. The official images run the simulators.
+export HEXASHELL_EMBODIEDSWE_PYTHON=/path/to/envs/bench-embodiedswe/bin/python
+export HEXASHELL_EMBODIEDSWE_ROOT=/path/to/EmbodiedSWE
+# export HEXASHELL_EMBODIEDSWE_DATASET=/path/to/harbor-tasks   # or use --dataset
+
 # The model's API key is read from deploy.yml api_key_file (~/.config/hexashell/api-key: one line,
 # chmod 600), else from $OPENAI_API_KEY. Never put the key in this repository.
 

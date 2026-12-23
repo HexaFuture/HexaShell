@@ -1,10 +1,16 @@
 HexaShell
 An agent harness for robot manipulation: RoboDojo's two-arm table tasks, RoboCasa365, LIBERO-PRO,
 LIBERO-Pro 2.0, RoboTwin 2.0, RoboColiseum's Genie Sim tasks, SIMPLE's humanoid tasks, DexJoCo-X's
-dexterous-hand tasks, Mind2Act World's two-arm tasks, and two real robots (PiPER-X arms through URAI,
+dexterous-hand tasks, Mind2Act World's two-arm tasks, EmbodiedSWE, and two real robots (PiPER-X arms through URAI,
 and a Franka FR3).
 
 HexaShell's code is its own, but it rests on other projects' files, measurements and ideas:
+
+EmbodiedSWE (Apache License 2.0, https://github.com/EmbodiedSWE/EmbodiedSWE, 67f44e8)
+  - The public task bindings, agent contract, development launch order and checkpoint protocol
+    follow eval/harbor_support, eval/grader/grade.py and robobench/README.md. The official
+    exporter, simulator, assets and verifier remain external dependencies.
+  - Shen et al., EmbodiedSWE: Coding Agents for Long Horizon Dexterous Robotics, arXiv:2609.27308.
 
 RoboDojo (MIT License, Copyright (c) 2026 RoboDojo Contributors)
   - hexashell/assets/X5A.urdf is a copy of the ARX X5 robot description in RoboDojo's assets.

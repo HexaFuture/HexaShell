@@ -34,7 +34,7 @@ _KINDS |= {f"{module.__name__}.{name}": found for module in (_robot_results, _be
            if isinstance(found, type) and found.__module__ == module.__name__ and not issubclass(found, Exception)}
 _NAMES = {cls: kind for kind, cls in _KINDS.items()}
 #: The worker's messages: the first word, and the types of the rest.
-_MESSAGES = {"ready": (int, str), "call": (int, str, tuple, dict), "done": (str, str | None, bool, float)}
+_MESSAGES = {"more": (), "ready": (int, str), "call": (int, str, tuple, dict), "done": (str, str | None, bool, float)}
 
 
 # -- host to worker ----------------------------------------------------------------------------------
@@ -49,7 +49,7 @@ def recv_trusted(conn: Connection) -> Any:
 
 # -- worker to host ----------------------------------------------------------------------------------
 def recv_untrusted(conn: Connection) -> tuple:
-    """Host side: the worker's next message, ("ready", pid, note), ("call", id, name, args, kwargs) or ("done", output,
+    """Host side: the worker's next message, ("ready", pid, note), ("more",), ("call", id, name, args, kwargs) or ("done", output,
     error or None, stopped, seconds).  Any error but EOFError and OSError: what came is none of these."""
     kind, *rest = unpack(conn.recv_bytes(LONGEST))
     if not all(isinstance(value, cls) for value, cls in zip(rest, _MESSAGES[kind], strict=True)):
