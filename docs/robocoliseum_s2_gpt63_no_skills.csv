@@ -1,0 +1,51 @@
+board,config,task,robot,embodiment,episodes,successes,success_rate_pct,mean_score_100
+finemanip,g2crsb90d_finemanip_insert_building_block,insert_building_block,g2_90d,AgiBot G2 (CTEK 90D),6,6,100.00,100.00
+finemanip,g2crsb90d_finemanip_insert_coin_into_money_box,insert_coin_into_money_box,g2_90d,AgiBot G2 (CTEK 90D),6,3,50.00,68.67
+finemanip,g2crsb90d_finemanip_insert_ethernet_cable,insert_ethernet_cable,g2_90d,AgiBot G2 (CTEK 90D),6,5,83.33,86.00
+finemanip,g2crsb90d_finemanip_insert_straw_into_milk_tea_cup,insert_straw_into_milk_tea_cup,g2_90d,AgiBot G2 (CTEK 90D),6,1,16.67,43.33
+finemanip,g2crsb90d_finemanip_install_bearing_shaft_seat5mm,install_bearing_shaft_seat5mm,g2_90d,AgiBot G2 (CTEK 90D),6,4,66.67,80.00
+finemanip,g2crsb90d_finemanip_phone_packaging,phone_packaging,g2_90d,AgiBot G2 (CTEK 90D),6,4,66.67,76.00
+finemanip,g2crsb90d_finemanip_plug_charging_cable_into_phone,plug_charging_cable_into_phone,g2_90d,AgiBot G2 (CTEK 90D),6,3,50.00,63.33
+finemanip,g2crsb90d_finemanip_put_the_cap_on_the_pen_new,put_the_cap_on_the_pen_new,g2_90d,AgiBot G2 (CTEK 90D),6,4,66.67,72.00
+crsemb,g2op_crsemb_hang_cups_on_cup_tree,hang_cups_on_cup_tree,g2_omnipicker,AgiBot G2 (OmniPicker),6,3,50.00,58.00
+crsemb,g1_crsemb_hang_cups_on_cup_tree,hang_cups_on_cup_tree,g1,AgiBot G1 (OmniPicker),6,2,33.33,44.00
+crsemb,arxone_crsemb_hang_cups_on_cup_tree,hang_cups_on_cup_tree,arx,ARX One,6,2,33.33,44.00
+crsemb,agilex_crsemb_hang_cups_on_cup_tree,hang_cups_on_cup_tree,agilex,AgileX,6,2,33.33,44.00
+crsemb,g2op_crsemb_keyboard_keycap_swap,keyboard_keycap_swap,g2_omnipicker,AgiBot G2 (OmniPicker),6,4,66.67,69.33
+crsemb,g1_crsemb_keyboard_keycap_swap,keyboard_keycap_swap,g1,AgiBot G1 (OmniPicker),6,2,33.33,38.67
+crsemb,arxone_crsemb_keyboard_keycap_swap,keyboard_keycap_swap,arx,ARX One,6,5,83.33,84.67
+crsemb,agilex_crsemb_keyboard_keycap_swap,keyboard_keycap_swap,agilex,AgileX,6,3,50.00,54.00
+crsemb,g2op_crsemb_open_short_trash_can_and_throw_garbage,open_short_trash_can_and_throw_garbage,g2_omnipicker,AgiBot G2 (OmniPicker),6,6,100.00,100.00
+crsemb,g1_crsemb_open_short_trash_can_and_throw_garbage,open_short_trash_can_and_throw_garbage,g1,AgiBot G1 (OmniPicker),6,6,100.00,100.00
+crsemb,arxone_crsemb_open_short_trash_can_and_throw_garbage,open_short_trash_can_and_throw_garbage,arx,ARX One,6,5,83.33,88.67
+crsemb,agilex_crsemb_open_short_trash_can_and_throw_garbage,open_short_trash_can_and_throw_garbage,agilex,AgileX,6,6,100.00,100.00
+crsemb,g2op_crsemb_pour_50ml_into_graduated_cylinder,pour_50ml_into_graduated_cylinder,g2_omnipicker,AgiBot G2 (OmniPicker),6,4,66.67,72.00
+crsemb,g1_crsemb_pour_50ml_into_graduated_cylinder,pour_50ml_into_graduated_cylinder,g1,AgiBot G1 (OmniPicker),6,0,0.00,16.00
+crsemb,arxone_crsemb_pour_50ml_into_graduated_cylinder,pour_50ml_into_graduated_cylinder,arx,ARX One,6,4,66.67,72.00
+crsemb,agilex_crsemb_pour_50ml_into_graduated_cylinder,pour_50ml_into_graduated_cylinder,agilex,AgileX,6,0,0.00,16.00
+crsemb,g2op_crsemb_scrape_chicken_bone_into_bin,scrape_chicken_bone_into_bin,g2_omnipicker,AgiBot G2 (OmniPicker),6,2,33.33,68.00
+crsemb,g1_crsemb_scrape_chicken_bone_into_bin,scrape_chicken_bone_into_bin,g1,AgiBot G1 (OmniPicker),6,2,33.33,45.33
+crsemb,arxone_crsemb_scrape_chicken_bone_into_bin,scrape_chicken_bone_into_bin,arx,ARX One,6,4,66.67,74.67
+crsemb,agilex_crsemb_scrape_chicken_bone_into_bin,scrape_chicken_bone_into_bin,agilex,AgileX,6,0,0.00,8.00
+crsemb,g2op_crsemb_write_uppercase_letter_with_pen,write_uppercase_letter_with_pen,g2_omnipicker,AgiBot G2 (OmniPicker),6,0,0.00,16.00
+crsemb,g1_crsemb_write_uppercase_letter_with_pen,write_uppercase_letter_with_pen,g1,AgiBot G1 (OmniPicker),6,1,16.67,30.00
+crsemb,arxone_crsemb_write_uppercase_letter_with_pen,write_uppercase_letter_with_pen,arx,ARX One,6,4,66.67,72.00
+crsemb,agilex_crsemb_write_uppercase_letter_with_pen,write_uppercase_letter_with_pen,agilex,AgileX,6,1,16.67,30.00
+wbc,g2crsb90d_wbc_clean_the_blackboard,clean_the_blackboard,g2_90d,AgiBot G2 (CTEK 90D),0,,,
+wbc,g2crsb90d_wbc_deliver_tissues,deliver_tissues,g2_90d,AgiBot G2 (CTEK 90D),6,0,0.00,32.00
+wbc,g2crsb90d_wbc_match_and_pick_from_conveyor,match_and_pick_from_conveyor,g2_90d,AgiBot G2 (CTEK 90D),6,6,100.00,100.00
+wbc,g2crsb90d_wbc_open_the_door,open_the_door,g2_90d,AgiBot G2 (CTEK 90D),6,5,83.33,88.67
+wbc,g2crsb90d_wbc_open_the_roller_shutter,open_the_roller_shutter,g2_90d,AgiBot G2 (CTEK 90D),6,0,0.00,16.00
+wbc,g2crsb90d_wbc_pick_up_trash,pick_up_trash,g2_90d,AgiBot G2 (CTEK 90D),0,,,
+wbc,g2crsb90d_wbc_put_the_plates_on_the_shelf,put_the_plates_on_the_shelf,g2_90d,AgiBot G2 (CTEK 90D),6,6,100.00,100.00
+wbc,g2crsb90d_wbc_transport_cartons_to_table,transport_cartons_to_table,g2_90d,AgiBot G2 (CTEK 90D),6,1,16.67,19.33
+dexmanip,g2crsbwuji_dexmanip_cover_cup_lid,cover_cup_lid,g2_wuji,AgiBot G2 (Wuji),6,4,66.67,72.00
+dexmanip,g2crsbwuji_dexmanip_pick_up_a_package,pick_up_a_package,g2_wuji,AgiBot G2 (Wuji),6,2,33.33,62.68
+dexmanip,g2crsbwuji_dexmanip_stack_bowls,stack_bowls,g2_wuji,AgiBot G2 (Wuji),6,6,100.00,100.00
+dexmanip,g2crsbwuji_dexmanip_take_the_book,take_the_book,g2_wuji,AgiBot G2 (Wuji),6,2,33.33,33.33
+dexmanip,g2crsbwuji_dexmanip_take_the_scissors,take_the_scissors,g2_wuji,AgiBot G2 (Wuji),6,0,0.00,12.00
+dexmanip,g2crsbwuji_dexmanip_cloth_hanger,cloth_hanger,g2_wuji,AgiBot G2 (Wuji),6,0,0.00,7.54
+dexmanip,g2crsbwuji_dexmanip_drawstring_bag,drawstring_bag,g2_wuji,AgiBot G2 (Wuji),6,0,0.00,12.67
+dexmanip,g2crsbwuji_dexmanip_fold_cloth,fold_cloth,g2_wuji,AgiBot G2 (Wuji),6,0,0.00,17.92
+dexmanip,g2crsbwuji_dexmanip_wok_flip,wok_flip,g2_wuji,AgiBot G2 (Wuji),10,0,0.00,0.00
+dexmanip,g2crsbwuji_dexmanip_rubik_cube_solve,rubik_cube_solve,g2_wuji,AgiBot G2 (Wuji),10,0,0.00,18.40

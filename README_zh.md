@@ -14,7 +14,7 @@
 <p align="center"><img src="assets/paper-figure-1.png" alt="HexaShell 在 RoboDojo、RoboColiseum、RoboCasa365 和 RoboTwin 2.0 上的表现、共用工具及 HexaRUA-27B 训练结果" width="960"></p>
 
 <p align="center"><sub><b>HexaShell 在四个仿真基准上的表现。</b>左图对比 HexaShell 与各榜单中成绩最高的其他方法。RoboColiseum 采用百分制得分，其他基准采用成功率（%）。
-HexaShell 在 RoboDojo 和 RoboCasa365 上不使用技能，在 RoboColiseum 和 RoboTwin 2.0 上使用技能。
+图中的 HexaShell 在 RoboDojo 和 RoboCasa365 上不使用技能，在 RoboColiseum 和 RoboTwin 2.0 上使用技能。
 右图展示共用工具、<a href="#results">评测结果</a>和 <a href="#training">HexaRUA-27B</a>。</sub></p>
 
 ---
@@ -76,7 +76,7 @@ HexaShell 把视觉语言模型接到机器人上：模型每一轮写一个 Pyt
 | **真实机器人** | [两条 PiPER-X 机械臂](#real-robot-urai)，通过 URAI | – | 头部与双腕，RGB-D | 九个任务 **76/90**，无技能 |
 | | [Franka FR3](#real-robot-fr3) 单臂 | – | 外部与腕部，RGB-D | 五个任务 **41/50**，无技能 |
 
-<sub>除另行说明外使用 GPT-6-Astra，真实机器人上使用 Claude Opus 5.5。除 RoboColiseum 由其平台运行和评分外，均为自行评测。
+<sub>除另行说明外使用 GPT-6-Astra，真实机器人上使用 Claude Opus 5.5。本表中 RoboColiseum 的成绩来自官方平台，其余成绩来自自行评测。
 技能是针对单个任务的可选指导，通常约一页。回合数、协议和对比见<a href="#results">结果</a>。</sub>
 
 ### 一句话适配到你的基准或机器人
@@ -156,20 +156,21 @@ API、智能体循环和沙箱为所有任务共享。模型每一轮写一个 P
 
 ## 📊 结果
 
-RoboColiseum 采用百分制得分，其他基准采用成功率（%）。[论文](https://arxiv.org/pdf/2610.23479)列出了各榜单上的对比方法，
+表中默认报告成功率（%），百分制得分另行标注。[论文](https://arxiv.org/pdf/2610.23479)列出了各榜单上的对比方法，
 各方法的评测回合和协议可能不同。
 
 | 基准 | 回合数 | 无技能 | 有技能 | 其他结果 |
 |---|---|---|---|---|
 | [RoboDojo](https://robodojo-benchmark.com/leaderboard#agent)，智能体赛道 34 个任务，公开布局（[详情](#robodojo-eval)） | 1,020 | **93.2**，得分 **94.6**（GPT-6.3-Astra） | 赛道不允许 | HyperBrain-RSI\* 86.1，HERON-WorldRUA 82.8 |
-| [RoboColiseum 第二赛季](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all)，四个分榜共 50 个任务（[详情](#robocoliseum-eval)） | 1,200 | – | **54.1**（GPT-6.2-Astra） | Auriga 42.3，主办方的 GPT-6.2-Astra 基线 27.4 |
+| [RoboColiseum 第二赛季](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all)，官方评测，50 个配置（[详情](#robocoliseum-eval)） | 1,200 | – | **54.08/100**（GPT-6.2-Astra） | Auriga 42.3 分，主办方的 GPT-6.2-Astra 基线 27.4 分 |
+| RoboColiseum 第二赛季，本地测试，48 个配置（[逐任务结果](docs/robocoliseum_s2_gpt63_no_skills_zh.md)） | 296 | **43.92%**（130/296，GPT-6.3-Astra） | – | 含部分得分的逐回合均分 **53.50/100** |
 | [RoboCasa365](https://robocasa.ai/leaderboard.html)，50 个任务，`pretrain50` 种子 20–39（[详情](#casa-pretrain50)） | 1,000 | **79.2**（GPT-6.2-Astra，双目估深） | – | Cog-WM LHMM 65.2 |
 | [SIMPLE](https://github.com/physical-superintelligence-lab/SIMPLE)（宇树 G1）：五个任务，官方测试回合（[详情](#simple-eval)） | 150 | – | 官方步数上限内 **87.3**，45 秒内 94.7 | – |
 | [DexJoCo-X](https://github.com/dexjoco-x/DexJoCo-X-public)（Wuji 手）：六个任务，各取官方测试种子的前 50 个（[详情](#dexjoco-eval)） | 300 | 95.3 | **99.0** | – |
 | [Mind2Act World](https://github.com/Mind2Act/Mind2Act_World)，29 个任务 × 三个难度，每格两个公开验证布局，不含 CP07（[详情](#mind2act-eval)） | 174 | – | **66.7**（官方评测不允许技能） | – |
 | 真实机器人：14 个任务 × 10 个回合（[详情](#real-robots)） | 140 | **83.6**（117/140；PiPER-X 76/90，Franka FR3 41/50；Claude Opus 5.5） | – | – |
 
-- **评测协议。** RoboColiseum 由主办方运行和评分。我们在 RoboDojo 上使用每个任务 30 个公开回合，在 RoboCasa365 上使用每个任务
+- **评测协议。** RoboColiseum 的 GPT-6.2-Astra 成绩由主办方评测，GPT-6.3-Astra 成绩来自本地测试。我们在 RoboDojo 上使用每个任务 30 个公开回合，在 RoboCasa365 上使用每个任务
   20 个回合，两者的官方协议分别为 150 和 50 个回合。以上三个基准的推理强度为 `xhigh`。SIMPLE、DexJoCo-X 和 Mind2Act World 使用 GPT-6-Astra，推理强度为 `high`。我们在 Mind2Act World 上使用公开验证布局，
   只有干净背景；官方评测使用不公开的布局，包括干净和随机两种背景，且不使用技能。
 - **排行榜。** 论文采用 2026 年 12 月 15 日的 RoboDojo 和 RoboCasa365 榜单，以及 12 月 17 日的 RoboColiseum 榜单。
@@ -530,12 +531,21 @@ HEXASHELL_SKILLS=1 $HEXASHELL_PYTHON -m hexashell.benches.robocoliseum.run \
 # 线上：一个任务跑完全部四个榜
 $HEXASHELL_PYTHON -m hexashell.benches.robocoliseum.challenge login
 $HEXASHELL_PYTHON -m hexashell.benches.robocoliseum.challenge submit --name <name>    # 加 --yes 才会提交
-export HEXASHELL_MODEL=gpt-6.2-astra HEXASHELL_REASONING_EFFORT=xhigh                 # 参赛所用的模型
+export HEXASHELL_MODEL=gpt-6.2-astra HEXASHELL_REASONING_EFFORT=xhigh                 # 有技能官方评测所用的模型
 bash hexashell/benches/robocoliseum/online.sh 4 results/online_season2
 ```
 
-HexaShell 在[第二赛季排行榜](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all)位列**总榜第一**。
-主办方对 50 个任务共评测 **1,200 个回合**。下表列出总榜前五名的百分制得分，总分为四个分榜得分的平均值。
+### 无技能本地测试
+
+关闭任务技能后，使用 GPT-6.3-Astra（`xhigh`）的 HexaShell 在本地测试的 296 个回合中成功 130 次，**成功率为 43.92%**。
+50 个配置中有 48 个完成评测，另有两个全身控制任务在本地未能启动。
+[逐任务表](docs/robocoliseum_s2_gpt63_no_skills_zh.md)和 [CSV](docs/robocoliseum_s2_gpt63_no_skills.csv)
+按任务和机器人列出了成功次数、成功率和均分，覆盖全部 24 个跨本体配置。
+
+### 有技能官方评测
+
+在论文采用的 2026 年 12 月 17 日[第二赛季排行榜](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all)上，HexaShell 位列**总榜第一**。
+主办方对 50 个配置共评测 **1,200 个回合**。下表列出总榜前五名的百分制得分，总分为四个分榜得分的平均值。
 
 | 方法 | 总分 | 精细操作 | 跨本体 | 全身控制 | 灵巧操作 |
 |---|---:|---:|---:|---:|---:|

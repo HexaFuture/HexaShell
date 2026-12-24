@@ -14,7 +14,7 @@
 
 <p align="center"><sub><b>HexaShell on four simulated benchmarks.</b> The left panel compares HexaShell with the best other
 entry on each leaderboard. RoboColiseum reports a score out of 100. The other benchmarks report success rates (%).
-HexaShell uses skills on RoboColiseum and RoboTwin 2.0 and runs without them on RoboDojo and RoboCasa365.
+In this figure, HexaShell uses skills on RoboColiseum and RoboTwin 2.0 and runs without them on RoboDojo and RoboCasa365.
 The right panel shows the shared tools, <a href="#results">results</a> and <a href="#training">HexaRUA-27B</a>.</sub></p>
 
 ---
@@ -79,8 +79,8 @@ add the calls they need. There is no trained policy and no demonstration data.
 | **Real robots** | [Two PiPER-X arms](#real-robot-urai) through URAI | – | head and wrists, RGB-D | **76/90** over nine tasks, no skills |
 | | [Franka FR3](#real-robot-fr3), single arm | – | external and wrist, RGB-D | **41/50** over five tasks, no skills |
 
-<sub>GPT-6-Astra unless stated; Claude Opus 5.5 on the real robots. The evaluations are our own, except RoboColiseum's,
-which its platform runs and scores. A skill is an optional page of guidance for a task. See <a href="#results">Results</a>
+<sub>GPT-6-Astra unless stated; Claude Opus 5.5 on the real robots. The RoboColiseum scores in this table come
+from its official platform. We ran the other evaluations. A skill is an optional page of guidance for a task. See <a href="#results">Results</a>
 for episode counts, protocols and comparisons.</sub>
 
 ### Adapt it to your benchmark or robot with one sentence
@@ -177,23 +177,24 @@ show results returned to the model.</sub></p>
 
 ## 📊 Results
 
-The table reports success rates (%) except for RoboColiseum, which reports scores out of 100. The
+The table reports success rates (%) and labels scores separately. All scores are out of 100. The
 [paper](https://arxiv.org/pdf/2610.23479) compares our results with leaderboard entries. Each benchmark has its own
 evaluation protocol, and the test episodes can differ between methods.
 
 | Benchmark | Episodes | Without skills | With skills | Other results |
 |---|---|---|---|---|
 | [RoboDojo](https://robodojo-benchmark.com/leaderboard#agent), 34 agent-track tasks on public layouts ([details](#robodojo-eval)) | 1,020 | **93.2**, score **94.6** (GPT-6.3-Astra) | disallowed | HyperBrain-RSI\* 86.1, HERON-WorldRUA 82.8 |
-| [RoboColiseum Season II](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all), 50 tasks across four boards ([details](#robocoliseum-eval)) | 1,200 | – | **54.1** (GPT-6.2-Astra) | Auriga 42.3, organizers' GPT-6.2-Astra baseline 27.4 |
+| [RoboColiseum Season II](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all), official evaluation, 50 configurations ([details](#robocoliseum-eval)) | 1,200 | – | **54.08/100** (GPT-6.2-Astra) | Scores out of 100 for Auriga (42.3) and the organizers' GPT-6.2-Astra baseline (27.4) |
+| RoboColiseum Season II, local test, 48 configurations ([per-task results](docs/robocoliseum_s2_gpt63_no_skills.md)) | 296 | **43.92%** (130/296, GPT-6.3-Astra) | – | Mean episode score including partial credit **53.50/100** |
 | [RoboCasa365](https://robocasa.ai/leaderboard.html), 50 tasks, `pretrain50` seeds 20–39 ([details](#casa-pretrain50)) | 1,000 | **79.2** (GPT-6.2-Astra, stereo depth) | – | Cog-WM LHMM 65.2 |
 | [SIMPLE](https://github.com/physical-superintelligence-lab/SIMPLE) (Unitree G1): five tasks, the official test episodes ([details](#simple-eval)) | 150 | – | **87.3** within the official step limits, 94.7 within 45 s | – |
 | [DexJoCo-X](https://github.com/dexjoco-x/DexJoCo-X-public) (Wuji hands): six tasks, the first 50 official test seeds of each ([details](#dexjoco-eval)) | 300 | 95.3 | **99.0** | – |
 | [Mind2Act World](https://github.com/Mind2Act/Mind2Act_World), 29 tasks × three difficulties, two public validation layouts each, CP07 left out ([details](#mind2act-eval)) | 174 | – | **66.7** (the official evaluation admits no skills) | – |
 | Real robots: 14 tasks × 10 episodes ([details](#real-robots)) | 140 | **83.6** (117/140; PiPER-X 76/90, Franka FR3 41/50; Claude Opus 5.5) | – | – |
 
-- **Evaluation protocols.** RoboColiseum's organizers ran and scored the submission. Our RoboDojo test uses 30 public
-  episodes per task and our RoboCasa365 test uses 20. The official protocols use 150 and 50 respectively. These three
-  results use reasoning effort `xhigh`. SIMPLE, DexJoCo-X and Mind2Act World use GPT-6-Astra at `high`. Our Mind2Act
+- **Evaluation protocols.** RoboColiseum's organizers ran and scored the GPT-6.2-Astra submission. We evaluated GPT-6.3-Astra locally. Our RoboDojo test uses 30 public
+  episodes per task and our RoboCasa365 test uses 20. The official protocols use 150 and 50 respectively. All three
+  benchmarks use reasoning effort `xhigh`. SIMPLE, DexJoCo-X and Mind2Act World use GPT-6-Astra at `high`. Our Mind2Act
   World evaluation uses public validation layouts with clean backgrounds; the official one uses hidden layouts, clean
   and randomized, without skills.
 - **Leaderboards.** The paper uses the 15 December 2026 standings for RoboDojo and RoboCasa365 and 17 December for
@@ -605,12 +606,21 @@ HEXASHELL_SKILLS=1 $HEXASHELL_PYTHON -m hexashell.benches.robocoliseum.run \
 # online: one job plays all four boards
 $HEXASHELL_PYTHON -m hexashell.benches.robocoliseum.challenge login
 $HEXASHELL_PYTHON -m hexashell.benches.robocoliseum.challenge submit --name <name>    # --yes sends it
-export HEXASHELL_MODEL=gpt-6.2-astra HEXASHELL_REASONING_EFFORT=xhigh                 # the model of our entry
+export HEXASHELL_MODEL=gpt-6.2-astra HEXASHELL_REASONING_EFFORT=xhigh                 # the model of our official entry with skills
 bash hexashell/benches/robocoliseum/online.sh 4 results/online_season2
 ```
 
-HexaShell placed **first overall** on the [Season II leaderboard](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all).
-The organizers evaluated **1,200 episodes** across 50 tasks. The table shows the top five entries on a 0–100 scale.
+### Local test without skills
+
+With GPT-6.3-Astra at `xhigh` and task skills disabled, HexaShell succeeded in **130 of 296 local test episodes (43.92%)**.
+We evaluated 48 of the 50 configurations. The simulator could not start two whole-body control tasks.
+The [per-task tables](docs/robocoliseum_s2_gpt63_no_skills.md) and [CSV](docs/robocoliseum_s2_gpt63_no_skills.csv)
+give the success count, success rate and mean score for each task and robot, including all 24 cross-embodiment configurations.
+
+### Official evaluation with skills
+
+HexaShell placed **first overall** on the [Season II leaderboard](https://robocoliseum.ai/robocoliseum/leaderboard?season=season2&model_type=all) in the paper's December 17, 2026 snapshot.
+The organizers evaluated **1,200 episodes** across 50 configurations. The table shows the top five entries on a 0–100 scale.
 The overall score is the mean of the four board scores.
 
 | Method | Overall | Fine manipulation | Cross-embodiment | Whole-body control | Dexterous manipulation |
