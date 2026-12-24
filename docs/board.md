@@ -35,9 +35,9 @@ Restarting the board generates a fresh access code.
 
 ## Models and execution
 
-Both `--model` and `--skydive-model` use Responses by default with `max_output_tokens`.
-Set `HEXASHELL_API_PROTOCOL=chat` before starting the board for Chat Completions.
-In Chat mode Skydive uses `max_completion_tokens`. Skydive defaults to low reasoning effort
+Both `--model` and `--skydive-model` default to Chat Completions. In Chat mode Skydive uses
+`max_completion_tokens`. Set `HEXASHELL_API_PROTOCOL=responses` before starting the board to
+use Responses with `max_output_tokens`. Skydive defaults to low reasoning effort
 on the board. Set `HEXASHELL_REASONING_EFFORT` to override it.
 Both stream complete statements to the worker on RoboDojo and Season II. A statement can
 take effect before a connection breaks. Set `HEXASHELL_STREAM_EXEC=0` to wait for the reply.

@@ -1,5 +1,5 @@
-"""Requests to an OpenAI-compatible gateway, using the Responses API by default and retaining
-the legacy ``/chat/completions`` gateway for compatibility, or to an Anthropic Messages endpoint
+"""Requests to an OpenAI-compatible gateway, using Chat Completions by default or
+the Responses API when selected, or to an Anthropic Messages endpoint
 for Claude (``AnthropicGateway``, at the end of this file).
 
 The client never reads proxy settings from the environment.  Failures are sorted three ways:
@@ -446,7 +446,7 @@ ChatGateway.pieces = _Pieces
 class Gateway(ChatGateway):
     """OpenAI client. The transport, retry policy and episode interface are shared by both protocols."""
 
-    def __init__(self, *args, api_protocol: str = "responses", preserve_reasoning_output: bool = True, **kwargs):
+    def __init__(self, *args, api_protocol: str = "chat", preserve_reasoning_output: bool = True, **kwargs):
         protocol = api_protocol.strip().lower()
         if protocol in ("responses", "response"):
             self.api_protocol = "responses"

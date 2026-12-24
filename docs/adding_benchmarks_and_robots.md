@@ -82,9 +82,9 @@ model endpoint ⇄ Episode (runtime/episode.py): conversation, budgets, record
           simulator server (in the benchmark's own Python environment) or robot service (HTTP)
 ```
 
-The OpenAI and Skydive clients default to `/responses`. Let `Episode` replay the original output before
-adding tool results and observations. Adapters can leave encrypted reasoning untouched. For a Chat Completions
-endpoint set `HEXASHELL_API_PROTOCOL=chat`.
+The OpenAI and Skydive clients default to `/chat/completions`. Set `HEXASHELL_API_PROTOCOL=responses` to
+use `/responses`. In that mode `Episode` replays the original output before adding tool results and observations.
+Adapters can leave encrypted reasoning untouched.
 
 The four integration patterns differ in who controls execution.
 

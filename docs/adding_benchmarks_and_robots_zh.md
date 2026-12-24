@@ -78,8 +78,8 @@
           仿真服务（基准自己的 Python 环境）或真机服务（HTTP）
 ```
 
-OpenAI 和 Skydive 客户端默认使用 `/responses`。`Episode` 按原顺序回放上一轮输出，再添加工具结果和观测图。
-适配器无需处理加密推理内容。使用 Chat Completions 的服务可设 `HEXASHELL_API_PROTOCOL=chat`。
+OpenAI 和 Skydive 客户端默认使用 `/chat/completions`。设置 `HEXASHELL_API_PROTOCOL=responses` 可切换到 `/responses`。
+在 Responses 模式下，`Episode` 按原顺序回放上一轮输出，再添加工具结果和观测图。适配器无需处理加密推理内容。
 
 按执行方式，可以分为四类。
 

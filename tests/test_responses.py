@@ -2,10 +2,12 @@
 
 import json
 import time
+from pathlib import Path
 
 import httpx
 import numpy as np
 import pytest
+import yaml
 
 from hexashell.runtime import llm, stream_exec
 from hexashell.runtime.conversation import Conversation
@@ -29,12 +31,25 @@ USAGE = dict(input_tokens=13, output_tokens=7, input_tokens_details={"cached_tok
              output_tokens_details={"reasoning_tokens": 3})
 
 
+def test_chat_defaults(monkeypatch):
+    monkeypatch.delenv("HEXASHELL_API_PROTOCOL", raising=False)
+    root = Path(__file__).resolve().parents[1]
+    assert Settings().api_protocol == "chat" and Settings().preserve_reasoning_output
+    for path in ("config/benches.yml", "xpolicylab/HexaShell/deploy.yml"):
+        assert Settings.from_config(yaml.safe_load((root / path).read_text())).api_protocol == "chat"
+    gw = llm.Gateway("http://test/v1", "k", "m")
+    try:
+        assert gw.url.endswith("/chat/completions")
+        assert "messages" in gw.body([], TOOLS) and not gw.preserve_reasoning_output
+    finally:
+        gw.close()
+
+
 def test_protocol_selection(monkeypatch):
-    assert Settings().api_protocol == "responses" and Settings().preserve_reasoning_output
-    monkeypatch.setenv("HEXASHELL_API_PROTOCOL", "chat")
+    monkeypatch.setenv("HEXASHELL_API_PROTOCOL", "responses")
     monkeypatch.setenv("HEXASHELL_PRESERVE_REASONING_OUTPUT", "0")
-    settings = Settings.from_config({"api_protocol": "responses", "preserve_reasoning_output": True})
-    assert settings.api_protocol == "chat" and not settings.preserve_reasoning_output
+    settings = Settings.from_config({"api_protocol": "chat", "preserve_reasoning_output": True})
+    assert settings.api_protocol == "responses" and not settings.preserve_reasoning_output
     for protocol in ("chat", "chat_completions", "responses", "response"):
         gw = llm.Gateway("http://test/v1", "k", "m", api_protocol=protocol)
         try:
@@ -60,7 +75,7 @@ def test_stateless_two_turns(mode):
                          {"type": "response.completed", "response": result})
         return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=b"".join(events))
 
-    gw = llm.Gateway("http://test/v1", "k", "m", stream=mode != "json", retries=0)
+    gw = llm.Gateway("http://test/v1", "k", "m", api_protocol="responses", stream=mode != "json", retries=0)
     gw.close()
     gw._http = httpx.Client(transport=httpx.MockTransport(respond), headers=gw._http.headers)
     conv = Conversation("rules")
@@ -97,7 +112,7 @@ def test_stateless_two_turns(mode):
 
 
 def test_no_preservation_reconstructs_tools_without_opaque_data():
-    gw = llm.Gateway("http://test/v1", "k", "m", preserve_reasoning_output=False)
+    gw = llm.Gateway("http://test/v1", "k", "m", api_protocol="responses", preserve_reasoning_output=False)
     try:
         for status in ("completed", "incomplete"):
             parts = gw.pieces()
@@ -115,7 +130,7 @@ def test_no_preservation_reconstructs_tools_without_opaque_data():
 
 
 def test_only_the_first_function_can_start_early():
-    gw = llm.Gateway("http://test/v1", "k", "m")
+    gw = llm.Gateway("http://test/v1", "k", "m", api_protocol="responses")
     try:
         cell = stream_exec.StreamCell()
         parts = gw.pieces(cell)
@@ -146,7 +161,7 @@ def test_failure_before_execution_can_retry_but_refusals_do_not_change_protocol(
         return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=b"".join(_events(next(events))))
 
     monkeypatch.setattr(llm, "RETRY_PAUSE", (0, 1, 0))
-    gateway = llm.Gateway("http://test/v1", "k", "m", retries=1)
+    gateway = llm.Gateway("http://test/v1", "k", "m", api_protocol="responses", retries=1)
     gateway.close()
     gateway._http = httpx.Client(transport=httpx.MockTransport(respond))
     try:
@@ -170,7 +185,7 @@ def test_picture_trimming_keeps_native_turns_and_chat_ignores_them():
         conv.assistant("look", [], responses_output=[dict(REASON, id=f"rs_{i}"), message("look")])
         conv.user("photo", [conv.picture(rgb, f"look {i}")])
     assert conv.trim() and conv.live_counts()[0] == 10
-    gateway = llm.Gateway("http://test/v1", "k", "m")
+    gateway = llm.Gateway("http://test/v1", "k", "m", api_protocol="responses")
     chat = llm.Gateway("http://test/v1", "k", "m", api_protocol="chat")
     try:
         items = gateway.body(conv.wire(), [])["input"]

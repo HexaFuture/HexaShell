@@ -22,15 +22,15 @@ eval_batch: false
 
 # -- the agent ----------------------------------------------------------------------------------
 # skydive = PyRUA code mode via the configured gateway (docs/board.md).
-# api: openai = an OpenAI-compatible Responses endpoint (<api_base>/responses); anthropic = an
+# api: openai = an OpenAI-compatible Chat Completions endpoint (<api_base>/chat/completions); anthropic = an
 # Anthropic Messages endpoint for Claude (<api_base>/messages, streamed; adaptive thinking whose
 # depth is reasoning_effort and whose summary is shown unless thinking_display is omitted).
 # The key is read from api_key_file when it exists, else from $OPENAI_API_KEY; it never reaches the
 # process that runs the model's code.  ca_file: a private CA for the endpoint's certificate.
 api: openai
-# Use HEXASHELL_API_PROTOCOL=chat for a Chat Completions endpoint.
-api_protocol: responses
-# Preserve the full output, including encrypted reasoning, for replay on the next turn.
+# Set HEXASHELL_API_PROTOCOL=responses to use /responses.
+api_protocol: chat
+# Responses only. Replay the full response.output, including encrypted reasoning.
 preserve_reasoning_output: true
 api_base: https://api.example.com/v1
 api_key_file: ~/.config/hexashell/api-key

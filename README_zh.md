@@ -214,7 +214,7 @@ API、智能体循环和沙箱为所有任务共享。模型每一轮写一个 P
 - 带 NVIDIA GPU 的 Linux。RoboDojo 和 Mind2Act World（Isaac Sim 5.1）、RoboTwin（光线追踪相机）、SIMPLE 和本地运行的
   RoboColiseum（Isaac Sim）需要 RTX GPU；我们在 RTX 4090 上运行。RoboCasa、LIBERO-PRO、LIBERO-Pro 2.0 和 DexJoCo-X
   用 MuJoCo 的 EGL 后端渲染，任何 NVIDIA GPU 均可。RoboColiseum 的线上评测不需要仿真器，只需要一块运行 SAM 3 的 GPU。
-- 支持流式输出的模型接口及密钥。默认使用 OpenAI Responses，可通过 `HEXASHELL_API_PROTOCOL=chat` 选择 Chat Completions。
+- 支持流式输出的模型接口及密钥。默认使用 Chat Completions，可通过 `HEXASHELL_API_PROTOCOL=responses` 选择 OpenAI Responses。
   [Claude](#using-claude) 使用 Anthropic Messages。
 - 策略环境：Python 3.11 与 [requirements.txt](requirements.txt)。
 - 用于分割的 SAM 3：带 CUDA 的 torch 2.7、[sam3](https://github.com/facebookresearch/sam3) 及其权重 `sam3.pt`（在
@@ -325,10 +325,12 @@ RoboCasa 的改动列在 [THIRD_PARTY_VERSIONS.md](THIRD_PARTY_VERSIONS.md) 中�
 LIBERO-PRO 和 RoboTwin 2.0 使用图片窗口 20/14（`images_max=20`、`images_low=14`）。[早期 RoboCasa365 对比实验](#casa-earlier)
 使用推理强度 `xhigh`，有技能时图片窗口为 20/14，无技能时为 50/30。
 
-**模型接口**　OpenAI 和 Skydive 默认请求 `<api_base>/responses`，设置 `store=false`。HexaShell 将每轮完整的
-`response.output` 保存到本地轨迹的 `_responses_output`，下一轮按原顺序回传，再追加工具结果和新图片。加密推理内容只保存和回传。
-若只需保留消息和工具调用，设置 `HEXASHELL_PRESERVE_REASONING_OUTPUT=0`。使用 `/chat/completions` 的网关可设
-`api_protocol: chat` 或环境变量 `HEXASHELL_API_PROTOCOL=chat`。
+**模型接口**　OpenAI 和 Skydive 默认请求 `<api_base>/chat/completions`。设置 `api_protocol: responses`
+或环境变量 `HEXASHELL_API_PROTOCOL=responses` 可切换到 `<api_base>/responses`。
+
+Responses 模式使用 `store=false`。HexaShell 将每轮完整的 `response.output` 保存到本地轨迹的 `_responses_output`，
+下一轮按原顺序回传，再追加工具结果和新图片。加密推理内容只保存和回传。
+若只需保留消息和工具调用，设置 `HEXASHELL_PRESERVE_REASONING_OUTPUT=0`。
 
 两份配置原先的默认图片窗口为 90/60。现在窗口超限时保留开局图，对其他图片等距采样。设置 `HEXASHELL_IMAGES_MAX=0` 可关闭图片限制。
 在 RoboDojo 和 RoboColiseum 第二赛季，OpenAI 和 Skydive 的流式回复默认边生成边执行完整的 Python 语句。

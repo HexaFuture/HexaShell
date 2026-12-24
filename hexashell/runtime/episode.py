@@ -123,8 +123,8 @@ class Settings:
     #: a file of cells to run instead of asking the model (see runtime/script.py); {task}, {seed} and
     #: {layout} in the path are filled in per episode
     script: str = ""
-    #: OpenAI and Skydive use Responses unless the endpoint needs Chat Completions.
-    api_protocol: str = "responses"
+    #: OpenAI and Skydive default to Chat Completions. Select "responses" to use the Responses API.
+    api_protocol: str = "chat"
     #: Request and replay native Responses output, including opaque reasoning items.
     preserve_reasoning_output: bool = True
 

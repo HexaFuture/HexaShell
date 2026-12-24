@@ -11,7 +11,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BASE=$(awk '/^api_base:/ {print $2}' "$ROOT/config/benches.yml")
 MODEL=$(awk '/^model:/ {print $2}' "$ROOT/config/benches.yml")
 protocol=${HEXASHELL_API_PROTOCOL:-$(awk '/^api_protocol:/ {print $2}' "$ROOT/config/benches.yml")}
-case "${protocol:-responses}" in
+case "${protocol:-chat}" in
     responses|response)
         endpoint=responses
         fields='"input":"Reply with the word ok.","max_output_tokens":16,"store":false,"stream":true'

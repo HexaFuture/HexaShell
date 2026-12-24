@@ -1,4 +1,4 @@
-"""PyRUA's Skydive ApiPipe, using the configured Responses model by default.
+"""PyRUA's Skydive ApiPipe, using Chat Completions by default.
 
 HexaShell uses the code arm (CodeGateway). The optional PyRUA adapter below
 accepts explicitly published HUD frames and returns primitive command packets.
