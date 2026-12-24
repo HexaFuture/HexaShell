@@ -33,6 +33,13 @@ counts such as "(7 eps)" are our own episodes.
   else this folder. Learned on instances 0 and 5 and checked on 1 and 6 (further layouts of our own for some tasks;
   L and V in the skills). Which version a task uses was chosen on our local test instances for the online submission,
   so the local test is not an unbiased measure of them.
+- [`robocoliseum_gpt63/`](robocoliseum_gpt63/) contains optional Season II notes for GPT-6.3 Astra.
+  Set both `HEXASHELL_SKILLS=1` and `HEXASHELL_ROBOCOLISEUM_NOTES=robocoliseum_gpt63` in the agent environment.
+  The original `tasks.txt` files still select the task folder. Each file here replaces only the file with the
+  same relative path. All other notes come from `robocoliseum/`. Unset `HEXASHELL_ROBOCOLISEUM_NOTES` to
+  use the original set. With skills disabled the agent reads neither set.
+  We used local test trajectories (T) to refine these notes. Those instances are development data for this version.
+  L and V refer to learning and validation instances. A lowercase t identifies a turn.
 - `simple/<task>.md`: SIMPLE (Unitree G1; `--set skills=yes`), one for each of the five tasks, learned on fresh layouts
   (L<i> = learning seed 1000+i) and checked on others (V<i> = validation seed 2000+i). Written by the
   common rules.
