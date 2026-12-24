@@ -81,6 +81,7 @@ class Judge:
         s = self.settings
         gateway = Gateway(s.api_base, s.api_key(), self.model, reasoning_effort=self.effort or None,
                           max_tokens=int(body.get("max_tokens") or 8000), stream=True, retries=6,
+                          api_protocol=s.api_protocol, preserve_reasoning_output=s.preserve_reasoning_output,
                           ca_file=getattr(s, "ca_file", None) or None)
         t0 = time.monotonic()
         with self._lock:

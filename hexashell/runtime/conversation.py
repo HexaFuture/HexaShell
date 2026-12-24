@@ -99,10 +99,12 @@ class Conversation:
         self.messages.append({"role": "user", "content": parts})
 
     def assistant(self, text: str, calls: list[dict[str, Any]], blocks: list[dict[str, Any]] | None = None,
-                  reasoning: str | None = None) -> None:
+                  reasoning: str | None = None, responses_output: list[dict[str, Any]] | None = None) -> None:
         """``blocks``: the reply's content blocks from an Anthropic gateway (thinking with its signature,
         text, tool calls), sent back unchanged with every later request.  ``reasoning``: the reply's
-        thinking from an OpenAI-compatible gateway, sent back as the message's ``reasoning``."""
+        thinking from an OpenAI-compatible gateway, sent back as the message's ``reasoning``.
+        ``responses_output`` is the complete Responses ``response.output`` list. It is replayed
+        unchanged so encrypted reasoning and tool calls retain their original order."""
         message: dict[str, Any] = {"role": "assistant", "content": text or ""}
         if reasoning:
             message["reasoning"] = reasoning
@@ -110,6 +112,8 @@ class Conversation:
             message["tool_calls"] = calls
         if blocks is not None:
             message["_blocks"] = blocks
+        if responses_output is not None:
+            message["_responses_output"] = responses_output
         self.messages.append(message)
 
     def tool(self, call_id: str, text: str) -> None:

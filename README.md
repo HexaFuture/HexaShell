@@ -242,8 +242,8 @@ The model weights and training data are not included in this repository.
 - Linux with NVIDIA GPUs. RoboDojo and Mind2Act World (Isaac Sim 5.1), RoboTwin (ray-traced cameras), SIMPLE and local
   RoboColiseum runs (Isaac Sim) need RTX GPUs; we ran them on RTX 4090s. RoboCasa, LIBERO-PRO, LIBERO-Pro 2.0 and
   DexJoCo-X render with MuJoCo's EGL backend on any NVIDIA GPU. RoboColiseum's online evaluation needs no simulator and only a GPU for SAM 3.
-- A model endpoint with streaming: an OpenAI-compatible `/chat/completions` (tested with `gpt-6-astra` and
-  `gpt-6.2-astra`), or an Anthropic Messages endpoint for Claude (see [Using Claude](#using-claude)), and its key.
+- A streaming model endpoint and its API key. HexaShell supports OpenAI Responses by default, Chat Completions
+  with `HEXASHELL_API_PROTOCOL=chat`, and Anthropic Messages for [Claude](#using-claude).
 - The policy environment: Python 3.11 with [requirements.txt](requirements.txt).
 - SAM 3 for segmentation: torch 2.7 with CUDA, [sam3](https://github.com/facebookresearch/sam3) and its checkpoint
   `sam3.pt` (gated on Hugging Face: [facebook/sam3](https://huggingface.co/facebook/sam3)). One service per machine
@@ -362,6 +362,12 @@ in Table 1, use `--set reasoning_effort=xhigh --set max_tokens=32000`. For resul
 (`images_max=20`, `images_low=14`). The [earlier RoboCasa365 runs](#casa-earlier) used effort `xhigh`, with a 20/14
 window with skills and 50/30 without.
 
+**Model API.** OpenAI and Skydive use `<api_base>/responses` with `store=false`. HexaShell saves each turn's
+`response.output` in the local transcript as `_responses_output` and resends it in order before tool results and
+new images. Encrypted reasoning stays opaque. To keep only messages and tool calls, set
+`HEXASHELL_PRESERVE_REASONING_OUTPUT=0`. For endpoints that require `/chat/completions`, set `api_protocol: chat`
+or export `HEXASHELL_API_PROTOCOL=chat`.
+
 Both configurations now sample views evenly when the picture window fills, keeping the initial views pinned.
 The previous default was 90/60. Set `HEXASHELL_IMAGES_MAX=0` to disable picture limits.
 On RoboDojo and RoboColiseum Season II, OpenAI and Skydive streams can execute complete Python statements
@@ -418,8 +424,8 @@ bash scripts/run_one.sh push_T 0 0 3
 Unless marked otherwise, the results above were obtained with `gpt-6-astra`, and those on the real robots with
 `claude-opus-5-5`.
 
-A self-hosted open model on vLLM is an OpenAI-compatible endpoint as well; `history_reasoning: true` sends each reply's
-reasoning back with it, for a model trained on conversations that kept it.
+For vLLM models that use a chat template, set `HEXASHELL_API_PROTOCOL=chat`. Enable `history_reasoning: true`
+if the model was trained with the reasoning from earlier replies in its conversation history.
 
 <a id="robodojo-eval"></a>
 

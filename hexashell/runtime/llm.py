@@ -1,5 +1,6 @@
-"""Chat requests to an OpenAI-compatible gateway (``/chat/completions`` with tools), or to an
-Anthropic Messages endpoint for Claude (``AnthropicGateway``, at the end of this file).
+"""Requests to an OpenAI-compatible gateway, using the Responses API by default and retaining
+the legacy ``/chat/completions`` gateway for compatibility, or to an Anthropic Messages endpoint
+for Claude (``AnthropicGateway``, at the end of this file).
 
 The client never reads proxy settings from the environment.  Failures are sorted three ways:
 
@@ -35,10 +36,13 @@ import re
 import ssl
 import time
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator
 
 import httpx
+
+from . import responses
 
 #: Pauses after a rate limit: start, factor, ceiling (seconds).
 RATE_PAUSE = (5.0, 2.0, 120.0)
@@ -90,24 +94,26 @@ class Reply:
 
 def read_usage(usage: dict[str, Any] | None) -> dict[str, int]:
     usage = usage or {}
-    prompt_details = usage.get("prompt_tokens_details") or {}
-    completion_details = usage.get("completion_tokens_details") or {}
+    prompt_details = usage.get("input_tokens_details") or usage.get("prompt_tokens_details") or {}
+    completion_details = usage.get("output_tokens_details") or usage.get("completion_tokens_details") or {}
     return {
-        "prompt": int(usage.get("prompt_tokens") or 0),
-        "completion": int(usage.get("completion_tokens") or 0),
+        "prompt": int(usage.get("input_tokens") or usage.get("prompt_tokens") or 0),
+        "completion": int(usage.get("output_tokens") or usage.get("completion_tokens") or 0),
         "cached": int(prompt_details.get("cached_tokens") or 0),
         "reasoning": int(completion_details.get("reasoning_tokens") or 0),
     }
 
 
-class Gateway:
+class ChatGateway:
     #: how a streamed answer is put back together (AnthropicGateway reads other events)
     pieces: Callable[[], Any] = None  # set below, after _Pieces
+    #: the request path under each base URL
+    path = "/chat/completions"
 
     def __init__(self, base_url: str, api_key: str, model: str, *, reasoning_effort: str | None = "high",
                  max_tokens: int | None = 8192, request_timeout_s: float = 900.0, retries: int = 40,
                  stream: bool = True, log: Callable[[dict], None] | None = None, ca_file: str | None = None):
-        self.url = base_url.rstrip("/") + "/chat/completions"
+        self.url = base_url.rstrip("/") + self.path
         self.model = model
         self.reasoning_effort = reasoning_effort
         self.max_tokens = max_tokens
@@ -131,6 +137,8 @@ class Gateway:
                 "tool_choice": "auto", "request_timeout_s": self.request_timeout_s, "stream": self.stream}
 
     def body(self, messages: list[dict], tools: list[dict], tool_choice: str = "auto") -> dict[str, Any]:
+        if any("_responses_output" in m for m in messages):
+            messages = [{k: v for k, v in m.items() if k != "_responses_output"} for m in messages]
         body: dict[str, Any] = {"model": self.model, "messages": messages}
         if tools:
             body.update(tools=tools, tool_choice=tool_choice)
@@ -224,6 +232,10 @@ class Gateway:
             self._sleep(min(pause, max(0.0, deadline - time.monotonic() - 1.0)), stop)
             self.lost_s += time.monotonic() - t_pause
 
+    @staticmethod
+    def _whole(response: httpx.Response) -> tuple[int, Any, str | None]:
+        return _whole(response)
+
     def _post(self, payload: bytes, timeout_s: float) -> tuple[int, Any, str | None]:
         """One attempt: the HTTP status (0 = no usable answer), the answer as a non-streaming
         request returns it, and what went wrong."""
@@ -233,7 +245,7 @@ class Gateway:
             response = self._http.post(self.url, content=payload, timeout=timeout_s)
         except httpx.HTTPError as exc:
             return 0, None, f"{type(exc).__name__}: {exc}"
-        return _whole(response)
+        return self._whole(response)
 
     def _post_stream(self, payload: bytes, timeout_s: float, stream_cell=None) -> tuple[int, Any, str | None]:
         t0 = time.monotonic()
@@ -243,7 +255,7 @@ class Gateway:
             with self._http.stream("POST", self.url, content=payload, timeout=timeout_s) as response:
                 if response.status_code != 200 or "event-stream" not in response.headers.get("content-type", ""):
                     response.read()
-                    return _whole(response)
+                    return self._whole(response)
                 # The body is read to its end, past [DONE] (as the OpenAI SDK does): the gateway logs a
                 # stream the client closes before the server ends it as failed, complete answer or not.
                 for data in _sse_data(_lines(response.iter_bytes())):
@@ -261,6 +273,8 @@ class Gateway:
                     failed = parts.add(data)
                     if failed:
                         return failed
+                    if getattr(parts, "response", None) is not None:
+                        done = True  # Responses ends with a terminal event, with or without [DONE].
                     if time.monotonic() - t0 > timeout_s:
                         return 0, None, f"the answer was still coming after {timeout_s:.0f}s"
         except httpx.HTTPError as exc:
@@ -426,7 +440,52 @@ class _Pieces:
                      "usage": self.usage, "first_s": round(self.first_s or 0.0, 2)}, None
 
 
-Gateway.pieces = _Pieces
+ChatGateway.pieces = _Pieces
+
+
+class Gateway(ChatGateway):
+    """OpenAI client. The transport, retry policy and episode interface are shared by both protocols."""
+
+    def __init__(self, *args, api_protocol: str = "responses", preserve_reasoning_output: bool = True, **kwargs):
+        protocol = api_protocol.strip().lower()
+        if protocol in ("responses", "response"):
+            self.api_protocol = "responses"
+            self.path = "/responses"
+            self.pieces = partial(responses.Pieces, preserve=preserve_reasoning_output)
+        elif protocol in ("chat", "chat_completions"):
+            self.api_protocol = "chat"
+        else:
+            raise ValueError(f"unknown api_protocol {api_protocol!r}: use responses or chat")
+        self.preserve_reasoning_output = self.api_protocol == "responses" and preserve_reasoning_output
+        super().__init__(*args, **kwargs)
+
+    def settings(self) -> dict[str, Any]:
+        out = super().settings()
+        out["api_protocol"] = self.api_protocol
+        if self.api_protocol == "responses":
+            out.update(store=False, preserve_reasoning_output=self.preserve_reasoning_output)
+            if self.preserve_reasoning_output:
+                out["include"] = ["reasoning.encrypted_content"]
+        return out
+
+    def body(self, messages: list[dict], tools: list[dict], tool_choice: str = "auto") -> dict[str, Any]:
+        if self.api_protocol == "chat":
+            return super().body(messages, tools, tool_choice)
+        body = responses.request(messages, tools, tool_choice, preserve=self.preserve_reasoning_output,
+                                 system_role="system")
+        body.update(model=self.model, stream=self.stream)
+        if self.max_tokens:
+            body["max_output_tokens"] = self.max_tokens
+        if self.reasoning_effort:
+            body["reasoning"] = {"effort": self.reasoning_effort}
+        return body
+
+    def _whole(self, response: httpx.Response) -> tuple[int, Any, str | None]:
+        # Also used when a relay returns JSON despite stream=true.
+        status, data, problem = super()._whole(response)
+        if self.api_protocol == "responses" and status == 200 and isinstance(data, dict):
+            return responses.answer(data, preserve=self.preserve_reasoning_output)
+        return status, data, problem
 
 
 # -- Claude: the Anthropic Messages API ----------------------------------------------------------------
@@ -436,7 +495,7 @@ STOP_REASONS = {"end_turn": "stop", "stop_sequence": "stop", "tool_use": "tool_c
                 "pause_turn": "pause_turn", "refusal": "refusal"}
 
 
-class AnthropicGateway(Gateway):
+class AnthropicGateway(ChatGateway):
     """The same client for Claude, against an Anthropic Messages endpoint (``<base>/messages``).
 
     The conversation stays in the chat-completions shape the rest of HexaShell uses; ``body`` turns it
@@ -453,10 +512,10 @@ class AnthropicGateway(Gateway):
         super().__init__(base_url, api_key, model, **kwargs)
         if not self.stream:
             raise ValueError("AnthropicGateway streams its replies (stream=True)")
-        self.url = base_url.rstrip("/") + "/messages"
         self.display = display
         self._http.headers.update({"x-api-key": api_key, "anthropic-version": ANTHROPIC_VERSION})
 
+    path = "/messages"
     pieces = None  # set below, after _MessagePieces
 
     def settings(self) -> dict[str, Any]:

@@ -585,6 +585,7 @@ def test_the_model_probe_is_one_attempt_and_says_what_failed(monkeypatch):
     monkeypatch.setattr(llm.Gateway, "_post", post)
     settings = SimpleNamespace(script="", api="openai", api_base="http://127.0.0.1:9/v1", model="m-1",
                                reasoning_effort="high", max_tokens=8192, stream=True, ca_file="",
+                               api_protocol="responses", preserve_reasoning_output=True,
                                thinking_display="summarized", api_key=lambda: "sk-local-dummy")
     problem = T.model_probe(settings, timeout_s=5)
     assert calls == [(0, "m-1")] and "502" in problem and "sk-local-dummy" not in problem
@@ -599,7 +600,11 @@ def test_the_model_probe_is_one_attempt_and_says_what_failed(monkeypatch):
     opening = ([{"role": "system", "content": "S"}, {"role": "user", "content": "card"}],
                [{"type": "function", "function": {"name": "python"}}])
     assert "400" in T.model_probe(settings, timeout_s=5, opening=opening)
-    assert len(bodies) == 1 and bodies[0]["messages"] == opening[0] and bodies[0]["tools"] == opening[1]
+    assert len(bodies) == 1 and bodies[0]["instructions"] == "S" and bodies[0]["tools"][0]["name"] == "python"
+    assert bodies[0]["input"][0]["content"][0]["text"] == "card"
+    settings.api_protocol = "chat"
+    assert "400" in T.model_probe(settings, timeout_s=5, opening=opening)
+    assert len(bodies) == 2 and bodies[1]["messages"] == opening[0] and bodies[1]["tools"] == opening[1]
 
     def no_key():
         raise RuntimeError("no API key: /x does not exist")

@@ -127,6 +127,7 @@ def ask(episode):
         if cell.cancelled or reply is None:
             reply = Reply("", [], "broken", {}, seconds=time.monotonic() - started)
         reply.calls = [call]
+        reply.raw_message.pop("_responses_output", None)  # never replay discarded calls or unexecuted code
         if cell.error is not None:
             event["error"] = type(cell.error).__name__
         if cell.cancelled:

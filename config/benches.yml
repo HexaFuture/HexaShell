@@ -4,8 +4,12 @@
 # ones, 2 h); the values here override them, HEXASHELL_<NAME> variables override these, and
 # --set NAME=VALUE overrides all.  Machine paths are not here: see hexashell/benches/run.py.
 
-# An OpenAI-compatible chat endpoint.  The key is read from api_key_file when it exists, else from
+# An OpenAI-compatible Responses endpoint.  The key is read from api_key_file when it exists, else from
 # $OPENAI_API_KEY; it never reaches the process that runs the model's code nor the simulator.
+# Use HEXASHELL_API_PROTOCOL=chat for a Chat Completions endpoint.
+api_protocol: responses
+# Preserve the full output, including encrypted reasoning, for replay on the next turn.
+preserve_reasoning_output: true
 api_base: https://api.example.com/v1
 api_key_file: ~/.config/hexashell/api-key
 model: gpt-6.2-astra

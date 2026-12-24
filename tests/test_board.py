@@ -106,13 +106,15 @@ def test_recorded_cell_and_authenticated_api(tmp_path, runner, monkeypatch):
         server.server_close()
 
 
-def test_simulated_robot_job(tmp_path, runner, monkeypatch):
+@pytest.mark.parametrize("protocol", ["responses", "chat"])
+def test_simulated_robot_job(tmp_path, runner, monkeypatch, protocol):
     robot = franka_server(build_service(rig_path=None, sim=True, allow_motion=False), port=0)
     threading.Thread(target=robot.serve_forever, daemon=True).start()
     gateway = FakeGateway()
     monkeypatch.setenv("FRANKA_URL", f"http://127.0.0.1:{robot.server_port}")
     monkeypatch.delenv("FRANKA_TOKEN", raising=False)
     monkeypatch.setenv("HEXASHELL_API_BASE", gateway.url)
+    monkeypatch.setenv("HEXASHELL_API_PROTOCOL", protocol)
     monkeypatch.setenv("HEXASHELL_API_KEY_FILE", str(tmp_path / "missing"))
     monkeypatch.setenv("OPENAI_API_KEY", "offline")
     runner.config.update(franka_sim=True)
@@ -127,7 +129,12 @@ def test_simulated_robot_job(tmp_path, runner, monkeypatch):
         for name, arg in (("python", {"code": "print(robot.state())\nrobot.look()"}),
                           ("finish", {"status": "done", "summary": "Observed."})):
             tool = dict(index=0, type="function", id=name, function=dict(name=name, arguments=json.dumps(arg)))
-            gateway.script.append((200, SSE, _sse(_delta(tool_calls=[tool]), {"choices": [{"finish_reason": "tool_calls"}]})))
+            if protocol == "responses":
+                item = dict(type="function_call", id="fc_" + name, call_id=name, **tool["function"])
+                parts = _sse({"type": "response.completed", "response": {"output": [item]}})
+            else:
+                parts = _sse(_delta(tool_calls=[tool]), {"choices": [{"finish_reason": "tool_calls"}]})
+            gateway.script.append((200, SSE, parts))
         key = runner.start(data)
         with pytest.raises(ValueError):
             runner.start(data)
@@ -141,7 +148,8 @@ def test_simulated_robot_job(tmp_path, runner, monkeypatch):
         assert view["info"]["success"] is None and view["info"]["sim"]
         assert view["finish"]["summary"] == "Observed."
         assert len(view["cells"]) == 1 and len(view["images"]) == 3
-        assert "max_completion_tokens" in gateway.bodies[0] and not view["info"]["stream_exec_active"]
+        limit = "max_output_tokens" if protocol == "responses" else "max_completion_tokens"
+        assert len(gateway.bodies) == 2 and limit in gateway.bodies[0] and not view["info"]["stream_exec_active"]
     finally:
         if runner.active:
             runner.stop(runner.active[0]["id"])

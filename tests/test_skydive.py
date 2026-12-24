@@ -8,20 +8,24 @@ from hexashell.runtime.episode import Settings
 from test_llm import FakeGateway, SSE, _delta, _sse
 
 
-@pytest.fixture()
-def pipe(tmp_path, monkeypatch):
+@pytest.fixture(params=["responses", "chat"])
+def pipe(tmp_path, monkeypatch, request):
     server = FakeGateway()
     config = tmp_path / "session.json"
     config.write_text(json.dumps({"context": "Wait for feedback before the next action. Test."}))
     monkeypatch.setattr(Settings, "api_key", lambda self: "test")
-    settings = Settings(api_base=server.url)
+    settings = Settings(api_base=server.url, api_protocol=request.param)
     with skydive.ApiPipe(settings=settings, session_config=config, timeout=12) as stream:
         stream.frame(bytes(1280 * 720 * 3))
         yield server, stream
     server.close()
 
 
-def answer(text):
+def answer(text, protocol):
+    if protocol == "responses":
+        output = [{"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": text}]}]
+        return 200, SSE, _sse({"type": "response.output_text.delta", "delta": text},
+                              {"type": "response.completed", "response": {"output": output}})
     return 200, SSE, _sse(_delta(content=text), {"choices": [{"finish_reason": "stop"}]})
 
 
@@ -29,8 +33,9 @@ def answer(text):
 def test_pipe(pipe, mode, status):
     server, stream = pipe
     stream.checked, stream.limit = mode == "checked", 1 if mode == "one" else 8
-    server.script.extend([answer("click(\n640, 360)\nfinish('success', 'early')\n"),
-                          answer("finish('success', 'verified')")])
+    protocol = stream.s.api_protocol
+    server.script.extend([answer("click(\n640, 360)\nfinish('success', 'early')\n", protocol),
+                          answer("finish('success', 'verified')", protocol)])
     stream.event(dict(type="input.text.append", text="Task: test"))
     packet = stream.read()
     assert packet["command"] == dict(type="computer.click", x=640, y=360)
@@ -42,14 +47,18 @@ def test_pipe(pipe, mode, status):
                                       base64=base64.b64encode(part).decode())))
     assert "verified" in stream.read()["command"]["text"]
     assert len(server.bodies) == 2
-    assert server.bodies[0]["max_completion_tokens"] == stream.s.max_tokens
+    key = "max_output_tokens" if protocol == "responses" else "max_completion_tokens"
+    assert server.bodies[0][key] == stream.s.max_tokens
     assert "tools" not in server.bodies[0]
     assert ("finish was held" in str(server.bodies[1])) == stream.checked
 
 
 def test_no_replay_after_broken_stream(pipe):
     server, stream = pipe
-    server.script.append((200, SSE, _sse(_delta(content="press('s')\n"), done=False)))
+    part = _delta(content="press('s')\n")
+    if stream.s.api_protocol == "responses":
+        part = {"type": "response.output_text.delta", "delta": "press('s')\n"}
+    server.script.append((200, SSE, _sse(part, done=False)))
     stream.append("Task: test")
     msg = stream.read()
     assert msg["command"] == dict(type="computer.press", key="s")
@@ -60,7 +69,7 @@ def test_no_replay_after_broken_stream(pipe):
 
 
 def test_code_arm_and_packets():
-    g = skydive.CodeGateway("http://localhost", "dummy", "test")
+    g = skydive.CodeGateway("http://localhost", "dummy", "test", api_protocol="chat")
     body = g.body([], [{"type": "function"}])
     g.close()
     assert body["stream"] and body["tools"] and "max_tokens" not in body

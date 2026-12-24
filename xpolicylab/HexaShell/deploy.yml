@@ -21,13 +21,17 @@ gpu_id: null
 eval_batch: false
 
 # -- the agent ----------------------------------------------------------------------------------
-# skydive = PyRUA code mode via the configured chat gateway (docs/board.md).
-# api: openai = an OpenAI-compatible chat endpoint (<api_base>/chat/completions); anthropic = an
+# skydive = PyRUA code mode via the configured gateway (docs/board.md).
+# api: openai = an OpenAI-compatible Responses endpoint (<api_base>/responses); anthropic = an
 # Anthropic Messages endpoint for Claude (<api_base>/messages, streamed; adaptive thinking whose
 # depth is reasoning_effort and whose summary is shown unless thinking_display is omitted).
 # The key is read from api_key_file when it exists, else from $OPENAI_API_KEY; it never reaches the
 # process that runs the model's code.  ca_file: a private CA for the endpoint's certificate.
 api: openai
+# Use HEXASHELL_API_PROTOCOL=chat for a Chat Completions endpoint.
+api_protocol: responses
+# Preserve the full output, including encrypted reasoning, for replay on the next turn.
+preserve_reasoning_output: true
 api_base: https://api.example.com/v1
 api_key_file: ~/.config/hexashell/api-key
 ca_file: ""
@@ -39,7 +43,7 @@ max_tokens: 32000
 stream: true
 # Set HEXASHELL_STREAM_EXEC=0 to wait for the complete reply before running Python.
 stream_exec: true
-# only for a self-hosted Qwen on vLLM (api openai): send each reply's reasoning back with it in the
+# only for a self-hosted Qwen on vLLM in Chat mode: send each reply's reasoning back with it in the
 # history (a "reasoning" key, which vLLM renders into the chat template's <think> block), for a model
 # trained on conversations that kept it.  Keep it off for gpt-6-astra and other hosted models: they send
 # back only short reasoning titles, do not use them, and the gateway may refuse the extra key.

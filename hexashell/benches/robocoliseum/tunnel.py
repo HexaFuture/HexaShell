@@ -399,8 +399,12 @@ def model_probe(settings, timeout_s: float = PROBE_TIMEOUT_S, opening: tuple[lis
           "request_timeout_s": timeout_s, "stream": settings.stream, "retries": 0, "ca_file": settings.ca_file or None}
     if settings.api == "anthropic":
         gateway = AnthropicGateway(settings.api_base, key, settings.model, display=settings.thinking_display, **kw)
-    elif settings.api == "openai":
-        gateway = Gateway(settings.api_base, key, settings.model, **kw)
+    elif settings.api in ("openai", "skydive"):
+        from ...runtime.skydive import CodeGateway
+
+        client = CodeGateway if settings.api == "skydive" else Gateway
+        gateway = client(settings.api_base, key, settings.model, api_protocol=settings.api_protocol,
+                         preserve_reasoning_output=settings.preserve_reasoning_output, **kw)
     else:
         return None
     try:

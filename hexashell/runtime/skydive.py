@@ -1,4 +1,4 @@
-"""PyRUA's Skydive ApiPipe, using a configured chat-completions model.
+"""PyRUA's Skydive ApiPipe, using the configured Responses model by default.
 
 HexaShell uses the code arm (CodeGateway). The optional PyRUA adapter below
 accepts explicitly published HUD frames and returns primitive command packets.
@@ -14,12 +14,14 @@ import queue
 import re
 import threading
 import time
+from functools import partial
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 from .conversation import Conversation
+from . import responses
 from .llm import Gateway, _Pieces
 
 
@@ -141,8 +143,20 @@ class _CommandPieces(_Pieces):
         return failure
 
 
+class _ResponsesCommandPieces(responses.Pieces):
+    """Only the HUD pipe consumes command text. Episode streams Python tool arguments."""
+
+    def __init__(self, stream_cell, **kwargs):
+        super().__init__(stream_cell, **kwargs)
+        stream_cell.lines = Lines()
+
+    def on_text(self, text):
+        self.stream_cell.feed(text)
+
+
 class _Commands:
     def __init__(self):
+        self.output = None
         self.lines = Lines()
         self.queue = queue.SimpleQueue()
         self.prefix = ""
@@ -155,11 +169,12 @@ class _Commands:
 
     def read(self, gateway, messages, deadline, stop):
         try:
-            reply = gateway.ask(messages, [], deadline=deadline, stop=stop, stream_cell=self)
+            reply = gateway.ask(messages, [], deadline=deadline, stop=stop, stream_cell=self if gateway.stream else None)
             if reply.finish_reason == "broken":
                 raise EOFError("stream interrupted after a command")
             if reply.finish_reason == "length":
                 return  # do not issue a possibly truncated final command
+            self.output = reply.raw_message.get("_responses_output")
             self.feed("" if self.prefix or self.lines.buffer else reply.text, end=True)
         except Exception as exc:
             self.queue.put(exc)
@@ -203,8 +218,12 @@ class ApiPipe:
         self.start = time.monotonic()
         self.gateway = CodeGateway(s.api_base, s.api_key(), s.model, reasoning_effort=s.reasoning_effort,
                                    max_tokens=s.max_tokens, request_timeout_s=s.request_timeout_s,
-                                   ca_file=s.ca_file or None, log=self._log)
-        self.gateway.pieces = _CommandPieces
+                                   ca_file=s.ca_file or None, log=self._log, stream=s.stream, api_protocol=s.api_protocol,
+                                   preserve_reasoning_output=s.preserve_reasoning_output)
+        if self.gateway.api_protocol == "responses":
+            self.gateway.pieces = partial(_ResponsesCommandPieces, preserve=s.preserve_reasoning_output)
+        else:
+            self.gateway.pieces = _CommandPieces
         self.thread = threading.Thread(target=self._drive, daemon=True)
         self.thread.start()
         return self
@@ -294,10 +313,10 @@ class ApiPipe:
                 self.conv.user("\n".join(texts), [pic])
                 self.asked = True
                 self.conv.trim()
-                said, done = self._reply()
+                said, done, output = self._reply()
                 if done:
                     return
-                self.conv.assistant("\n".join(said), [])
+                self.conv.assistant("\n".join(said), [], responses_output=output)
                 with self.cond:
                     self.busy = False
                     if not self.inbox:
@@ -310,20 +329,21 @@ class ApiPipe:
         stream = _Commands()
         args = self.gateway, self.conv.wire(), self.deadline, lambda: self.closed
         threading.Thread(target=stream.read, args=args, daemon=True).start()
-        said, run, done = [], True, False
+        said, run, done, skipped = [], True, False, False
         while True:
             line = stream.queue.get(timeout=max(0, self.deadline - time.monotonic()))
             if line is None:
-                return said, done
+                return said, done, None if skipped else stream.output
             if isinstance(line, Exception):
                 raise line
             if not run:
+                skipped = True
                 continue
             command = to_command(line)
             finish = bool(re.match(r"(?:robo\.)?finish\s*\(", command.get("text", "").strip()))
             if self.checked and finish and said:
                 self.append("finish was held. Check the new picture and send finish alone if appropriate.")
-                run = False
+                run, skipped = False, True
                 continue
             said.append(line)
             with self.cond:

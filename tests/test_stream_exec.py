@@ -41,10 +41,12 @@ def test_streaming_preserves_python_semantics(tmp_path):
 
 
 @pytest.mark.parametrize("mode", ["default", "off", "broken", "malformed", "duplicate", "terminal"])
-def test_early_action_is_sent_once(tmp_path, monkeypatch, mode):
+@pytest.mark.parametrize("protocol", ["responses", "chat"])
+def test_early_action_is_sent_once(tmp_path, monkeypatch, mode, protocol):
     moved = threading.Event()
     release = threading.Event()
     monkeypatch.delenv("HEXASHELL_STREAM_EXEC", raising=False)
+    monkeypatch.setenv("HEXASHELL_API_PROTOCOL", protocol)
     if mode == "off":
         monkeypatch.setenv("HEXASHELL_STREAM_EXEC", "0")
     if mode == "terminal":
@@ -67,7 +69,14 @@ def test_early_action_is_sent_once(tmp_path, monkeypatch, mode):
                 return _delta(tool_calls=[{"index": 0, "id": "first",
                                            "function": {"name": "python", "arguments": text}}])
 
-            yield from _sse(piece(args[:cut]), done=False)
+            first = dict(type="function_call", id="fc_a", call_id="first", name="python", arguments="")
+            reasoning = dict(type="reasoning", id="rs_a", encrypted_content="opaque")
+            if protocol == "responses":
+                yield from _sse({"type": "response.output_item.added", "output_index": 1, "item": first},
+                                *[dict(type="response.function_call_arguments.delta", item_id="fc_a",
+                                       output_index=1, delta=char) for char in args[:cut]], done=False)
+            else:
+                yield from _sse(piece(args[:cut]), done=False)
             observed.append(moved.wait(0.1 if mode == "off" else 5))
             if mode == "terminal":
                 release.wait(5)  # The episode must finish even if the gateway is silent.
@@ -78,8 +87,15 @@ def test_early_action_is_sent_once(tmp_path, monkeypatch, mode):
                 return
             second = fakes.python_call("robot.wait(1)", "first") if mode == "duplicate" else (
                 fakes.python_call("print('second')", "b"))
-            yield from _sse(piece(args[cut:]), _delta(tool_calls=[dict(second, index=1)]),
-                            {"choices": [{"finish_reason": "tool_calls"}]})
+            if protocol == "responses":
+                output = [reasoning, dict(first, arguments=args),
+                          dict(type="function_call", id="fc_b", call_id=second["id"], **second["function"])]
+                yield from _sse(dict(type="response.function_call_arguments.delta", item_id="fc_a",
+                                     output_index=1, delta=args[cut:]),
+                                {"type": "response.completed", "response": {"output": output}})
+            else:
+                yield from _sse(piece(args[cut:]), _delta(tool_calls=[dict(second, index=1)]),
+                                {"choices": [{"finish_reason": "tool_calls"}]})
 
     def respond(request):
         requests.append(json.loads(request.content))
@@ -116,6 +132,7 @@ def test_early_action_is_sent_once(tmp_path, monkeypatch, mode):
     assert messages[3]["tool_call_id"] == "first"
     if mode not in ("off", "default"):
         assert streamed[0]["partial"]
+        assert "_responses_output" not in messages[2]
         if mode == "terminal":
             assert streamed[0]["error"] == "episode_over_timeout"
         assert len(cells) == 1 and first["code"] == prefix and "broke off" in first["error"]
@@ -126,7 +143,10 @@ def test_early_action_is_sent_once(tmp_path, monkeypatch, mode):
         assert first["code"] == code and first["output"] == "done\n5\n"
         assert len(cells) == 2 and cells[1]["output"] == "second\n"
         assert messages[4]["tool_call_id"] == "b" and result["pictures"]["shown"] == 4
-        assert views(path, True, False, True)[0]["turns"] == [1, 1]
+        view = views(path, True, False, True)[0]
+        assert view["turns"] == [1, 1] and "encrypted_content" not in json.dumps(view)
+        if protocol == "responses":
+            assert messages[2]["_responses_output"][0]["encrypted_content"] == "opaque"
 
 
 def test_late_continuation_cannot_replay_a_cell(tmp_path):

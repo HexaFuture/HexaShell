@@ -67,7 +67,7 @@ NUDGE = ("The episode is still running, so the task is not complete yet (it ends
 
 @dataclass
 class Settings:
-    #: "openai", "skydive" (PyRUA code arm via chat completions) or "anthropic"
+    #: "openai", "skydive" (PyRUA code arm) or "anthropic"
     api: str = "openai"
     api_base: str = "https://api.example.com/v1"
     api_key_file: str = "~/.config/hexashell/api-key"
@@ -114,16 +114,19 @@ class Settings:
     #: Run complete statements as the first Python call arrives (OpenAI SSE, Dojo and S2).
     #: Earlier statements can have effects even if the rest of the reply is lost or malformed.
     stream_exec: bool = True
-    #: only for a self-hosted Qwen on vLLM (api openai): send each reply's reasoning back with it in the
-    #: history (a "reasoning" key, which vLLM hands to the chat template as reasoning_content), as a model
-    #: trained on whole conversations with their thinking expects.  Off by default; keep it off for
-    #: gpt-6-astra and other hosted models (only short reasoning titles, unused; a gateway may refuse the key).
+    #: only for a self-hosted Qwen on vLLM in Chat mode: send each reply's reasoning back with it in the
+    #: history (a "reasoning" key, which vLLM hands to the chat template as reasoning_content). Responses mode
+    #: uses preserve_reasoning_output for the complete opaque output instead. Off by default for Chat mode.
     history_reasoning: bool = False
     #: motion speed profile (motion/ik.py SPEEDS): "v1" every action at the end limits, as in R0
     motion: str = "v1"
     #: a file of cells to run instead of asking the model (see runtime/script.py); {task}, {seed} and
     #: {layout} in the path are filled in per episode
     script: str = ""
+    #: OpenAI and Skydive use Responses unless the endpoint needs Chat Completions.
+    api_protocol: str = "responses"
+    #: Request and replay native Responses output, including opaque reasoning items.
+    preserve_reasoning_output: bool = True
 
     @classmethod
     def from_config(cls, cfg: dict[str, Any]) -> "Settings":
@@ -174,7 +177,7 @@ class Episode:
         self.deadline = self.t0 + session.deadline_budgets * settings.budget_s
         self.tools: list[dict] = []
         self.conv: Conversation | None = None
-        self.gateway: Gateway | None = None
+        self.gateway: Gateway | AnthropicGateway | None = None
         self.kernel: Kernel | None = None
         self.live = None
         self.stream_exec_active = False
@@ -233,7 +236,8 @@ class Episode:
             gateway = CodeGateway if s.api == "skydive" else Gateway
             self.gateway = gateway(s.api_base, s.api_key(), s.model, reasoning_effort=s.reasoning_effort,
                                    max_tokens=s.max_tokens, request_timeout_s=s.request_timeout_s, stream=s.stream,
-                                   log=self.rec.event, ca_file=s.ca_file or None)
+                                   log=self.rec.event, ca_file=s.ca_file or None, api_protocol=s.api_protocol,
+                                   preserve_reasoning_output=s.preserve_reasoning_output)
         else:
             raise ValueError(f"unknown api {s.api!r}: use openai, skydive or anthropic")
         self.stream_exec_active = (s.stream_exec and s.api in ("openai", "skydive") and not s.script
@@ -315,8 +319,10 @@ class Episode:
             for k in self.tokens:
                 self.tokens[k] += reply.usage.get(k, 0)
             calls = [self._normalise(c, i) for i, c in enumerate(reply.calls)]
+            output = reply.raw_message.get("_responses_output")
+            history = s.history_reasoning and s.api in ("openai", "skydive") and output is None
             self.conv.assistant(reply.text, calls, reply.raw_message.get("_blocks"),
-                                reply.reasoning if self.s.history_reasoning and self.s.api in ("openai", "skydive") else None)
+                                reasoning=reply.reasoning if history else None, responses_output=output)
             self._count(reply)
             self.rec.event({"kind": "reply", "turn": self.turns, "text": reply.text,
                             "reasoning": reply.reasoning, "calls": [c["function"]["name"] for c in calls],
@@ -378,13 +384,14 @@ class Episode:
     # -- context compaction (runtime/compaction.py) ----------------------------------------------
     def _count(self, reply) -> None:
         """Keep the conversation's size as the gateway counted it, the reply included: the prompt, and the reply's
-        tokens that go back with it (an OpenAI-style reasoning does not, unless history_reasoning)."""
+        tokens that go back with it, including reasoning only when the history carries it."""
         usage = reply.usage
         if not usage.get("prompt"):
             self._counted = None  # no count (a gateway that reports none): the whole is estimated
             return
         back = usage.get("completion", 0)
-        if self.s.api != "anthropic" and not self.s.history_reasoning:
+        message = self.conv.messages[-1]
+        if self.s.api != "anthropic" and not (message.get("reasoning") or message.get("_responses_output")):
             back -= usage.get("reasoning", 0)
         self._counted = usage["prompt"] + max(0, back)
         self._counted_upto = len(self.conv.messages)

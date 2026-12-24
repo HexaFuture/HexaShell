@@ -35,7 +35,7 @@ ssh -L 8765:127.0.0.1:8765 HOST 'cat ~/.local/state/hexashell/board-8765.url && 
 
 ## PyRUA Skydive 网关
 
-`HEXASHELL_API=skydive` 使用 Python 代码模式，通过配置好的 OpenAI 兼容网关以 `max_completion_tokens` 发送输出上限。沿用 HexaShell 的多图上下文、工具调用和重试保护。看板的 Skydive 模型默认使用 low 推理强度，可以通过服务端的 `HEXASHELL_REASONING_EFFORT` 覆盖。普通 OpenAI 模式仍是默认值。两种模式在 Dojo 和 S2 的 SSE 请求上默认提前执行已完整的语句，`HEXASHELL_STREAM_EXEC=0` 关闭。真机和离线脚本始终等待完整 cell。中途断流时，之前执行的语句可能已经产生效果。
+`--model` 和 `--skydive-model` 默认使用 Responses，以 `max_output_tokens` 发送输出上限。启动看板前设置 `HEXASHELL_API_PROTOCOL=chat` 可切换至 Chat Completions，此时 Skydive 使用 `max_completion_tokens`。沿用 HexaShell 的多图上下文、工具调用和重试保护。看板的 Skydive 模型默认使用 low 推理强度，可以通过服务端的 `HEXASHELL_REASONING_EFFORT` 覆盖。普通 OpenAI 模式仍是默认值。两种模式在 Dojo 和 S2 的 SSE 请求上默认提前执行已完整的语句，`HEXASHELL_STREAM_EXEC=0` 关闭。真机和离线脚本始终等待完整 cell。中途断流时，之前执行的语句可能已经产生效果。
 
 PyRUA 的模拟器可单独使用 `hexashell.runtime.skydive.ApiPipe` 作为 SimPipe 实现。它从 `session_config` 读取 `context`，从 HexaShell 的 Settings 读取网关配置，通过 `frame` 接收显式发布的 1280×720 RGB3 或 I420 画面，通过 `append` 或 `event` 接收任务与结果。调用 `read()` 获取当前命令，执行端按原协议回传同一 command_id 的 pyrua.result，也支持分片结果。
 

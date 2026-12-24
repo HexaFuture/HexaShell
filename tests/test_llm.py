@@ -93,8 +93,8 @@ def _same(a: llm.Reply, b: llm.Reply) -> None:
 def test_streamed_reply_equals_whole_reply():
     fake = FakeGateway()
     events = []
-    streamed = llm.Gateway(fake.url, "k", "m", log=events.append)
-    whole = llm.Gateway(fake.url, "k", "m", stream=False)
+    streamed = llm.Gateway(fake.url, "k", "m", api_protocol="chat", log=events.append)
+    whole = llm.Gateway(fake.url, "k", "m", api_protocol="chat", stream=False)
     try:
         fake.script[:] = [(200, SSE, STREAM), (200, JSON, WHOLE), (200, JSON, WHOLE)]
         a = streamed.ask([{"role": "user", "content": "hi"}], [], deadline=time.monotonic() + 30)
@@ -135,7 +135,7 @@ def test_stream_opening_with_a_byte_order_mark():
 def test_stream_failures_are_retried():
     fake = FakeGateway()
     events = []
-    gw = llm.Gateway(fake.url, "k", "m", log=events.append)
+    gw = llm.Gateway(fake.url, "k", "m", api_protocol="chat", log=events.append)
     saved = llm.BILLING_PAUSE, llm.RETRY_PAUSE
     llm.BILLING_PAUSE = llm.RETRY_PAUSE = (0.01, 1.0, 0.01)
     try:
@@ -165,7 +165,7 @@ def test_a_request_holds_text_that_utf8_cannot():
     gate = FakeGateway()
     gate.script = [(200, JSON, WHOLE)]
     try:
-        gateway = llm.Gateway(gate.url, "key", "model", stream=False)
+        gateway = llm.Gateway(gate.url, "key", "model", api_protocol="chat", stream=False)
         gateway.ask([{"role": "assistant", "content": "é \ud800 b"}], [], deadline=time.monotonic() + 20)
         assert gate.bodies[0]["messages"] == [{"role": "assistant", "content": "é ? b"}]
     finally:
@@ -177,7 +177,7 @@ def test_a_long_run_of_busy_504s_is_waited_out(monkeypatch):
     monkeypatch.setattr(llm, "RETRY_PAUSE", (0.01, 1.0, 0.01))
     fake = FakeGateway()
     events = []
-    gw = llm.Gateway(fake.url, "k", "m", log=events.append)
+    gw = llm.Gateway(fake.url, "k", "m", api_protocol="chat", log=events.append)
     try:
         fake.script[:] = [(504, JSON, [BUSY])] * 15 + [(200, SSE, STREAM)]
         reply = gw.ask([{"role": "user", "content": "hi"}], [], deadline=time.monotonic() + 60)
@@ -199,7 +199,7 @@ def test_a_400_that_says_nothing_is_retried_and_one_that_says_why_is_not(monkeyp
     unexplained = _refusal("The request could not be processed. (request id: x)")
     fake = FakeGateway()
     events = []
-    gw = llm.Gateway(fake.url, "k", "m", retries=3, log=events.append)
+    gw = llm.Gateway(fake.url, "k", "m", api_protocol="chat", retries=3, log=events.append)
     ask = lambda: gw.ask([{"role": "user", "content": "hi"}], [], deadline=time.monotonic() + 60)  # noqa: E731
     try:
         fake.script[:] = [(400, JSON, [unexplained])] * 3 + [(200, SSE, STREAM)]
@@ -226,7 +226,7 @@ def test_transient_failures_end_at_the_retries_or_after_transient_wait(monkeypat
     fake = FakeGateway()
     try:
         monkeypatch.setattr(llm, "RETRY_PAUSE", (0.01, 1.0, 0.01))
-        gw = llm.Gateway(fake.url, "k", "m", retries=3)
+        gw = llm.Gateway(fake.url, "k", "m", api_protocol="chat", retries=3)
         fake.script[:] = [(504, JSON, [BUSY])] * 4
         with pytest.raises(llm.GatewayError) as err:
             gw.ask([{"role": "user", "content": "hi"}], [], deadline=time.monotonic() + 60)
@@ -236,7 +236,7 @@ def test_transient_failures_end_at_the_retries_or_after_transient_wait(monkeypat
         # the default retries (40) outlast TRANSIENT_WAIT: the run's time ends it
         monkeypatch.setattr(llm, "RETRY_PAUSE", (0.2, 1.0, 0.2))
         monkeypatch.setattr(llm, "TRANSIENT_WAIT", 0.5)
-        gw = llm.Gateway(fake.url, "k", "m")
+        gw = llm.Gateway(fake.url, "k", "m", api_protocol="chat")
         assert gw.retries == 40
         fake.script[:] = [(504, JSON, [BUSY])] * 10
         with pytest.raises(llm.GatewayError) as err:
@@ -252,7 +252,7 @@ def test_stream_is_read_to_its_end():
     gateway log the stream as failed); a tail that breaks after [DONE] leaves the answer whole."""
     fake = FakeGateway()
     events = []
-    gw = llm.Gateway(fake.url, "k", "m", log=events.append)
+    gw = llm.Gateway(fake.url, "k", "m", api_protocol="chat", log=events.append)
     try:
         fake.script[:] = [(200, SSE, STREAM + [0.5, b": bye\n\n"]),
                           (200, SSE, STREAM, sum(map(len, STREAM)) + 100)]  # body ends 100 bytes short
@@ -353,7 +353,7 @@ def test_chinese_empty_account_waits_only_on_claude():
     retries; the chat-completions gateway keeps treating such a 403 as a refusal, as before."""
     fake = FakeGateway()
     claude = llm.AnthropicGateway(fake.url, "k", "claude-opus-5-5")
-    chat = llm.Gateway(fake.url, "k", "m")
+    chat = llm.Gateway(fake.url, "k", "m", api_protocol="chat")
     saved = llm.BILLING_PAUSE
     llm.BILLING_PAUSE = (0.01, 1.0, 0.01)
     broke = json.dumps({"error": {"type": "new_api_error", "message": "预扣费额度失败"}}, ensure_ascii=False).encode()
