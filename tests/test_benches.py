@@ -179,6 +179,29 @@ def test_bench_score_keeps_a_verdict_over_later_errors():
     shutil.rmtree(out)
 
 
+def test_bench_score_rejects_mixed_robocasa_splits_before_deduplication(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("bench_score", ROOT / "scripts" / "bench_score.py")
+    score = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(score)
+    base = {"bench": "robocasa", "task": "CloseFridge", "seed": 1000, "end": "finish"}
+    for name, stamp, split, success in (
+        ("first", "1", "pretrain50", False),
+        ("second", "2", "pretrain50", True),
+        ("other", "3", "pretrain", False),
+    ):
+        record = tmp_path / name / f"CloseFridge_s1000-{stamp}"
+        record.mkdir(parents=True)
+        (record / "result.json").write_text(json.dumps({**base, "split": split, "success": success}))
+
+    shards = f"{tmp_path / 'first'}+{tmp_path / 'second'}"
+    best = score.load(shards)
+    assert len(best) == 1 and best["CloseFridge", 1000]["success"]
+    with raises(ValueError, "pretrain, pretrain50"):
+        score.load(f"{shards}+{tmp_path / 'other'}")
+
+
 def test_warm_server():
     """One server process plays episode after episode (python -m hexashell.benches.daemon)."""
     import subprocess

@@ -19,12 +19,18 @@ from hexashell.benches.robocasa import protocol as casa  # noqa: E402  (pure Pyt
 
 def load(d):
     best = {}
+    casa_splits = set()
     files = [f for part in d.split("+") for f in glob.glob(os.path.join(part, "*", "result.json"))]
     for f in sorted(files, key=lambda f: os.path.basename(os.path.dirname(f))):
         try:
             r = json.load(open(f))
         except (OSError, ValueError):
             continue
+        if r.get("bench") == "robocasa" or (not r.get("bench") and r.get("task") in casa.TASK_SET):
+            casa_splits.add(str(r.get("split") or casa.SPLITS[0]))
+            if len(casa_splits) > 1:
+                names = ", ".join(sorted(casa_splits))
+                raise ValueError(f"Mixed RoboCasa splits in {d}: {names}. Score each split separately.")
         key = (r.get("task"), r.get("seed"))
         if r.get("end") in ("error", "gateway_error") and key in best:
             continue  # no verdict of its own: an earlier record's stands
@@ -131,7 +137,10 @@ def main():
     dirs = [a for a in args if a != "--per-task"]
     if not dirs:
         sys.exit(__doc__)
-    runs = [("+".join(os.path.basename(os.path.normpath(p)) for p in d.split("+")), load(d)) for d in dirs]
+    try:
+        runs = [("+".join(os.path.basename(os.path.normpath(p)) for p in d.split("+")), load(d)) for d in dirs]
+    except ValueError as exc:
+        sys.exit(str(exc))
     for name, best in runs:
         ok = sum(bool(r.get("success")) for r in best.values())
         ends = defaultdict(int)
