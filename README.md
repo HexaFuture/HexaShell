@@ -1075,8 +1075,14 @@ plays, and after the configuration and its layout or instance for RoboColiseum:
 - `events.jsonl`: requests to the model, motions, dropped pictures; `states.jsonl`: the arms after every action;
 - `pictures/`: every picture the model was shown; `frames/`: the cameras after each cell that moved the robot.
 
-`python eval/report.py DIR` summarises a folder of records; `python3 scripts/bench_score.py DIR [DIR2 ...]` scores
-benchmark batches (the latest record per task and seed) and compares runs task by task.
+`python eval/report.py DIR` summarises a folder of records. Use `python3 scripts/bench_score.py DIR [DIR2 ...]`
+to compare batches by task. Join shards of the same run with `+`. Pass different RoboCasa splits as separate
+arguments. The scorer keeps the latest valid result for each task and seed.
+
+Both batch runners retry simulator failures and missing verdicts up to `ATTEMPTS` total attempts (default 3).
+A verdict of `success=false` counts as a completed trial. If a case still has no valid verdict, the scorer
+prints the counts for judged cases, lists the cases to rerun and exits with status 1. Rerun those cases
+and include the new records to get the final score.
 
 ## Layout
 

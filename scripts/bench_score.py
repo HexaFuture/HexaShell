@@ -6,6 +6,10 @@ RoboCasa records are also scored the official way: the success rate of each task
 composite seen, composite unseen) and their weighted mean 18/16/16 over 50, each set's rate counting
 its tasks equally.  --per-task lists every task of each run.  Dirs joined with "+" are one run (a batch whose
 list was split over several runners).
+
+An unresolved simulator failure is excluded from the denominator. The CLI lists each
+unscored case once and exits nonzero until those cases have been rerun successfully
+or judged as task failures. Score different RoboCasa splits as separate runs.
 """
 import glob
 import json
@@ -14,16 +18,24 @@ import sys
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from hexashell.benches.outcome import simulator_failed  # noqa: E402
 from hexashell.benches.robocasa import protocol as casa  # noqa: E402  (pure Python)
 
 
 def load(d):
+    """Return scored records keyed by task and seed."""
+    return load_run(d)[0]
+
+
+def load_run(d):
     best = {}
+    unscored = {}
     casa_splits = set()
     files = [f for part in d.split("+") for f in glob.glob(os.path.join(part, "*", "result.json"))]
     for f in sorted(files, key=lambda f: os.path.basename(os.path.dirname(f))):
         try:
-            r = json.load(open(f))
+            with open(f, encoding="utf-8") as result:
+                r = json.load(result)
         except (OSError, ValueError):
             continue
         if r.get("bench") == "robocasa" or (not r.get("bench") and r.get("task") in casa.TASK_SET):
@@ -32,12 +44,20 @@ def load(d):
                 names = ", ".join(sorted(casa_splits))
                 raise ValueError(f"Mixed RoboCasa splits in {d}: {names}. Score each split separately.")
         key = (r.get("task"), r.get("seed"))
+        if simulator_failed(r):
+            unscored[key] = r.get("bench") or ""
+            continue
         if r.get("end") in ("error", "gateway_error") and key in best:
             continue  # no verdict of its own: an earlier record's stands
         if r.get("end") == "error":
             r = {**r, "success": False}  # its verdict may be the server's previous episode
         best[key] = r  # sorted by stamp: the last one wins
-    return best
+    for key in list(unscored):
+        if key in best and best[key].get("end") not in ("error", "gateway_error"):
+            del unscored[key]
+        else:
+            best.pop(key, None)
+    return best, unscored
 
 
 def per_task(best):
@@ -138,11 +158,19 @@ def main():
     if not dirs:
         sys.exit(__doc__)
     try:
-        runs = [("+".join(os.path.basename(os.path.normpath(p)) for p in d.split("+")), load(d)) for d in dirs]
+        runs = [("+".join(os.path.basename(os.path.normpath(p)) for p in d.split("+")), *load_run(d)) for d in dirs]
     except ValueError as exc:
         sys.exit(str(exc))
-    for name, best in runs:
+    incomplete = False
+    for name, best, unscored in runs:
         ok = sum(bool(r.get("success")) for r in best.values())
+        if unscored:
+            incomplete = True
+            print(f"{name}: INCOMPLETE, {ok}/{len(best)} successes among scored cases, "
+                  f"{len(unscored)} unscored. Rerun these cases before scoring:")
+            for (task, seed), bench in unscored.items():
+                print(f"  {bench} {task} {seed}")
+            continue
         ends = defaultdict(int)
         for r in best.values():
             if not r.get("success"):
@@ -157,12 +185,14 @@ def main():
                 print(f"    {task:32} {sum(results):3}/{len(results)}")
         if any(r.get("bench") == "liberopro2" for r in best.values()):
             liberopro2_table(best)
+    if incomplete:
+        sys.exit(1)
     if len(runs) > 1:
-        tasks = sorted({k[0] for _, b in runs for k in b})
+        tasks = sorted({k[0] for _, b, _ in runs for k in b})
         print("per task (successes / episodes):")
         for t in tasks:
             cells = []
-            for _, b in runs:
+            for _, b, _ in runs:
                 rs = [r for k, r in b.items() if k[0] == t]
                 cells.append(f"{sum(bool(r.get('success')) for r in rs)}/{len(rs)}")
             if len(set(cells)) > 1:

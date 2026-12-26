@@ -8,7 +8,7 @@
 # words to every launch (e.g. SETS="sam3_url=http://127.0.0.1:18301 skills=yes").
 # While it runs: a number in logs/NAME.max replaces MAX_RUNNING; while logs/NAME.pause exists nothing new
 # starts.  An episode whose record has no result.json (killed), ends in "error" or "gateway_error", or whose
-# simulator failed, is listed again, up to ATTEMPTS times.  A runner started again under the same NAME does
+# simulator failed to return a verdict, is retried within ATTEMPTS total attempts. A runner under the same NAME does
 # not take over the episodes the earlier one launched: they finish on their own, without retries.
 # The simulator renders on the allowed GPU (GPUS) with the most free memory, at least NEED MiB; a launch
 # younger than SETTLE seconds counts as holding HOLD MiB there.
@@ -54,12 +54,8 @@ outcome() { # "ok", or why the episode should be played again: its newest record
     rec=$(find "$results" -maxdepth 1 -type d -name "$(record_name "$bench" "$task" "$seed")-*" -newermt "@$since" 2>/dev/null | sort | tail -n 1)
     [ -z "$rec" ] && { echo "no record"; return; }
     [ -f "$rec/result.json" ] || { echo "no result.json"; return; }
-    "$HEXASHELL_PYTHON" -I -c '
-import json, sys
-r = json.load(open(sys.argv[1]))
-v = r.get("verdict") or {}
-print("simulator failed" if v.get("failure") else r.get("end") if r.get("end") in ("error", "gateway_error") else "ok")
-' "$rec/result.json" 2>/dev/null || echo "unreadable result.json"
+    "$HEXASHELL_PYTHON" -I "$here/hexashell/benches/outcome.py" "$rec/result.json" 2>/dev/null \
+        || echo "unreadable result.json"
 }
 
 choose() {  # the allowed GPU with the most memory left after young launches, if it has NEED

@@ -58,6 +58,7 @@ if os.environ.get("HEXASHELL_POOL_ENV") != "1":  # read the machine settings wit
                        "bench_pool", env_file, str(Path(__file__).resolve()), *sys.argv[1:]])
 
 sys.path.insert(0, str(HERE))
+from hexashell.benches.outcome import retry_reason  # noqa: E402
 from hexashell.benches.session import server_env  # noqa: E402
 
 RECYCLE = int(os.environ.get("RECYCLE", "20"))
@@ -164,9 +165,7 @@ class Pool:
             r = json.loads(result.read_text())
         except (OSError, ValueError):
             return "unreadable result.json"
-        if (r.get("verdict") or {}).get("failure"):
-            return "simulator failed"
-        return r["end"] if r.get("end") in ("error", "gateway_error") else "ok"
+        return retry_reason(r)
 
     # -- servers ---------------------------------------------------------------------------------------
     def free_mib(self) -> dict[str, int]:

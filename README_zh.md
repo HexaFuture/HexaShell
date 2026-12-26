@@ -961,8 +961,12 @@ HexaShell 在 Harbor 智能体容器中编写并试跑 `solution/solve.py`，官
 - `events.jsonl`：对模型的请求、动作、被丢弃的图像；`states.jsonl`：每个动作后双臂的状态；
 - `pictures/`：展示给模型的每张图像；`frames/`：每个移动了机器人的单元之后各相机的画面。
 
-`python eval/report.py DIR` 汇总一个记录文件夹；`python3 scripts/bench_score.py DIR [DIR2 ...]` 为基准的批量运行
-评分（每个任务和种子取最新的记录），并逐任务比较多次运行。
+`python eval/report.py DIR` 汇总一个记录文件夹。`python3 scripts/bench_score.py DIR [DIR2 ...]` 逐任务比较多批评测。
+同一次评测的分片目录用 `+` 连接。RoboCasa 的不同数据划分应分开传参。每个任务和种子取最新的有效结果。
+
+模拟器出错或未返回裁判结果时，两种批量运行脚本都会重试，最多尝试 `ATTEMPTS` 次（默认共 3 次）。
+裁判明确返回 `success=false` 的回合计为正常失败。如果仍有回合缺少有效裁判结果，评分脚本会显示已判分的成功数和总数，
+列出待补跑的任务和种子，并以状态码 1 退出。补跑后把新记录纳入统计，即可计算最终成绩。
 
 ## 目录结构
 

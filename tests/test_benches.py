@@ -2425,6 +2425,95 @@ def _bench_pool():
     return pool
 
 
+def test_pool_retries_when_conclude_raises(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    import fakes
+    import fakes_casa
+    from hexashell.runtime import episode
+
+    def timeout(timeout_s):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(episode, "Gateway", fakes.ScriptedGateway)
+    monkeypatch.setattr(fakes.ScriptedGateway, "script", [[fakes.finish_call()]])
+    monkeypatch.setattr(fakes.ScriptedGateway, "seen", [])
+    monkeypatch.setattr(Settings, "api_key", lambda self: "test")
+    session = fakes_casa.FakeCasaSession()
+    monkeypatch.setattr(session, "conclude", timeout)
+    ep = episode.Episode(session, Settings(sam3_url="fake", ladder=False), tmp_path)
+    ep.run()
+    record = json.loads((ep.rec.dir / "result.json").read_text())
+    assert record["end"] == "finish" and record["verdict"] == {}
+    assert "verdict: timed out" in record["errors"]
+    pool = _bench_pool()
+    reason = pool.Pool.outcome(SimpleNamespace(results=tmp_path), "robocasa", session.task, str(session.seed), 0)
+    assert reason == "simulator failed"
+
+
+def test_pool_retries_failed_verdict_but_accepts_task_failure(tmp_path, monkeypatch):
+    import subprocess
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("ATTEMPTS", "3")
+    pool = _bench_pool()
+    episode = ("robocasa", "CloseFridge", "1000")
+    directory = tmp_path / "CloseFridge_s1000-1"
+    directory.mkdir()
+    result = directory / "result.json"
+    for verdict, errors, expected in (
+        ({}, ["verdict: timed out"], "simulator failed"),
+        (None, ["verdict: disconnected"], "simulator failed"),
+        ({"step": 30}, [], "simulator failed"),
+        ({"failure": "server stopped"}, [], "simulator failed"),
+        ({"success": False, "step": 30}, [], "ok"),
+        ({"success": True, "step": 10}, [], "ok"),
+    ):
+        result.write_text(json.dumps({"end": "finish", "success": bool(verdict and verdict.get("success")),
+                                      "verdict": verdict, "errors": errors}))
+        reason = pool.Pool.outcome(SimpleNamespace(results=tmp_path), *episode, 0)
+        assert reason == expected
+        batch = subprocess.check_output([sys.executable, "-I", ROOT / "hexashell/benches/outcome.py", result],
+                                        text=True)
+        assert batch.strip() == expected
+        for attempt in (1, 2, 3):
+            retry = None if expected == "ok" or attempt == 3 else f"robocasa CloseFridge 1000 {attempt + 1}"
+            assert pool.relist(reason, *episode, attempt, 0) == (retry, False)
+
+
+def test_bench_score_requires_a_verdict_for_each_simulator_case(tmp_path):
+    import subprocess
+
+    def record(seed, stamp, verdict, errors=()):
+        path = tmp_path / f"CloseFridge_s{seed}-{stamp}"
+        path.mkdir()
+        (path / "result.json").write_text(json.dumps({
+            "bench": "robocasa", "task": "CloseFridge", "seed": seed, "end": "finish",
+            "success": bool(verdict.get("success")), "verdict": verdict, "errors": errors,
+        }))
+
+    def score():
+        return subprocess.run([sys.executable, ROOT / "scripts/bench_score.py", tmp_path],
+                              capture_output=True, text=True)
+
+    for stamp in range(3):
+        record(1000, stamp, {}, ["verdict: timed out"])
+    empty = score()
+    assert empty.returncode != 0 and "1 unscored" in empty.stdout and "0.0 %" not in empty.stdout
+    record(1001, 1, {"success": True})
+    record(1001, 2, {}, ["verdict: timed out"])
+    record(1002, 1, {"success": False})
+    record(1003, 1, {"failure": "simulator failed"})
+    partial = score()
+    assert partial.returncode != 0 and "2 unscored" in partial.stdout and "1/2" in partial.stdout
+    assert "CloseFridge 1000" in partial.stdout and "CloseFridge 1003" in partial.stdout
+    assert "weighted" not in partial.stdout
+    record(1000, 4, {"success": True})
+    record(1003, 2, {"success": False})
+    complete = score()
+    assert complete.returncode == 0 and "2/4" in complete.stdout and "unscored" not in complete.stdout
+
+
 def test_pool_gives_each_gpu_its_own_sam3_service():
     from hexashell.benches.run import settings_for
 
