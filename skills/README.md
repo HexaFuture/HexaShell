@@ -33,6 +33,8 @@ counts such as "(7 eps)" are our own episodes.
   else this folder. Learned on instances 0 and 5 and checked on 1 and 6 (further layouts of our own for some tasks;
   L and V in the skills). Which version a task uses was chosen on our local test instances for the online submission,
   so the local test is not an unbiased measure of them.
+  In the scrape_chicken_bone_into_bin notes only the scraper moves the items; the earlier pushes with a closed
+  gripper were removed. Both note sets read these files. No run has used the changed ones yet.
 - [`robocoliseum_gpt63/`](robocoliseum_gpt63/) contains optional Season II notes for GPT-6.3 Astra.
   Set both `HEXASHELL_SKILLS=1` and `HEXASHELL_ROBOCOLISEUM_NOTES=robocoliseum_gpt63` in the agent environment.
   The original `tasks.txt` files still select the task folder. Each file here replaces only the file with the

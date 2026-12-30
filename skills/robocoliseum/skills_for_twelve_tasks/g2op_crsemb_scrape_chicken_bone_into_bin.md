@@ -16,7 +16,7 @@
   line (V1 t11: bone 4 cm off it), lift, waist back (V1 win, L0, L5; V6 and V11 lost one drop each:
   no extra motion).
 - Last legs: pitch 100, then 125 at the can's centre, the grasp point raised so the hand clears the
-  table (V1 t14-t16, V16 t22; L0 t11-t12); lower it stopped short (V16 t21).
-- After a drop near the can's line, skip the regrasp (166-374 steps; V6 t17, V11 t15, L10 t9-t11):
-  push with the closed gripper the same way (V16 t20-t22, both in; 1/1).
+  table (V1 t14-t16; L0 t11-t12).
+- After a drop, also near the can's line, pick the scraper up again (166-374 steps; V6 t17, V11 t15,
+  L10 t9-t11); never push on with the closed gripper (task note).
 - Keep the yaw the gripper has: yaw 180 took 283 steps, back 195 (V16 no-notes t7, t12; L10 t12).
