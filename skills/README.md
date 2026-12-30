@@ -40,6 +40,9 @@ counts such as "(7 eps)" are our own episodes.
   use the original set. With skills disabled the agent reads neither set.
   We used local test trajectories (T) to refine these notes. Those instances are development data for this version.
   L and V refer to learning and validation instances. A lowercase t identifies a turn.
+  In the keycap notes only the puller takes the white cap off its post. The fingers may pick up a cap the
+  puller has already loosened. The AgileX keycap note is replaced here too, because the one in
+  `robocoliseum/` pinches the seated cap.
 - `simple/<task>.md`: SIMPLE (Unitree G1; `--set skills=yes`), one for each of the five tasks, learned on fresh layouts
   (L<i> = learning seed 1000+i) and checked on others (V<i> = validation seed 2000+i). Written by the
   common rules.

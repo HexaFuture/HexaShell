@@ -22,14 +22,14 @@
   holding wrist alone a cap on the table under the claws can look like one in them (T4 t31-t32 6.3
   said it came off with the puller and it lay on the table). If held, carry the puller
   away by line, angles unchanged (T3 t35, T8 t36 6.3n).
-- If loose on the keys or blocking the work area, use the free hand to set it aside.
+- If a pull left it loose, tipped or lying on the keys, use the free hand to set it aside.
   Measure its new pose, descend to its top with the pads aligned to its faces, close
   and lift just clear of obstacles. Check the view before carrying it (V1 t23 r5,
   T7 r2 t19 6.2, untested as written). If it already lies clear on the table, leave
   it there and report how it came off.
-- If still on the post, realign the puller for a second pull. If necessary try a
-  straight pinch aligned with the cap. Match the opening to its width and check that
-  the cap rises with the hand. Pinches often slipped (T3 t31-t33 6.3, probe L0, L5 r5).
+- If still seated on the post, realign the puller, check the tip depth and pull again. Never
+  close the fingers on it there (main note, Flow 4); such pinches mostly slipped anyway
+  (T3 t31-t33 6.3, probe L0, L5 r5).
 - The head can merge neighbouring keys. Use the keyboard turn and a wrist view for
   alignment (probe L0, L5 r5).
 - Green cap: grasp point about half the cap's measured height below its head-measured top held

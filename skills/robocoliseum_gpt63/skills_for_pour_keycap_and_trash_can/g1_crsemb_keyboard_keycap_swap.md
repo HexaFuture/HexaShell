@@ -23,7 +23,8 @@
 - With the cap in the claws, carry the puller off the keyboard by a line, angles kept, and hold it
   there (T7 t47 6.3n); a carry that also turned pitch and yaw dropped the cap back onto the keys
   (T8 t57 6.3n).
-- If still seated, realign the puller and check the tip height before another pull.
+- If still seated, realign the puller and check the tip height before another pull; never close
+  the fingers on it there (main note, Flow 4).
   A loose cap blocking the post can be drawn gently toward a clear edge of the keyboard
   (T2 t29-t30, T4 t45, T7 t24, T8 t47-t49, T9 t28 6.3). If it already lies clear, leave
   it there. Report a cap swept aside separately from a cap lifted in the claws

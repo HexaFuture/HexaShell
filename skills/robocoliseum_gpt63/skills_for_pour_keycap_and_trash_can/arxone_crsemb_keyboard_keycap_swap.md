@@ -16,10 +16,12 @@
   the hand's turn kept; leave it held there to the end: kept 4/4 (T2 t40, T3 t43, T4 t28, T7 t33
   6.3n; capped at 0.40-0.55 m/s). Uncapped carries level or down lost it: onto the table on the way
   back to the holder (T3 t26 6.3), back onto its post or onto the table (T4 t13, T9 t17 6.2).
-- Pinch (main note, Flow 4): after a pull, closes read 1.4-2.3 and it came up at the first close
-  8/8, an upside-down cap too (T2 t18, T3 t17, T4 t17, T7 t18, T8 t16 6.2; T4 t34, T7 t24, T9 t32
-  6.3), and 4/4 in r5 (L0 t17, V1 t17, L5 t11, V6 t14 r5). Pinches 13 degrees off the faces (closed
-  1.1, 1.7) or 8-28 mm off its middle slipped 4/4 (probe L0, L5 r5).
+- Pull came up empty, the cap still seated: pull again with the puller, never with the fingers (main
+  note, Flow 4). With the same grasp on the handle and the claws 7 mm lower the second pull lifted it
+  (T3 t25-t33 6.3n).
+- Loose cap only (tipped on its post, upside down or on the keys after a pull): other hand, pitch 90
+  at its measured yaw, opened a little wider than the cap, contact descent, close (1.2 on a tipped
+  one), lift clear: up at the first close 3/3 (T4 t34 6.3; T2 t31-t33, T9 t37-t39 12-22).
 - Green cap: the fingertips a little above the table beside it (its measure's on z), in the cap's
   wider lower part: grasp point at that height plus the fingertips' reach past the grasp point (the
   card: about 2.5 cm) plus a little; close: read 1.7-1.9 and held 13/13 (T2 t34, T3 t34, T4 t44, T8
