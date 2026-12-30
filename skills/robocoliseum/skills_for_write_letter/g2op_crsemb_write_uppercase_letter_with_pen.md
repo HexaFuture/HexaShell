@@ -6,44 +6,45 @@
 - Pick from above, pitch 90 yaw 0: from well above the grasp point straight down to a few cm below
   the pen's top, above the holder's rim, close (a thin hold, 0.6-0.8 cm), lift clear of the holder,
   straight up (L0, V1, L5, V6 r8 8/8; probe L0, V1, L5 r9 15 of 16; probe L0, L5 r10 4/4; probe L0,
-  V1, L5 r12 16/16). Once the close came up empty ("closed fully"): open, go back up and grasp again
-  (probe L0 r9; untested).
-- A side grasp (hand level) held no wider and was blocked 2 of 5 times (probe L0, L5 r10).
-- Every pen measure had its holder, top about 2 mm low (L0, V1, L5, V6 r6, r8).
-- Write pointing straight down, pitch 90 yaw 0 (probe L0, V1, L5 r6, r7, r9, r10); the writing
-  height from ink, the staircase at speed=0.05 (task note, step 7; untested on this robot). After
-  each grasp the tip sat elsewhere: up to 25 mm from one grasp to the next (L0, V1, L5, V6 r8),
-  2-11 mm (probe L0, V1, L5 r9, r10).
-- So read the held tip first, at the hover: to_world on the pen below the hand in the left_wrist and
-  the right_wrist views, the 3 points farthest down the pen; forward and the height from the
-  left_wrist view, sideways from the right_wrist view (the height so: untested as written; task
-  note, step 7). The mark then fell 0.6-4 mm from where it was meant (probe L0, V1, L5 r9 12/12;
-  probe L0, L5 r10 4/4).
-- Tip mark, an 8 mm line along the first stroke (6 moves): straight down to the writing height,
-  8 mm along, lift 1 cm, then up to 4 cm and 4 cm to the robot's right, look; new offset = the
-  line's middle minus the mean .at of its two moves; back over the first point, then straight
-  down (probe L0, V1, L5 r7, r9, r10, r12). An L mark instead did worse (probe L0, V1, L5 r9).
-- The pen still moves in its thin hold while it writes: over a letter the needed offset changed
-  by 0.5-5.2 mm, up to 4.6 mm at one look (probe L0, L5 r10). One correction is not enough.
-- So look while the pen stays down; looks need no motion. Look after the first move of each
-  straight piece and at each corner, not after a move back over the one before it, nor after a
-  bowl's chords (probe V1 r12). Read the ink of the moves since the last look across the planned
-  line every mm; leave out the pen's own image, the mark's ink and points within 3.5 mm of a
-  crossing piece; drop readings over 1.5 mm from their median. Fit one offset to all looks so far,
-  each across its own line against the offset it was drawn with, each older look weighing half the
-  next; move every later target by the whole change (probe L0, L5 r10; probe L0, V1, L5 r12).
-- With the looks the A succeeded 4 of 4, 15-16 motions after the pick (probe L0 r10, r12), the B 1
-  of 2, 19-24 motions; in the failed B the first move up the stem lay 2.9 mm across (probe V1 r12).
-- The T: the bar, one move back along it to its middle, then a stop: the stem's first 14 mm, lift
-  1 cm, up and aside as after the mark, look, fit; over the stem's top, straight down, one move
-  over that piece, the rest in equal moves, the next look after the first: 5 of 6, 19-22 motions
-  (probe L5 r12). Without the stop the stem's first move lay up to 4.8 mm right; the T succeeded 2
-  of 6 (lifting off the bar's end or past its middle no better; probe L5 r10, r12), 1 of 3 (L5 r11).
-- Failed model runs went wrong after a sharp turn, then worse with repairs: a refit after every
-  move, readings against the offset after the mark, offsets from tip clicks or by hand, changes cut
-  or clipped (L0 run 3 t12-t16, V1 runs 2-3, V6 runs 1, 3 r11). Keep the one fit; no clicks.
-- Each move stopped 1.1-1.9 mm off its target, to the robot's right (probe L0, L5 r5, r6, r9, r10):
-  aim each later target back by the mean miss so far (probe L0, V1, L5 r6, r9, r10, r12).
-- Along the paper speed=0.05 in moves of up to 30 mm, 17-24 steps each; the B in 15 moves, each
-  straight piece one move (probe L0, V1, L5 r7, r9, r10, r12); 15-20 mm moves fell short (L0 r6).
-- Never aim lower mid-letter: 3 mm lower drew off the band (V1 run 2 t28-t29 r6; L0 run 3 t9 r11).
+  V1, L5 r12 16/16; T2-T9 6.3 6/6). Once the close came up empty ("closed fully"): open, go back up
+  and grasp again (probe L0 r9; untested). Every pen measure had its holder, top about 2 mm low
+  (L0, V1, L5, V6 r6, r8).
+- Follow shared steps 1-4, then use this note for steps 5-8 and the g2op branch of Final
+  checks. Skip the staircase and the separate tip mark. Read ink on the first actual stroke
+  (T2-T4, T7-T9 12-22, untested as written).
+- After every grasp hover over the sheet. Click the same end of the nib in both wrists and
+  use to_world(left_wrist, p, pair=(right_wrist, q)). If a view hides the nib or the pair
+  warns, adjust the view and pair again before contact. Set robot.tool('right', xyz) from
+  that pair. A single view returned the paper behind the nib (T8 t24 6.3n). A new grasp
+  changes the offset (L0, V1, L5, V6 r8).
+- Before contact check the grip for slip or a warning and dry-run every planned stroke and
+  lift with tool=True. Recheck any changed path (T3, T7, T9 12-22, untested as written).
+- Move that point (tool=True, contact=True) pointing straight down, pitch 90 yaw 0 (probe L0, V1,
+  L5 r6, r7, r9, r10; T8 6.3n), at the paper's surface height (task note, step 3), from a little
+  above the first point straight down, and keep that height to the end (T2, T8, T9 6.3n). Never
+  aim lower mid-letter: 3 mm lower drew off the band (V1 run 2 t28-t29 r6; L0 run 3 t9 r11), and
+  pressing lower did not help (T2 t39-t54, T3 t64 6.3n).
+- Each stroke one goto through its points: its ends and corners, and on a curve points every few
+  mm along the band's middle instead of chords, at an even pace (speed=0.06-0.09 in T2, T8, T9
+  6.3n; 0.05 in the probes). The O went in 3 gotos with a read after each, a G's curve in one (T8
+  t38-t50, T2 t34 6.3n). One point per goto with a look between drew jagged, stepped lines (T2-T9
+  6.3).
+- Where the next stroke starts away from the last one's end or would go back over it (a T's or
+  I's stem from its bar's middle, an A's bar), lift a little, go over its start and straight down,
+  in the same goto (T9 t43 6.3n). Going back along drawn ink drew it twice (T3 t45, T9 t37 6.3).
+- Seeing the ink: keep the parked wrist's picture from before the first stroke (robot.image); the
+  new ink is what has darkened since (T2 t46-t56 6.3n). The right_wrist picture shows the ink just
+  behind the nib (T8 t39-t48 6.3n). From the left wrist at home, not parked, 6.3 could not tell its
+  ink from the gray band and pressed lower (T3 t52-t64, T7 t46-t55 6.3n).
+- The pen moves in its thin hold while it writes: over a letter the needed offset changed by
+  0.5-5.2 mm (probe L0, L5 r10). So after each goto, the pen still down, read the new ink's middle
+  across the band at several places; where it lies to one side along the whole piece, move every
+  later point back by that miss (T8 t41-t49 6.3n). Go by the ink, not by a move's printed miss:
+  in T8 6.3n moves printed 2 mm, and shifts under 1 mm kept the O on the band. A new aim after
+  every point made the line wavy (T2-T9 6.3; L0 run 3 t12-t16, V1 runs 2-3, V6 runs 1, 3 r11).
+- After the letter lift a little, then up and to the robot's right clear of the sheet, and look. A
+  stroke lying to one side along its length: retrace it once with the same tool point and angles,
+  every point moved by that miss (T2 t55-t56 6.3n). A gap where strokes meet: retrace that stroke
+  once from its far end into the gap (T9 t50 6.3n). A retrace in place or pressed lower did not
+  help (T2 t39-t54, T3 t64 6.3n); after a new tip reading or over jagged ink it drew a second line
+  (T4 t45-t53, T3 t45, T7 t44-t50 6.3). Then finish.

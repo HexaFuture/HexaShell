@@ -290,40 +290,14 @@ def test_the_subfolders_name_known_tasks_and_hold_their_notes():
     assert len(claimed) == len(set(claimed))  # a task in two folders would read the first only
 
 
-def test_gpt63_notes_follow_the_selected_task_folder(monkeypatch):
-    task = P.task("g2crsbwuji_dexmanip_wok_flip")
-    folder = S.notes_folder(task)
-    assert folder != S.SKILLS
-    monkeypatch.delenv("HEXASHELL_ROBOCOLISEUM_NOTES", raising=False)
-    original = S.skill(task.task, folder)
-    robot = S.skill("robot_g2_wuji", folder)
-    assert original and robot
-    monkeypatch.setenv("HEXASHELL_ROBOCOLISEUM_NOTES", "robocoliseum_gpt63")
-    revised = S.skill(task.task, folder)
-    assert revised != original and "usable straight section" in revised
-    assert S.skill("robot_g2_wuji", folder) == robot
-    assert S.skill("insert_ethernet_cable", folder) is None  # no fallback to a different folder
-    assert "S + H - F" in S.skill("insert_ethernet_cable")
-    for path in S.GPT63_SKILLS.rglob("*.md"):
-        assert (S.SKILLS / path.relative_to(S.GPT63_SKILLS)).is_file()
-
-
-def test_gpt63_writing_card_and_skills_off(monkeypatch):
+def test_writing_card_with_and_without_skills():
     sess, _ = _session("g2_omnipicker", "write_uppercase_letter_with_pen_g2_omnipicker", "isaac")
     sess.open(SETTINGS, _Rec(), lambda *args: None)
-    monkeypatch.setenv("HEXASHELL_ROBOCOLISEUM_NOTES", "robocoliseum")
-    original, base = sess.card(SETTINGS)
-    monkeypatch.setenv("HEXASHELL_ROBOCOLISEUM_NOTES", "robocoliseum_gpt63")
     text, used = sess.card(SETTINGS)
-    assert used["note_set"] == "robocoliseum_gpt63"
-    assert used["notes"] == base["notes"] and used["notes_folder"] == base["notes_folder"]
+    assert used["skill"] and used["notes_folder"] == "skills_for_write_letter"
     assert "Skip the staircase and tip mark" in text and "first actual stroke" in text
-    assert "Skip the staircase and tip mark" not in original
-    monkeypatch.setenv("HEXASHELL_ROBOCOLISEUM_NOTES", "unknown")
-    with pytest.raises(ValueError, match="HEXASHELL_ROBOCOLISEUM_NOTES"):
-        sess.card(SETTINGS)
     plain, unused = sess.card(SimpleNamespace(**{**vars(SETTINGS), "skills": False}))
-    assert not unused["skill"] and not unused["notes"] and "note_set" not in unused
+    assert not unused["skill"] and not unused["notes"] and "notes_folder" not in unused
     assert "first actual stroke" not in plain
 
 
@@ -340,7 +314,6 @@ def test_no_note_records_how_the_benchmark_judges():
     )
     notes = sorted(S.SKILLS.rglob("*.md"))
     assert len(notes) >= 50 and any(p.parent != S.SKILLS for p in notes)
-    notes.extend(S.GPT63_SKILLS.rglob("*.md"))
     hits = [f"{p.relative_to(S.ROOT)}: {m.group(0)}" for p in notes for m in words.finditer(p.read_text())]
     assert not hits
 

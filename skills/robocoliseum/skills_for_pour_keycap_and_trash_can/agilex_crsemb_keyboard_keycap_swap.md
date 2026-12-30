@@ -6,12 +6,19 @@
 - After the puller lift "Dropped" came with the reading still 0.22-0.23 (fingers 1.8 cm apart,
   on the handle) after closes of 2.2-2.3 (probe L0, L5 r5; 7/7); a cap that really slipped out
   read 0.0 (probe L0 r5). Look in the puller hand's wrist picture before going on.
-- One cap on its post, no push: other hand, pitch 90 at the keyboard turn (or up to 15 degrees off
-  it), gripper opened a little wider than the cap, contact descent aimed at the cap's foot (main
-  note, Flow 4; stopped 3 mm above to 4 mm below its top), close, lift clear, straight. Closes of
-  1.8-2.3 held 8 of 12; the slips read 1.7-2.2 and left it on its post: open, pinch again; up within
-  two closes 8/8 (probe L0, L5 r5). After puller pushes the same pinch lifted it 4/4 (L0 t13, V1
-  t13, L5 t16, V6 t14 r5).
+- One cap: only the puller takes it off its post, never the fingers (main note, Flow 4). The puller
+  arm did not reach over the One key at pitch 90 (T3 t4 6.3n): carry the puller there by a line at
+  pitch 71-76. A handle grasped at that pitch, yaw -82 to -86, closed at 1.2, and on the way only the
+  yaw turned, up to 10 degrees, to line the claws up with the key (T3, T8, T9 6.3n); one grasped at
+  pitch 90 and tilted on the way pulled too (T2, T8 6.3).
+- Pull: stop above the cap, take both claw tips, the cap top and the key bed with to_world, put the
+  tips' middle over the cap's middle, lower with contact=True, speed capped at 0.04-0.13 m/s, until
+  the tips are at the cap's foot by the bed, then lift 3-5 cm straight, speed capped at 0.07-0.18
+  m/s: the cap came up in the claws 5/5 (T2 t19-t24, T8 t22-t27 6.3; T3 t32-t34, T8 t41-t43, T9
+  t42-t44 6.3n). In T9 a first pull left it seated (t34-t38); the next went about 3 mm lower.
+- In the claws: rise and carry it off the keyboard by a line, speed capped at 0.2-0.38 m/s, and hold
+  the puller there to the end: kept 3/3 (T2 t26 6.3; T3 t35, T9 t46 6.3n). At 0.42 m/s and uncapped
+  it fell onto the table on the way, clear of the keyboard (T8 t29 6.3, T8 t45 6.3n).
 - Keyboard turn: key measures from the head mostly came back as two-key blobs;
   the One cap's blob grip_yaw was 0.3-1.3 degrees off at L5 (4/4), 0.5, 5.9 and 13.6 off at L0
   (probe L0, L5 r5). Single keys once: One to Three 2.1 degrees off (probe L0 r5).

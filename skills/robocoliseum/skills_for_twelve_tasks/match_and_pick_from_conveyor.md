@@ -3,59 +3,64 @@
 - The instruction: pick up any red box from the conveyor belt, move to the shelf nearest to its
   initial position, and place the same box on the third shelf from the bottom.
 ## Flow
-1. Reply 1, one cell: t0 = time.time(); measure('conveyor belt'): top, middle. Left hand open,
-   level, turned a little across the belt, contact=True, just beyond the belt's middle, low over its
-   top (the fingers below a box's measured height), a little left of the robot's middle: a fence
-   (probe L0, L5 r13; 24/24). Boxes riding left stop against its right side, one behind another.
-   Riding right: mirror (untested).
-2. Reply 2 is ONE loop cell; track time from t0. Right hand open, pitch 90, yaw 90, over the belt's
-   near half just right of the fence, well above the boxes (dry run). Every few seconds: find 'box'
-   in the head and right wrist pictures, measure each mask, keep those lying on the belt: on_z above
-   the belt's top by less than their own measured height (this filter untested as written). Red
-   share of a mask: pixels whose red clearly leads their green; a box with such pixels in any of its
-   masks over two looks is red; the other boxes showed none (probe L0, L5 r13; 13 reds, 27 others).
-3. The spot is this episode's: the centre of the first box that lies in about the same place in two
-   looks right of the left hand, the head of the queue. Not the left fingers: they read as a flat
-   box about 2 mm tall, over half on the robot (probe L0, L5 r13). A red at the spot, still in two
-   looks: right hand above it, same yaw; down, contact=True, toward a grasp point a little under its
-   top. Stopped well above that: up a little, find 'box' in the right wrist picture, measure, over
-   the nearest centre, down again (probe L0 r13; 1 of 3). Close; left hand up, clear of the boxes;
-   lift clear (V6 r13; probe L0 r13; reds there held 5 of 7, 6.5-6.9 cm).
-4. Not red, or red elsewhere: flush. Left hand up, clear of the boxes, wait a few seconds while they
-   ride on, back, contact=True; stopped high (a box under it): up again, a moment, down again (probe
-   L0, L5 r13; 5 of 6). A box lay at the spot 31-83 s later (probe L0, L5 r13; 20/20), after 200 s
-   at times the same one.
-5. Carry: left hand up; right hand up well above the belt, in close to the body on its right; then
-   left home (probe L0, L5 r13; 8/8; left home first pushed the right hand, 2/3).
-6. back off a little; stand upright and raised; head(0, 0); turn by quarters to look round, each
+1. Measure the belt top and direction and identify a red box by its sides in the head
+   or wrist view. Use measure and to_world for the centre, footprint and top. Confirm
+   that it sits on the belt. Remember the pickup area for the shelf search. Track the
+   same box across an actual motion or a short robot.wait with the base fixed. Use the
+   displacement per executed simulation step. Do not use thinking time or two looks
+   with no intervening steps to estimate speed (T4, T8, T9 12-22 without notes,
+   untested as written).
+2. With a clear moving red, first try an intercept. Choose whichever hand has a clear
+   dry run. Hover above its lane with open pads across the narrower dimension. Remeasure.
+   Predict its centre at arrival from its last centre plus displacement per step times
+   the dry-run steps to descend. Dry-run the new target and check that the prediction
+   still falls between the pads, with room for the fingers and the close. If the base
+   moved, the box bumped a neighbour or the prediction is uncertain, measure again or
+   use step 4 (T4 t11-t16, T8 t6-t9, T9 t5-t9 12-22 without notes, untested as written).
+3. Descend toward the middle of the exposed sides with a near-vertical hand. Keep the
+   fingers off the belt and neighbours. Check pad reach at the measured box width
+   against the actual hand height. If the pads overlap both sides, close promptly
+   and lift. If blocked above the sides, rise, remeasure and re-align before closing.
+   An off-centre or shallow close can lose the box (T4 t10, T8 t16, T9 t14 12-22).
+4. If a direct pick is unclear, use the free hand as a fence across the lane. Place it
+   low enough to block a box, clear of the belt. Check that a red has actually stopped
+   against it over a short motion, then take it as in step 3 and clear the fence for
+   the lift (T2 t18, T3 t9, T7 t9 12-22). If a different box blocks it, raise the fence
+   only until the obstruction clears and look again. If boxes slip under the hand,
+   recheck the belt and the fingers, then return to step 1. Avoid repeated waits with
+   the same obstruction (T4, T8, T9 12-22, untested as written).
+5. Confirm the red box rose with the hand. Lift it above the belt and bring it close
+   on the carrying side before moving the other hand home. In steps 6-8 keep the same
+   carrying hand and check reach for that side (probe L0, L5 r13, T3, T7 12-22 without
+   notes, untested as written).
+6. Back off a little; stand upright and raised; head(0, 0); turn by quarters to look round, each
    time find 'shelf' (head), to_world 3 points along each long, thin mask: a board's front edge.
-   Goal: the shelf nearest where the red was taken; note its boards' heights (probe L0 r13; 5/5).
+   Goal: the shelf nearest where the red was taken; note its boards' heights (probe L0 r13; 5/5; T7,
+   T8 6.2).
 7. Turn back the short way. In legs no longer than one drive allows: forward to short of its front,
-   as near as the placing of step 8 needs (dry run), sideways to its middle (probe L0 r13; 2 legs;
-   5/5 at the shelf). After each leg find a board's front edge again as in step 6 and drive the next
-   leg by that reading only; none seen (near the shelf the head may miss it), or one far off the leg
-   just driven: tip the head down or turn it, look and measure again before moving on (untested as
-   written).
-8. body leaned a little, at about the third board's height; right hand pitch 45, yaw 90, a little
-   right of the robot's middle (dry runs). The box hangs below the grasp point by h = the grasp
-   point's height at the close less the belt's top. Grasp point outside the board's front edge by a
-   little more than half the box's measured size along the reach, the box's bottom (grasp point - h)
-   a few cm above the board; in till the whole box is over the board (more than half its size past
-   the front, deeper if dry runs allow), its bottom still clear; down, contact=True, till the box
-   meets the board; open; back and up, clear (probe L0 r13; 2/2; places from the box untested as
-   written).
-## Verified parameters
-- Pointing down, the right hand reached 0.72 m ahead, not 0.75 m (probe L0, L5 r13); opened to 0.75
-  (7.1 cm) instead of fully, it stopped 53-68 mm short (probe L0, L5 r13; 0/4).
+   as near as the placing of step 8 needs (dry run), sideways to its middle (probe L0 r13; 5/5; T7,
+   T8 6.2). After each leg find a board's front edge again as in step 6 and drive the next leg by
+   it; none seen, or one far off: tip or turn the head and look again (untested as written).
+8. Upright as in step 6 where dry runs reach over the third board, else body() toward its height;
+   carrying hand pointing forward and down, angles by dry run (pitch 48-57 placed: T7, T8 6.2). The box
+   can shift in the grip. At the placing angles use a side view and to_world to measure
+   the current drop h from the grasp point to the bottom. If hidden, use the measured
+   box dimensions and the observed grip and orientation. Recheck clearance as the box
+   approaches the board (untested).
+   Grasp point outside the board's front edge by a little more than half the box's measured size
+   along the reach, the box's bottom (grasp point - h) a few cm above the board; in till the whole
+   box is over the board (more than half its size past the front), its bottom still clear; down,
+   contact=True, till the box meets the board; open; back and up, clear (probe L0 r13; 2/2; T7, T8
+   6.2).
 ## Common failures and fixes
-- A fence over the belt's far edge was refused, 9-11 cm beyond reach (V1, V6, L0, L5 r13; 6/6).
-- Downs off the spot, at yaw 90 or 180, stopped 35-68 mm short or closed empty (V1, L0, L5 r13;
-  probe L0, L5 r13; 0/29): a red 2.7 cm off it lay beside the left forearm and the down stopped
-  41 mm short (probe L0 r13); the left hand slid back dragged a red along (probe L5 r13; 2/2).
-- Reds at the spot showed only a small red share in single masks under the left arm, and some were
-  passed by (L0 t3 r13; probe L0 r13). A box under the fence's fingers rose "holding" but stayed (L0
-  t36 r13).
-- Head turns, 180-degree turns and 1.4-1.5 m blind legs used up the way to the shelf (V6 r13).
+- A fence on top of a box can let others pass under it (T4 t19-t26 6.3). Check its
+  actual height, lift to let that box clear and lower it into a visible gap.
+- A queue can move the base relative to the belt (T2 t31-t32, T3 t23-t24 6.3).
+  Remeasure the belt before reusing a pick or fence position.
+- The fence can hide the red sides from one camera (L0 t3 r13). Use the other wrist or
+  head to confirm colour and that the same box is still between the pads.
 ## Final checks
-- "holding" 6-7.5 cm, red seen before the take; 5.6 cm after a short down slipped out on the carry;
-  "closed fully" later: place anyway (probe L0 r13).
+- Compare the close with the current box width and check that the red box rises with
+  the hand. A thin close or an empty lift calls for a fresh look (T8 t16, T9 t14 12-22).
+- After release check that the same red box rests on the third board from the bottom
+  on the shelf nearest its initial position (T2, T3, T7 12-22, untested as written).

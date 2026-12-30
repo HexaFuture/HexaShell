@@ -33,18 +33,14 @@ counts such as "(7 eps)" are our own episodes.
   else this folder. Learned on instances 0 and 5 and checked on 1 and 6 (further layouts of our own for some tasks;
   L and V in the skills). Which version a task uses was chosen on our local test instances for the online submission,
   so the local test is not an unbiased measure of them.
-  In the scrape_chicken_bone_into_bin notes only the scraper moves the items; the earlier pushes with a closed
-  gripper were removed. Both note sets read these files. No run has used the changed ones yet.
-- [`robocoliseum_gpt63/`](robocoliseum_gpt63/) contains optional Season II notes for GPT-6.3 Astra.
-  Set both `HEXASHELL_SKILLS=1` and `HEXASHELL_ROBOCOLISEUM_NOTES=robocoliseum_gpt63` in the agent environment.
-  The original `tasks.txt` files still select the task folder. Each file here replaces only the file with the
-  same relative path. All other notes come from `robocoliseum/`. Unset `HEXASHELL_ROBOCOLISEUM_NOTES` to
-  use the original set. With skills disabled the agent reads neither set.
-  We used local test trajectories (T) to refine these notes. Those instances are development data for this version.
-  L and V refer to learning and validation instances. A lowercase t identifies a turn.
-  In the keycap notes only the puller takes the white cap off its post. The fingers may pick up a cap the
-  puller has already loosened. The AgileX keycap note is replaced here too, because the one in
-  `robocoliseum/` pinches the seated cap.
+  Seventeen of them (wok_flip, take_the_book, the ethernet cable, the straw, the charging cable, the cartons, the
+  conveyor, the keycaps, the letter, and the G2 and finemanip notes) were revised for GPT-6.3-Astra from local test
+  episodes (T in the skills), which are therefore development data for them; a lowercase t is a turn. This one set
+  replaces the separate `robocoliseum_gpt63/` folder, and `HEXASHELL_ROBOCOLISEUM_NOTES` is no longer read. The
+  earlier version for GPT-6.2-Astra is in the history (commit c9a118b).
+  In the keycap skills only the puller takes the white cap off its post; the fingers may pick up a cap the puller has
+  already loosened. In the scrape_chicken_bone_into_bin skills only the scraper moves the items. No run has used
+  these two changes yet.
 - `simple/<task>.md`: SIMPLE (Unitree G1; `--set skills=yes`), one for each of the five tasks, learned on fresh layouts
   (L<i> = learning seed 1000+i) and checked on others (V<i> = validation seed 2000+i). Written by the
   common rules.

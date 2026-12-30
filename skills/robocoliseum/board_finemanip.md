@@ -47,7 +47,7 @@
   depending on how it is held; locate it in a wrist picture after the lift (straw L0, L15;
   pen cap L0-L15; charging V1-V16); it keeps that offset while the pitch stays. `to_world` on a
   held part may say "that pixel shows the robot" and still read right (charging V1, V16); on the
-  network plug's front it read 7-9 mm high (ethernet V1, V6): check it against what was measured
+  network plug's front it read high (ethernet V1, V6). Check it against what was measured
   on the table before the pick.
 - A press with `contact=True` pushes what the target stands on: the straw's cup moved 6-12 cm
   over five or six presses (straw L5, L10), stopped or blocked moves shoved the bearing's fixture
@@ -59,10 +59,9 @@
   (charging V1; ethernet L0, L10, V1-V16); a gear's stop said nothing either way, only a wrist
   measure of its height did (bearing V6, V16); a part stuck while the fingers slid on said
   `Dropped` (bearing L15 t11). Look before lifting or waiting; a stuck part: grasp it again low.
-- "short of target" at the same hand spot push after push: the closed fingers were on the face
-  around the socket, and pushing more never helped (ethernet L5 r5 t12-t20). Held with its front
-  about 6 cm ahead of the grasp point a plug stopped short there (ethernet L5 r5; probe L5 r5,
-  2/2): set it down and grasp it again farther back (a second grasp went in: L5 r5 t21-t25).
+- If the fingers meet the socket face before the plug is seated, set it down and grasp
+  farther back. Check the leading pad against the collar in the new grasp before trying
+  again (ethernet L5 r5 t12-t25, untested as written).
 - Moves made while a held part pressed on a face (a sideways shift, a height change, even a 5 cm
   straight back-off) lost it 5 times (ethernet L15, V6, V16) and 3/3 (ethernet probe L0 r5):
   settle the aim before the push.

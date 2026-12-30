@@ -38,10 +38,11 @@
   V16 t17; charging L0 t22, L10 t19): a dry run gives the number of steps before moving.
 - Pointing down, the palm sits about 5.5 cm above the grasp point: lowered over a post, the hand
   stopped with its palm on the post's top at that depth (bearing L5, L15, V1, V11, V16; 7 times).
-- At pitch=25 the closed fingers reach about 4.5 cm ahead of the grasp point: pushing a held
-  plug, they met the router's face with the grasp point that far before it (ethernet L5 r5
-  t12-t20). Far out on the left a pushing left hand sank 5-6 mm and tipped down 2 degrees
-  (ethernet probe L0 r5, 3/3).
+- The pads swing forward as the hand closes. At the actual pitch check the leading pad
+  against the held plug in the wrist image before approaching the panel (ethernet L5 r5
+  t12-t20). On a long reach compare robot.state() with the requested pose while clear of
+  contact. Correct only a visible miss of the held front, then check again. A blocked
+  hand can also tip down (ethernet probe L0 r5, T2 t38 6.3, untested as written).
 - When the hands came close together a wrist camera went dark: the right in pen cap 4/4, the left
   too in V1 t10; zoomed head pictures showed only the arms there, and the move result did not tell
   (pen cap L0-L15): neither wrist is sure to show the fit.

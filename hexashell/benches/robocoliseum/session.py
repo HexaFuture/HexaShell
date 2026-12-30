@@ -21,7 +21,6 @@ never the dispatch budget.
 from __future__ import annotations
 
 import math
-import os
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -40,7 +39,6 @@ from .motion import BODY_LEAN_DEG, BODY_ROBOTS, HEAD_PITCH_DEG, HEAD_YAW_DEG
 
 ROOT = Path(__file__).resolve().parents[3]
 SKILLS = ROOT / "skills" / "robocoliseum"
-GPT63_SKILLS = ROOT / "skills" / "robocoliseum_gpt63"
 #: the longest the end of an episode may take once the model is done: the benchmark plays the closing hold
 #: chunk, then judges the episode and writes its verdict
 VERDICT_CAP_S = 900.0
@@ -291,25 +289,10 @@ def notes_folder(task: P.Task) -> Path:
     return SKILLS
 
 
-def selected_note_set() -> Path:
-    """Choose the Season II notes only when a card has skills enabled."""
-    name = os.environ.get("HEXASHELL_ROBOCOLISEUM_NOTES", "").strip()
-    if not name or name == "robocoliseum":
-        return SKILLS
-    if name == GPT63_SKILLS.name and GPT63_SKILLS.is_dir():
-        return GPT63_SKILLS
-    raise ValueError(f"Unknown or missing HEXASHELL_ROBOCOLISEUM_NOTES={name!r}")
-
-
-def skill(name: str, folder: Path | None = None, *, note_set: Path | None = None) -> str | None:
-    """Read a replacement at the same relative path, or the original in the task's selected folder."""
+def skill(name: str, folder: Path | None = None) -> str | None:
+    """``<folder>/<name>.md`` (a robot, a board, a task or ``common``; ``folder`` from :func:`notes_folder`, by
+    default ``skills/robocoliseum/``), or None."""
     path = (SKILLS if folder is None else folder) / f"{name}.md"
-    if note_set is None:
-        note_set = selected_note_set()
-    if note_set != SKILLS:
-        replacement = note_set / path.relative_to(SKILLS)
-        if replacement.is_file():
-            path = replacement
     return path.read_text(encoding="utf-8").strip() if path.is_file() else None
 
 
@@ -501,11 +484,9 @@ class ColiseumSession(Session):
                 "skill": False, "notes": [], "stages": len(stages)}
         if settings.skills:
             folder = notes_folder(self.t)
-            note_set = selected_note_set()
-            used["note_set"] = note_set.name
             used["notes_folder"] = "." if folder == SKILLS else folder.name
             for name, title in note_names(self.t):
-                text = skill(name, folder, note_set=note_set)
+                text = skill(name, folder)
                 if text:
                     lines += ["", f"## {title}", "", text]
                     used["notes"].append(name)
