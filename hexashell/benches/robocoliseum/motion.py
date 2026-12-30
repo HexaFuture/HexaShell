@@ -11,7 +11,7 @@ as they are (no smoothing) and reads the state, each served at a physics step, s
 ``ROW_SUBSTEPS`` physics steps of simulated time (8.3 ms at 240 Hz, 16.7 ms at 120 Hz), not 1/30 s.  After the
 last row it waits up to a second of wall time for the arms to arrive before it sends the next request - where
 physics runs slowly (liquid; a busy GPU: a few steps a second) the arms are still on the way then; the grippers
-are not waited for, and physics goes on while the model thinks.  A joint follows its target with the lag of its
+are not waited for.  A joint follows its target with the lag of its
 drive (``Build.tau_s``) and no faster than its velocity limit, so a motion's rows are paced within what the
 joints follow - none faster than ``PACE_SHARE`` of its limit, the grasp point at most ``HAND_M_S``
 (``NEAR_M_S`` in the last ``NEAR_END_M`` of a move, where it may meet something), the hand's turn at most

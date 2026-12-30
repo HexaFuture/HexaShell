@@ -30,8 +30,8 @@ result left still is often credited hundreds of steps after the last motion (in 
 episodes that held 300-450 rows after it passed 18 of 18 with earlier notes; with 0-30 rows and then the 30 held
 rows of the conclusion, 0 of 18), so ending at once threw away results the model had reached.
 
-While the model thinks there is no action: the local simulator waits for the reply without a limit, and
-physics goes on with the last targets held.  The online platform may limit a reply's time (Season I: 120 s);
+While the model thinks there is no action: the local simulator waits for the reply without a limit.
+The online platform may limit a reply's time (Season I: 120 s);
 ``hold_s`` (None: never) then answers a request still unanswered after that long with one row that holds
 everything (one more dispatch), by ``REPLY_MARGIN_S`` before the limit counting the request's time on the way.
 

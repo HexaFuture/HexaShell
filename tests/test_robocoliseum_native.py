@@ -678,6 +678,7 @@ def test_the_timing_note_per_runtime(runtime):
     note = session.ColiseumSession.timing_note(SimpleNamespace(host=host, link=link))
     if runtime == "isaac":
         assert "(goto, gripper, hand, home, wait, waist)" in note and "each stage of the task allows" in note
+        assert note.endswith("Thinking, looking and measuring cost nothing.")
         return
     assert "(goto, gripper, hand, home, wait)" in note and f"one span of {session.SPAN_WORDS[runtime]}" in note
     assert "stage" not in note and "measuring" not in note

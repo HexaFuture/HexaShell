@@ -542,8 +542,7 @@ class ColiseumSession(Session):
                     f"Thinking and looking use none{pause}")
         return (f"only motions use steps. Every motion call ({calls}) is one reply to the benchmark and "
                 "takes simulated time; each stage of the task allows only so much of both, and a stage done in "
-                "fewer motions scores more. Thinking, looking and measuring cost nothing, but the scene does not "
-                "freeze meanwhile: the robot holds its last pose, and whatever is still moving goes on moving.")
+                "fewer motions scores more. Thinking, looking and measuring cost nothing.")
 
     def cell_note(self) -> str | None:
         n = self.link.dispatches
