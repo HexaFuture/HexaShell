@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import math
+import os
+import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -239,3 +242,13 @@ def test_what_a_hand_holds_is_left_out_of_the_reading():
     assert info["off_held"] < info["off_body"]
     assert move is not None and move.turn_deg == pytest.approx(25.0, abs=1.0)
     assert math.hypot(move.forward, move.left) < 0.03
+
+
+def test_reading_the_base_opens_no_opencl_context():
+    """OpenCV would open one on GPU 0 at the first feature call (384 MiB in every WBC run), whichever GPU the run has."""
+    code = ("from hexashell.benches.robocoliseum import odometry; import cv2, numpy, os; "
+            "cv2.ORB_create(50).detectAndCompute(numpy.zeros((64, 64), numpy.uint8), None); "
+            "print(os.environ['OPENCV_OPENCL_RUNTIME'], cv2.ocl.haveOpenCL())")
+    env = {k: v for k, v in os.environ.items() if k != "OPENCV_OPENCL_RUNTIME"}
+    out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=120)
+    assert out.stdout.split() == ["disabled", "False"], out.stderr[-500:]

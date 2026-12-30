@@ -112,7 +112,7 @@ describe its installation; what follows is how our runs used it.
 **Season II (Genie Sim 3.6)** runs in docker, one container per GPU. In `.bench-data/geniesim-3.6`
 (`HEXASHELL_GENIESIM36`):
 
-1. `genie_sim/`: the repository at `847bb9e` with its submodule `genie_sim_robot_model`, and our patch, which lets one
+1. `genie_sim/`: the repository at `3e8c871` with its submodule `genie_sim_robot_model`, and our patch, which lets one
    waiting time of its startup be raised:
    `patch -d .bench-data/geniesim-3.6/genie_sim -p1 < scripts/patches/geniesim36-initialization-timeout.patch`.
 2. The image: `geniesim docker build` (Isaac Sim 6.2, ROS 2 Jazzy), tagged `geniesim4-local:3.6.0` (or named by
@@ -120,7 +120,8 @@ describe its installation; what follows is how our runs used it.
 3. `GenieSimAssets/`: `geniesim assets download finemanip dexmanip wbc crsemb` (ModelScope
    agibot_world/GenieSimAssets `dfa5864`). That revision lacks two things its own tasks need, which a later one has
    (we took them from `ad5ca655`): the behaviour scripts that import `omni.kit.scripting`, a module Isaac Sim 6 no
-   longer has (21 files), and `mujoco/rubik_cube/README.md`.
+   longer has (21 files), and `mujoco/rubik_cube/README.md`. From `fbb96d10` we took
+   `robot/G2_crsB_90d/robot_full_body_collision.usda`, which turns on the collisions of the wrist camera housings.
 4. `bash scripts/setup/geniesim36_container.sh hexashell-geniesim-gpu0 0`, then once per machine `geniesim ros build dev`
    inside it (`docker exec -u isaac-sim -w /workspace hexashell-geniesim-gpu0 bash -lc "geniesim ros build dev"`). A run
    starts its GPU's container itself when it is missing. The first task on a machine builds shader and kernel caches

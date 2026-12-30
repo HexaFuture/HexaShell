@@ -31,10 +31,15 @@ import time
 from pathlib import Path
 from typing import NamedTuple
 
-import cv2
-import numpy as np
+# OpenCV opens an OpenCL context at its first feature call: 384 MiB of GPU 0 in every WBC run, whichever GPU the run has,
+# for nothing (no picture here is a UMat; the results are bit for bit the same without it).  OpenCV reads the variable
+# when it first looks for OpenCL; a value set outside stays.
+os.environ.setdefault("OPENCV_OPENCL_RUNTIME", "disabled")
 
-from . import mask as M
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
+
+from . import mask as M  # noqa: E402
 
 #: ORB features per picture; the ratio test of the two best matches
 FEATURES = 2000

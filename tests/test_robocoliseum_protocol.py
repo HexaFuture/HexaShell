@@ -105,11 +105,20 @@ def test_run_script(monkeypatch):
     assert "GENIESIM_BENCHMARK_OUTPUT_ROOT=/workspace/output/hexashell/run_a" in words
     assert "ROS_DOMAIN_ID=51" in words and "API_KEY=sk-local-dummy" in words
     assert not any(w.startswith("GENIESIM_POUR_TRACE") for w in words)
+    # an Isaac run's policy client waits for our reply without the upstream 120 s (sim.ISAAC_RECV_TIMEOUT_S);
+    # a native run keeps its own limit
+    assert f"GENIESIM_INFER_RECV_TIMEOUT_SEC={S.ISAAC_RECV_TIMEOUT_S}" in words
+    native = shlex.split(S.script(P.Case("g2crsbwuji_dexmanip_fold_cloth", 0), 18781, "run_b", 51))
+    assert not any(w.startswith("GENIESIM_INFER_RECV_TIMEOUT_SEC") for w in native)
     inner = shlex.split(words[-1])
     assert inner[:5] == ["echo", "$$", ">", "/workspace/output/hexashell/run_a/pid;", "exec"]
     assert inner[5:] == ["geniesim", "benchmark", "run", "g2op_crsemb_hang_cups_on_cup_tree",
                          "--infer-host=127.0.0.1:18781", "--benchmark.num_episode=1", "--benchmark.instance_ids=5",
-                         "--app.main_loop_stall_timeout_s=1800"]
+                         "--benchmark.pause_physics_during_inference=true", "--app.main_loop_stall_timeout_s=1800"]
+    # only Isaac is told to pause physics while it waits (sim.ISAAC_PAUSE); the native runtimes keep their defaults
+    assert not any("pause_physics" in w for w in native)
+    for other in (P.Case("g2crsbwuji_dexmanip_wok_flip", 0), P.Case("g2crsbwuji_dexmanip_rubik_cube_solve", 0)):
+        assert not any("pause_physics" in a for c in S.commands(other, 18781, "run_c") for a in c)
     monkeypatch.setenv("GENIESIM_POUR_TRACE", "1")  # a developer trace switch reaches the run only when set
     assert "GENIESIM_POUR_TRACE=1" in shlex.split(S.script(case, 18781, "run_a", 51, watchdog_s=1800))
     for bad in ("", "a/b", ".."):

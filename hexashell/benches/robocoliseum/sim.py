@@ -17,7 +17,8 @@ something in it with ``docker exec``.  A run is one ``geniesim benchmark run <co
 - a dummy model key and a closed local endpoint for anything that would ask a language model (no checker of
   Season II does).
 
-One instance alone, by runtime (:func:`commands`): Isaac ``--benchmark.instance_ids=i``; a cloth task (libuipc)
+One instance alone, by runtime (:func:`commands`): Isaac ``--benchmark.instance_ids=i`` (with physics paused while
+it waits for a reply: :data:`ISAAC_PAUSE`); a cloth task (libuipc)
 our copy of its config with only instance i (:func:`write_cloth_config`, in the run's result root: the runner
 finds the source tree above it), naming our copy of its scene whose CPU barrier waits :data:`SYNC_TIMEOUT_S`
 instead of 0.5 s; wok_flip (Newton) the scored layout i from a bundle of the config's seed
@@ -67,6 +68,16 @@ BRINGUP = "source/geniesim_ros/src/ros_ws/src/genie_sim_bringup/config"
 #: runs ended invalid ("CPU barrier sequence N exceeded 0.5s") even with one libuipc run on the machine; our scene
 #: copy waits longer.
 SYNC_TIMEOUT_S = 10.0
+#: seconds the Isaac benchmark's policy client waits for one reply (GENIESIM_INFER_RECV_TIMEOUT_SEC,
+#: utils/comm/retry.py).  Upstream gives a reply 120 s, then drops the connection, dials again and asks again; a
+#: reply that our side sends after that goes to the dropped connection and is lost while our side counts it as
+#: sent.  Our local Isaac runs answer when the model is done, however long that takes (:mod:`.link`), so the limit is
+#: lifted for them; the native runtimes keep their own (libuipc reads the same variable).
+ISAAC_RECV_TIMEOUT_S = 86400
+#: physics stands still while an Isaac run waits for our reply, as on the online platform.  Upstream's default for
+#: Isaac is false: things that move by themselves, such as the boxes on the conveyor, would run on while the model
+#: thinks.  The native runtimes keep their own defaults.
+ISAAC_PAUSE = "--benchmark.pause_physics_during_inference=true"
 #: environment variables set for every run (dummy model endpoint: nothing listens there)
 FIXED_ENV = {
     "SIM_REPO_ROOT": P.CONTAINER_SOURCE, "SIM_ASSETS": P.CONTAINER_ASSETS, "GENIESIM_ASSETS_PATH": P.CONTAINER_ASSETS,
@@ -229,6 +240,8 @@ def commands(case: P.Case, port: int, run_id: str, *, watchdog_s: float | None =
                  f"--startup-timeout-s={int(LAYOUT_STARTUP_S)}", *extra]]
     config = cloth_config(case, run_id)[0] if t.runtime == "libuipc" else case.config
     args = ["geniesim", "benchmark", "run", config, host, "--benchmark.num_episode=1", *instance_args(case)]
+    if t.runtime == "isaac":
+        args.append(ISAAC_PAUSE)
     if watchdog_s and t.runtime == "isaac":
         args.append(f"--app.main_loop_stall_timeout_s={int(watchdog_s)}")
     return [args + list(extra)]
@@ -250,6 +263,8 @@ def script(case: P.Case, port: int, run_id: str, domain: int, *, watchdog_s: flo
     env = {**FIXED_ENV, **{k: os.environ[k] for k in TRACE_ENV if os.environ.get(k)}, "ROS_DOMAIN_ID": str(int(domain)),
            "GENIESIM_ROBOT_INITIALIZATION_TIMEOUT_SECONDS": str(INIT_TIMEOUT_S),
            "GENIESIM_BENCHMARK_OUTPUT_ROOT": inside}
+    if P.task(case.config).runtime == "isaac":
+        env["GENIESIM_INFER_RECV_TIMEOUT_SEC"] = str(ISAAC_RECV_TIMEOUT_S)
     exports = " ".join(f"{k}={shlex.quote(v)}" for k, v in env.items())
     steps = [" ".join(shlex.quote(a) for a in c) for c in commands(case, port, run_id, watchdog_s=watchdog_s,
                                                                    extra=extra)]
