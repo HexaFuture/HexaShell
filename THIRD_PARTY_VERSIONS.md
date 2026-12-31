@@ -84,8 +84,8 @@ Online runs need no simulator of their own. Local runs:
 
 | Component | Season I | Season II |
 |---|---|---|
-| Genie Sim | [AgibotTech/genie_sim](https://github.com/AgibotTech/genie_sim) `v3.5.0` | `3e8c8719494c3664dfd45c60d399e275c8115555` (3.6.0), submodule genie_sim_robot_model `fb6de335f6a293605204a17608cf0b22b1fef6de`, with `scripts/patches/geniesim36-initialization-timeout.patch` |
-| Assets | GenieSimAssets of the four boards | ModelScope agibot_world/GenieSimAssets `dfa5864`, with 21 behaviour scripts and `mujoco/rubik_cube/README.md` of `ad5ca655` and `robot/G2_crsB_90d/robot_full_body_collision.usda` of `fbb96d10` (see [scripts/setup/README.md](scripts/setup/README.md)) |
+| Genie Sim | [AgibotTech/genie_sim](https://github.com/AgibotTech/genie_sim) `v3.5.0` | `203ecec41f3e40e4ab757e6a32d2689a64ef067e` (3.6.0), submodule genie_sim_robot_model `fb6de335f6a293605204a17608cf0b22b1fef6de`, with `scripts/patches/geniesim36-initialization-timeout.patch` |
+| Assets | GenieSimAssets of the four boards | ModelScope agibot_world/GenieSimAssets `dfa5864`, with 21 behaviour scripts and `mujoco/rubik_cube/README.md` of `ad5ca655`, `robot/G2_crsB_90d/robot_full_body_collision.usda` of `fbb96d10`, and `robot/aloha/robot.usda` and `robot/arx/robot.usda` of `fd237a13` (see [scripts/setup/README.md](scripts/setup/README.md)) |
 | Simulator environment | Isaac Sim 5.1, CPython 3.11, numpy 1.26.4, scipy 1.13.1 (native) | its docker image: Isaac Sim 6.2, Ubuntu 24.04, ROS 2 Jazzy |
 
 ## SIMPLE

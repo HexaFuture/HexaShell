@@ -469,8 +469,9 @@ SHAPE_WORDS = {"open": "flat", "flat": "flat", "pinch": "pinch", "wrap": "wrap",
 
 # -- the hand cameras -------------------------------------------------------------------------------------
 #: each hand's camera (the robot's USD and robot config, read as data): an OpenCV fisheye of
-#: 1920 x 1536 (the requests mark its calibration unavailable: "unsupported lens model"), its picture a disc of
-#: about 76 degrees' half angle; fx, fy, cx, cy and k1..k4 at that size
+#: 1920 x 1536 (up to Genie Sim 3e8c871 the requests mark its calibration unavailable, "unsupported lens model", and
+#: its picture is a disc of about 76 degrees' half angle; since 203ecec they carry these numbers and the picture is
+#: full to its corners, 102 degrees; the pinhole below ends at 63); fx, fy, cx, cy and k1..k4 at that size
 CAMERA_SIZE = (1920, 1536)
 CAMERA_K = (726.2366, 726.33655, 965.7987, 745.5315)
 CAMERA_D = (-0.0024797623, -6.388e-7, -0.0013551259, 0.00023899999)

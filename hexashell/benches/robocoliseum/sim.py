@@ -21,7 +21,7 @@ One instance alone, by runtime (:func:`commands`): Isaac ``--benchmark.instance_
 it waits for a reply: :data:`ISAAC_PAUSE`); a cloth task (libuipc)
 our copy of its config with only instance i (:func:`write_cloth_config`, in the run's result root: the runner
 finds the source tree above it), naming our copy of its scene whose CPU barrier waits :data:`SYNC_TIMEOUT_S`
-instead of 0.5 s; wok_flip (Newton) the scored layout i from a bundle of the config's seed
+instead of upstream's; wok_flip (Newton) the scored layout i from a bundle of the config's seed
 (``generate-layouts`` + ``run-layouts --layout-ids i``), our own layouts ``--benchmark.num_instances=1`` with
 their seed; the Rubik's cube (MuJoCo) ``--benchmark.num_instances=1`` with the seed that puts the scene first
 (:data:`.protocol.RUBIK_SEEDS`; our scenes also name our archive).  The watchdog flag is Isaac's alone: the other
@@ -63,9 +63,9 @@ WARP_CACHE = f"{P.CONTAINER_SOURCE}/.warp/cache"
 OUTPUT = "output/hexashell"
 #: the cloth tasks' bringup scenes (the libuipc engine's settings), relative to the source tree
 BRINGUP = "source/geniesim_ros/src/ros_ws/src/genie_sim_bringup/config"
-#: seconds the libuipc engine's CPU barrier may wait for one exchange (upstream 0.5 s in the three cloth scenes; a
-#: wall-clock watchdog only: every exchange's step count and simulated time are checked exactly).  At 0.5 s
-#: runs ended invalid ("CPU barrier sequence N exceeded 0.5s") even with one libuipc run on the machine; our scene
+#: seconds the libuipc engine's CPU barrier may wait for one exchange (upstream 0.5 s in the three cloth scenes, 2 s
+#: since 203ecec; a wall-clock watchdog only: every exchange's step count and simulated time are checked exactly).  At
+#: 0.5 s runs ended invalid ("CPU barrier sequence N exceeded 0.5s") even with one libuipc run on the machine; our scene
 #: copy waits longer.
 SYNC_TIMEOUT_S = 10.0
 #: seconds the Isaac benchmark's policy client waits for one reply (GENIESIM_INFER_RECV_TIMEOUT_SEC,

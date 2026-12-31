@@ -30,10 +30,10 @@ Here:
 The robot is known from ``robot_type`` and ``ee_type`` (``protocol.ROBOTS``); the joint and effector counts are
 the robot's.
 
-The G2's Wuji hands (dexmanip) carry fisheye cameras whose calibration the requests mark unavailable: their
-pictures are undistorted (colour bilinear, depth nearest; the depth is z along the optical axis, the same for
-both models) into a pinhole of ``wuji.PINHOLE_SIZE``, placed by the cameras' fixed mounts on the end links
-(:data:`.wuji.CAMERA_MOUNT`).
+The G2's Wuji hands (dexmanip) carry fisheye cameras.  Isaac requests mark their calibration unavailable up to Genie
+Sim 3e8c871 and give it as ``opencv_fisheye`` (k1..k4) since 203ecec; both ways their pictures are undistorted
+(colour bilinear, depth nearest; the depth is z along the optical axis, the same for both models) into a pinhole of
+``wuji.PINHOLE_SIZE``, placed by the cameras' fixed mounts on the end links (:data:`.wuji.CAMERA_MOUNT`).
 
 Native runtimes (dexmanip on Newton, libuipc, MuJoCo) send no calibration and no depth, ever; Newton also no
 ``end_pose``: there it is computed from the joints (:func:`end_pose_from_joints`; it reproduced the reported one
@@ -203,6 +203,11 @@ def _fisheye_maps(w: int, h: int):
                 _maps.clear()
             _maps[key] = got
         return got
+
+
+#: a calibration's ``model`` for a fisheye lens: its ``distortion`` is k1..k4 of OpenCV's fisheye model, which the
+#: pinhole undistortion of :func:`_undistort_maps` would read as k1, k2, p1, p2
+FISHEYE = "opencv_fisheye"
 
 
 def _wuji_hand(cam: str, frame: "Frame", rgb: np.ndarray | None, depth: np.ndarray | None):
@@ -551,7 +556,7 @@ def parse(payload: dict, seq: int, calibrations: Calibrations | None = None, *, 
         calib = None
         if cam in lenses and not _usable(cal):
             rgb, depth, calib = _native_camera(cam, lenses[cam], runtime, frame, rgb, depth)
-        elif robot.key == "g2_wuji" and cam in CAM_ARM and not _usable(cal):
+        elif robot.key == "g2_wuji" and cam in CAM_ARM and (not _usable(cal) or cal.get("model") == FISHEYE):
             rgb, depth, calib = _wuji_hand(cam, frame, rgb, depth)
         elif _usable(cal):
             k = _k_of(cal)

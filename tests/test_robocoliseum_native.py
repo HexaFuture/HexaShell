@@ -119,7 +119,7 @@ def test_cloth_config(tmp_path):
     before, after = (P.SOURCE / S.BRINGUP / name).read_text().splitlines(), scene.read_text().splitlines()
     changed = [(a, b) for a, b in zip(before, after) if a != b]
     assert len(before) == len(after) and len(changed) == 1
-    assert changed[0][0].strip() == "sync_timeout_s: 0.5"
+    assert changed[0][0].strip() in ("sync_timeout_s: 0.5", "sync_timeout_s: 2.0")  # 2.0 since 203ecec
     assert changed[0][1].strip() == f"sync_timeout_s: {S.SYNC_TIMEOUT_S:g}"
     assert yaml.safe_load(scene.read_text())["libuipc"]["cpu_mujoco"]["sync_timeout_s"] == S.SYNC_TIMEOUT_S
     inside = S.write_cloth_config(P.Case(BAG, 7), out, inside="/workspace/output/hexashell/run")
@@ -329,6 +329,30 @@ def test_native_requests_get_a_model_for_every_camera(runtime):
         assert f.camera("head").pixel(tip) is not None and f.camera(f"{arm}_wrist").pixel(tip) is not None
     # without the runtime (Isaac) a request without calibration is read as before: no head model
     assert "head" not in O.parse(_native_payload(runtime), 1).calib
+
+
+def test_a_calibrated_wuji_hand_picture_is_read_as_the_fisheye_it_is():
+    """Since 203ecec an Isaac request gives the hand cameras' calibration (opencv_fisheye); it was marked unavailable
+    before.  Both give the same pinhole picture and camera; k1..k4 read as a pinhole's distortion would not."""
+    w, h = wuji.CAMERA_SIZE
+    texture = cv2.resize(np.random.default_rng(3).integers(0, 256, (24, 30, 3), np.uint8), (w, h))
+    entry = {"encoding": "RAW_RGB", "image_data": texture.tobytes(), "width": w, "height": h}
+    fx, fy, cx, cy = wuji.CAMERA_K
+    fisheye = {"available": True, "model": "opencv_fisheye", "fx": fx, "fy": fy, "cx": cx, "cy": cy, "width": w,
+               "height": h, "distortion": list(wuji.CAMERA_D), "optical_to_frame": np.eye(4).tolist(),
+               "depth_scale_m": 0.001, "pose_checked_against_render": True}
+    frames = []
+    for cal in ({"available": False, "reason": "unsupported lens model: opencvFisheye"}, fisheye):
+        payload = _native_payload("newton")
+        for wire in ("hand_left", "hand_right"):
+            payload["params"]["images"][wire] = {**entry, "calibration": cal}
+        frames.append(O.parse(payload, 1))
+    before, now = frames
+    for cam in O.CAM_ARM:
+        assert now.images[cam].shape == (wuji.PINHOLE_SIZE[1], wuji.PINHOLE_SIZE[0], 3)
+        assert np.array_equal(now.images[cam], before.images[cam])
+        assert np.allclose(now.calib[cam].k, before.calib[cam].k)
+        assert np.allclose(now.calib[cam].pose, before.calib[cam].pose)
 
 
 def _project(lens: O.Lens, direction: np.ndarray) -> np.ndarray:

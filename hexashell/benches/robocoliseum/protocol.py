@@ -1,4 +1,4 @@
-"""RoboColiseum Season II (AgiBot Genie Sim 3.6.0, github main 3e8c871): its four sub-boards and 50 scored tasks,
+"""RoboColiseum Season II (AgiBot Genie Sim 3.6.0, github main 203ecec): its four sub-boards and 50 scored tasks,
 the robots they use, our split of their instances, and where things are.
 
 A scored task is a benchmark config ``geniesim_benchmark/config/<config>.yaml``; its name is
@@ -44,7 +44,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 #: the folder that holds Genie Sim 3.6 (local runs only): $HEXASHELL_GENIESIM36, else inside this checkout
 GENIESIM = Path(os.environ.get("HEXASHELL_GENIESIM36") or ROOT / ".bench-data" / "geniesim-3.6")
-#: genie_sim 3.6.0 (main 3e8c871, with scripts/patches/geniesim36-initialization-timeout.patch applied), mounted at
+#: genie_sim 3.6.0 (main 203ecec, with scripts/patches/geniesim36-initialization-timeout.patch applied), mounted at
 #: /workspace in the container
 SOURCE = Path(os.environ.get("GENIESIM_SOURCE") or GENIESIM / "genie_sim")
 PKG = SOURCE / "source" / "geniesim_benchmark" / "src" / "geniesim_benchmark"
