@@ -33,14 +33,17 @@ counts such as "(7 eps)" are our own episodes.
   else this folder. Learned on instances 0 and 5 and checked on 1 and 6 (further layouts of our own for some tasks;
   L and V in the skills). Which version a task uses was chosen on our local test instances for the online submission,
   so the local test is not an unbiased measure of them.
-  Seventeen of them (wok_flip, take_the_book, the ethernet cable, the straw, the charging cable, the cartons, the
-  conveyor, the keycaps, the letter, and the G2 and finemanip notes) were revised for GPT-6.3-Astra from local test
-  episodes (T in the skills), which are therefore development data for them; a lowercase t is a turn. This one set
-  replaces the separate `robocoliseum_gpt63/` folder, and `HEXASHELL_ROBOCOLISEUM_NOTES` is no longer read. The
-  earlier version for GPT-6.2-Astra is in the history (commit c9a118b).
+  Eighteen of them (wok_flip, take_the_book, the ethernet cable, the straw, the charging cable, the cartons, the
+  conveyor, the keycaps, the letter, the G1's scrape_chicken_bone_into_bin, and the G2 and finemanip notes) were
+  revised for GPT-6.3-Astra from local test episodes (T in the skills), which are therefore development data for them;
+  a lowercase t is a turn. This one set replaces the separate `robocoliseum_gpt63/` folder, and
+  `HEXASHELL_ROBOCOLISEUM_NOTES` is no longer read. The earlier version for GPT-6.2-Astra is in the history (commit
+  c9a118b).
   In the keycap skills only the puller takes the white cap off its post; the fingers may pick up a cap the puller has
-  already loosened. In the scrape_chicken_bone_into_bin skills only the scraper moves the items. No run has used
-  these two changes yet.
+  already loosened. In the scrape_chicken_bone_into_bin skills only the scraper moves the items.
+  The G1's scrape_chicken_bone_into_bin was revised after the runs in the README: leave the other arm where it is for
+  the pick, and swing the empty hand past the middle before it when an item lies across the middle. Played again on the
+  ten layouts it was revised from, not a held-out measure: 9 of 10, 1 of 10 before (Genie Sim 203ecec and 3e8c871).
 - `simple/<task>.md`: SIMPLE (Unitree G1; `--set skills=yes`), one for each of the five tasks, learned on fresh layouts
   (L<i> = learning seed 1000+i) and checked on others (V<i> = validation seed 2000+i). Written by the
   common rules.
