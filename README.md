@@ -688,6 +688,24 @@ batch is doing; `scripts/gateway_guard.sh . NAME` pauses it while the gateway do
 `scripts/bench_batch.sh` works through the same list with a fresh simulator per episode. A server starts only on a
 GPU with 3 GB free (`NEED`).
 
+#### Comparing RoboCasa365 runs
+
+[![HexaShell on the RoboCasa365 agentic leaderboard, 77.1% success](https://img.shields.io/badge/RoboCasa365%20%C2%B7%20agentic-77.1%25-17745B)](https://physicalysis.com/rankings/agents/kitchens#chart "View the results on Physicalysis")
+
+The [agentic leaderboard](https://robocasa.ai/leaderboard.html) lists HexaShell with GPT-6.2-Astra at **77.1%** (31 Dec 2026).
+The paper’s **79.2%** uses [50 fixed kitchens](#casa-pretrain50). Check the split and seeds before comparing runs.
+
+| Run | Split | Seeds | Episodes |
+|---|---|---|---:|
+| Official protocol | `pretrain` | 1000–1049 | 2,500 |
+| Paper, stereo without skills | `pretrain50` | 20–39 | 1,000 |
+
+Pass the directories as separate arguments. The scorer treats paths joined with `+` as one run and rejects mixed splits.
+
+```bash
+python3 scripts/bench_score.py --per-task results/casa_official results/casa_pretrain50
+```
+
 <a id="casa-pretrain50"></a>
 
 ### Other split: pretrain50
